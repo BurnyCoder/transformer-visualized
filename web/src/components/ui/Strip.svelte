@@ -11,7 +11,7 @@
   import { divColor, inkOn } from "../../lib/colors";
   import { theme } from "../../lib/theme.svelte";
 
-  interface Band { name: string; dims: number[] }
+  interface Band { name: string; dims: number[]; short?: string }
   let {
     values,
     max = undefined,
@@ -72,7 +72,7 @@
         style:height="{numbers ? Math.max(cell, 22) : cell}px"
         style:background={fill}
         style:color={inkOn(fill)}
-        title="dim {i + dimOffset}{b ? ` (${b.name})` : ''}: {values[i]?.toFixed(4)}"
+        title="dim {i + dimOffset}{b ? ` — ${b.name}${b.short ? `: ${b.short}` : ''}` : ''} = {values[i]?.toFixed(4)}"
       >
         {#if numbers}<span class="num">{fmt(v)}</span>{/if}
       </div>

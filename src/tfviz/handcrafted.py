@@ -239,22 +239,8 @@ def build_handcrafted_model(knobs: Knobs | None = None, device: str | None = Non
     return load_weights(model, build_state_dict(knobs or Knobs()))
 
 
-# Metadata for the UI and paper: named subspaces, head roles, neuron labels.
-SUBSPACES = [
-    {"name": "word barcode", "dims": list(range(0, 6)), "written_by": "embed", "read_by": ["L0H0 V", "L1H0 Q", "L1H0 V", "MLP0"]},
-    {"name": "position", "dims": list(range(6, 10)), "written_by": "pos_embed", "read_by": ["L0H0 Q", "L0H0 K"]},
-    {"name": "previous word", "dims": list(range(10, 16)), "written_by": "L0H0", "read_by": ["L1H0 K"]},
-    {"name": "copied word", "dims": list(range(16, 22)), "written_by": "L1H0", "read_by": ["unembed"]},
-    {"name": "next-class scores", "dims": list(range(22, 30)), "written_by": "MLP0", "read_by": ["unembed"]},
-    {"name": "constant 1", "dims": [30], "written_by": "embed", "read_by": ["MLP0", "L1H0 Q", "resting heads Q", "unembed"]},
-    {"name": "is-BOS flag", "dims": [31], "written_by": "embed", "read_by": ["MLP0", "L1H0 K", "resting heads K"]},
-]
-HEAD_ROLES = {
-    "L0H0": "previous-token head: copies the previous word's barcode",
-    "L0H1": "resting head: attends to BOS, writes nothing",
-    "L1H0": "induction head: finds an earlier copy of the current word, copies the word after it",
-    "L1H1": "resting head: attends to BOS, writes nothing",
-}
+# Metadata for the UI and paper (subspace meanings and reasons, head roles) lives in handcrafted_meta.py.
+from tfviz.handcrafted_meta import HEAD_ROLES, SUBSPACES  # noqa: E402,F401  (re-exported)
 
 
 def neuron_labels() -> dict[str, str]:

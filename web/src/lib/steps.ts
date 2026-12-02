@@ -41,7 +41,7 @@ function attnSteps(l: number): Step[] {
       title: `Layer ${l}: queries meet keys`,
       intuition: "Each position compares its query with the key of every earlier position. A big dot product means 'this earlier token is what I'm looking for'. Future positions are masked out: the model may only look back.",
       math: String.raw`s_{ij} = \frac{q_i \cdot k_j}{\sqrt{d_{head}}}\ \ (j \le i),\qquad s_{ij} = -\infty\ \ (j > i)`,
-      detail: "Because q and k are both linear in the stream, s_ij = x_i W_QK x_j^T / sqrt(8) with W_QK = W_Q W_K^T: one bilinear form per head (the QK circuit, see the Circuits tab).",
+      detail: "Why divide by √8? A dot product of two 8-number vectors grows with their length; dividing by √(d_head) keeps scores in a range where softmax does not become a hard 0/1 switch too early (Vaswani et al. 2017). Because q and k are both linear in the stream, s_ij = x_i W_QK x_jᵀ / √8 with W_QK = W_Q W_Kᵀ: one bilinear form per head (the QK circuit, see the Circuits tab).",
       cite: { label: "Framework: Splitting heads into QK and OV circuits", href: `${FW}#splitting-attention-head-terms-into-circuits` },
     },
     {
@@ -116,7 +116,7 @@ export const STEPS: Step[] = [
     title: "Each token looks up a vector",
     intuition: "Every token id selects one row of the embedding matrix W_E: a list of 32 numbers that represents the word. Same word, same vector, wherever it appears.",
     math: String.raw`x_i^{\text{tok}} = W_E[t_i],\qquad W_E \in \mathbb{R}^{26\times 32}`,
-    detail: "In the hand-crafted model dims 0-5 hold a 6-bit 'barcode' of the word, dim 30 is a constant 1, dim 31 flags <bos>.",
+    detail: "In the hand-crafted model dims 0–5 hold a 6-bit 'barcode' of the word. Dim 30 is 1 for every word: the model has no bias terms (like the paper, all biases are zero), and a dimension that is always 1 lets later weights add fixed amounts, exactly what a bias would do. Dim 31 is 5 only for <bos>, so heads can find the start token and use it as a resting place. All other dims start at 0 and are filled by later layers: see 'What the 32 numbers mean' below the explanation.",
     cite: { label: "Framework: zero-layer transformer (W_U W_E)", href: `${FW}#zero-layer-transformers` },
   },
   {

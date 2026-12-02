@@ -14,11 +14,13 @@
   import Strip from "./ui/Strip.svelte";
   import Bars from "./ui/Bars.svelte";
   import TokenRow from "./ui/TokenRow.svelte";
+  import DimsPanel from "./DimsPanel.svelte";
+  import meta from "../data/handcrafted_meta.json";
 
   const c = $derived(app.cache);
   const f = $derived(Math.min(app.focus, c.tokens.length - 1));
   const writes = $derived(componentWrites(app.model, c));
-  const bands = $derived(app.bundleModel.subspaces ?? []);
+  const bands = $derived(app.modelId === "handcrafted" ? meta.subspaces : []);
   const logits = $derived(row(c.logits, f));
   const predicted = $derived(logits.reduce((b, v, i) => (i > 0 && v > logits[b] ? i : b), 1));
   let targetChoice = $state<"pred" | "actual" | number>("pred");
@@ -72,6 +74,7 @@
 </script>
 
 <div class="tab">
+  <DimsPanel />
   <TokenRow />
   <div class="cols">
     <section class="panel" data-tour="sum">

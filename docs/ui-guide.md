@@ -52,6 +52,17 @@ TransformerLens model, and it is checked against PyTorch float64 caches by `web/
   - After a generation step it shows that one row was computed and the rest reused.
   - It also shows the largest difference from a full recomputation of the sequence (about 1e-16).
 
+- **How to read the pictures** (legend, above the stage): colours for numbers and for attention, masked cells,
+  `cat·3` labels, `<bos>`, and component names.
+- **What the 32 numbers mean** (below the explanation, and at the top of the Residual tab).
+  - *Hand-crafted model:* every group of dimensions with what it holds, who writes and reads it, and why it exists, plus
+    how each weight block is built. For example, dim 30 is always 1 because the model has no bias terms and a constant
+    dimension plays their role (MLP thresholds, the attention-sink score, per-word logit offsets). Dim 31 flags `<bos>`
+    so heads can rest there.
+  - *Trained and untrained models:* why single dimensions have no fixed meaning (no privileged basis), and which tools
+    to use instead.
+  - The texts come from `src/tfviz/handcrafted_meta.py`.
+
 ## Residual stream tab
 
 - **The stream as a sum.** One strip per component at the focused position. Untick a component to ablate it
