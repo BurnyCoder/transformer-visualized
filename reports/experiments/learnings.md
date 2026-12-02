@@ -50,3 +50,16 @@ Experiment-specific learnings live in each experiment's subfolder; this file col
   - That is close to the 1-token-induction oracle (A 0.976, E 0.258, G 0.871, F 1.564), which is the mechanism
     the hand-crafted model implements. *(Numbers are from a development run on the val split; the final
     numbers come from `results/`.)*
+- **Out-of-memory crash in the first pilot launch (no results affected).**
+  - *Symptom:* four GPU training processes each committed about 3.6 GB of virtual memory (CUDA context plus
+    torch DLLs). Together with the parent process and other applications on the machine, the Windows commit limit
+    was reached. One worker died with `ArrayMemoryError`, and the process pool then aborted the other three
+    workers, which were at step 15,750 of 20,000.
+  - *Fix:*
+    - `runner.train_many` now isolates failures: a failed run is logged and retried once, sequentially, after the
+      pool finishes, so one crash no longer kills the other runs.
+    - The pilot was relaunched with 2 workers.
+    - No other torch process (bundle export, evaluation) runs while training is running.
+  - *Speed:* steady-state cost is about 9 ms/step for a single process. With 4 processes sharing the GPU it was
+    about 34 ms/step per process, i.e. about 8.5 ms/step overall, so the extra workers mainly add memory
+    pressure rather than throughput.

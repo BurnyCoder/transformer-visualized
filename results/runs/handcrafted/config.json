@@ -1,0 +1,52 @@
+{
+  "arch": {
+    "act_fn": "relu",
+    "attn_only": false,
+    "d_head": 8,
+    "d_mlp": 64,
+    "d_model": 32,
+    "d_vocab": 26,
+    "mlp_only": false,
+    "n_ctx": 24,
+    "n_heads": 2,
+    "n_layers": 2,
+    "positional_embedding_type": "standard"
+  },
+  "default_knobs": {
+    "alpha": {
+      "ADJ": 3.8,
+      "ANIMAL": 3.6,
+      "DET_O": 2.5,
+      "DET_S": 1.1,
+      "END": 2.7,
+      "PLACE": 3.4,
+      "PREP": 3.4,
+      "VERB": 3.2
+    },
+    "floor": -10.0,
+    "lam": 2.5,
+    "prev_kappa": 6.0,
+    "rest": 10.0,
+    "sink": 9.7
+  },
+  "group": "handcrafted",
+  "knobs": {
+    "alpha": {
+      "ADJ": 2.972414865726493,
+      "ANIMAL": 3.2823872853335825,
+      "DET_O": 2.444504878111172,
+      "DET_S": 0.8767271302043933,
+      "END": 2.497837583934847,
+      "PLACE": 3.2812316283580354,
+      "PREP": 3.042752461270755,
+      "VERB": 2.9741930222635764
+    },
+    "floor": -10.0,
+    "lam": 2.816549674706084,
+    "prev_kappa": 6.0,
+    "rest": 10.0,
+    "sink": 16.11351909732865
+  },
+  "model_id": "handcrafted",
+  "tuned_on": "val[:2000]"
+}
