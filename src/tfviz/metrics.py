@@ -76,6 +76,44 @@ def gain_stat(
     return {"mean": mean, "ci95": [lo, hi], "n_pos": int(mask.sum()), "n_seq": int(mask.shape[0])}
 
 
+def prev_token_score(patterns: np.ndarray) -> np.ndarray:
+    """Mean attention from position t to t-1 (t >= 1), per head. patterns: [batch, head, q, k].
+
+    Same definition as ARENA ch. 1.2's previous-token detector (`pattern.diagonal(-1).mean()`,
+    https://learn.arena.education/chapter1_transformer_interp/02_intro_mech_interp/2-finding-induction-heads/).
+    """
+    return np.diagonal(patterns, offset=-1, axis1=-2, axis2=-1).mean(axis=(0, 2))
+
+
+def induction_score_gram(patterns: np.ndarray, tokens: np.ndarray, mask_E: np.ndarray) -> np.ndarray:
+    """In-distribution induction score per head: attention mass on {s+1 : x_s = x_t, s < t}, averaged over E.
+
+    This is the induction pattern of TransformerLens's head detector (duplicate-token pattern shifted
+    right by one) evaluated on grammar data at the positions where copying pays (mask E), so it measures
+    induction behaviour on the training distribution rather than only on repeated random tokens.
+    patterns: [batch, head, q, k]; tokens: [batch, T]; mask_E: [batch, T-1] (prediction positions).
+    """
+    B, H, T, _ = patterns.shape
+    x = tokens
+    dup = (x[:, :, None] == x[:, None, :]) & np.tril(np.ones((T, T), dtype=bool), k=-1)[None]  # x_s == x_t, s < t
+    target = np.zeros_like(dup)
+    target[:, :, 1:] = dup[:, :, :-1]  # shift right: attend to s + 1 (s + 1 <= t holds since s < t)
+    mass = (patterns * target[:, None]).sum(-1)  # [batch, head, q]
+    sel = np.zeros((B, T), dtype=bool)
+    sel[:, : T - 1] = mask_E
+    return np.array([mass[:, h][sel].mean() for h in range(H)])
+
+
+def induction_score_rand(patterns: np.ndarray, span: int) -> np.ndarray:
+    """Classic induction score on BOS + r + r (+ ...): attention from t to t - span + 1, for t > span.
+
+    ARENA's `pattern.diagonal(offset=1 - seq_len)` with seq_len = span; out of distribution for our
+    models (random words never repeat like this in training), so it is reported as secondary.
+    """
+    d = np.diagonal(patterns, offset=-(span - 1), axis1=-2, axis2=-1)  # entries (t, t - span + 1)
+    return d[:, :, 1:].mean(axis=(0, 2))  # first entry is t = span-1 -> key 0 (BOS); skip it
+
+
 def t_interval(values) -> dict:
     """Mean and 95% t-interval across runs (seeds); n=1 gives a degenerate interval."""
     v = np.asarray(values, dtype=float)

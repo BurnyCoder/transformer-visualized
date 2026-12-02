@@ -64,6 +64,8 @@ explicit = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+# TL 3.9 warns that HookedTransformer is deprecated; we pin 3.9 on purpose (see model.py).
+filterwarnings = ["ignore:HookedTransformer is deprecated:DeprecationWarning"]
 
 [tool.ruff]
 line-length = 110

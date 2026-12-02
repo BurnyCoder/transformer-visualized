@@ -13,16 +13,20 @@ import time
 
 from tfviz.logging_setup import setup_logging
 
-# Ordered phases of `tfviz all`. Later phases are registered as they are implemented.
-ORDER: list[str] = ["env", "data", "oracles"]
-EXPLICIT_ONLY: list[str] = []
+# Ordered phases of `tfviz all`. `pilot` must have run once before `train` (it fixes lr and positions).
+ORDER: list[str] = ["env", "data", "oracles", "handcraft", "train", "evaluate"]
+EXPLICIT_ONLY: list[str] = ["pilot"]
 
 
 def _resolve(name: str):
-    """Map a phase name to its function (imported lazily so `tfviz --help` stays fast)."""
-    from tfviz import pipeline
+    """Map a phase name to its function (modules imported lazily so `tfviz --help` stays fast)."""
+    from tfviz import phases_models, pipeline
 
-    return getattr(pipeline, "phase_" + name.replace("-", "_"))
+    fn = "phase_" + name.replace("-", "_")
+    for mod in (pipeline, phases_models):
+        if hasattr(mod, fn):
+            return getattr(mod, fn)
+    raise KeyError(name)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -30,13 +34,16 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="tfviz", description=__doc__)
     parser.add_argument("phase", choices=["all", *ORDER, *EXPLICIT_ONLY], help="phase to run")
     parser.add_argument("--force", action="store_true", help="recompute even if outputs exist")
+    parser.add_argument("--workers", type=int, default=4, help="parallel training processes sharing the GPU")
+    parser.add_argument("--group", default=None, help="only runs of this group (train) / id prefix (evaluate)")
+    parser.add_argument("--runs", default=None, help="comma-separated run ids to restrict train/evaluate")
     args = parser.parse_args(argv)
     log = setup_logging(args.phase)
     phases = ORDER if args.phase == "all" else [args.phase]
     for name in phases:
         t0 = time.perf_counter()
         log.info("=== phase %s: start ===", name)
-        _resolve(name)(force=args.force)
+        _resolve(name)(force=args.force, workers=args.workers, group=args.group, runs=args.runs)
         log.info("=== phase %s: done in %.1fs ===", name, time.perf_counter() - t0)
     logging.shutdown()
 

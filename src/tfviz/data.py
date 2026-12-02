@@ -167,10 +167,15 @@ def make_repeated_random(rng: np.random.Generator, n: int, n_ctx: int = N_CTX, s
 
     This is the repeated-random-token probe used by Olsson et al. 2022 and ARENA chapter 1.2
     (https://learn.arena.education/chapter1_transformer_interp/02_intro_mech_interp/2-finding-induction-heads/).
-    Words exclude BOS and "." so the span reads as one long ungrammatical "sentence".
+    Words exclude BOS and "." so the span reads as one long ungrammatical "sentence". Words are drawn
+    *without replacement* inside a span: with only 24 words, sampling with replacement would repeat
+    a word in ~93% of spans, splitting an induction head's attention between several valid targets and
+    making the classic single-diagonal score underestimate induction (found while testing the
+    hand-crafted model; see reports/experiments/learnings.md).
     """
     words = np.array([t for t in range(len(g.VOCAB)) if t not in (g.BOS, g.END)])
-    r = rng.choice(words, size=(n, span))  # the random span
+    order = np.argsort(rng.random((n, len(words))), axis=1)[:, :span]  # random distinct indices per row
+    r = words[order]  # the random span, no repeated word inside a span
     reps = math.ceil((n_ctx - 1) / span)  # enough repeats to fill the context
     body = np.tile(r, (1, reps))[:, : n_ctx - 1]
     tokens = np.concatenate([np.full((n, 1), g.BOS), body], axis=1).astype(np.int64)

@@ -89,6 +89,8 @@ def test_repeated_random_ood():
     # Second copy equals the first; no "." or BOS inside the random span.
     np.testing.assert_array_equal(b.tokens[:, 1:12], b.tokens[:, 12:23])
     assert not np.isin(b.tokens[:, 1:], [g.BOS, g.END]).any()
+    # Words inside a span are distinct, so each second-copy token has exactly one induction target.
+    assert all(len(set(row[1:12].tolist())) == 11 for row in b.tokens)
     assert b.is_copy[:, 12:].all() and not b.is_copy[:, :12].any()
 
 
