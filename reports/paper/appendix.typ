@@ -75,3 +75,23 @@ Seed 1, the only seed with a previous-token head:
 Environment: Python 3.12, torch 2.14.1+cu130, TransformerLens 3.9.0, NVIDIA RTX 5070 Laptop GPU; a training run takes about 6 minutes.
 
 Weights, checkpoints and per-run evaluations are on Hugging Face (`BurnyCoder/transformer-visualized-models`); splits are in `BurnyCoder/transformer-visualized-data`.
+
+== F. Control experiment: when does the textbook circuit form? (preregistration addendum 1)
+Measured on held-out repeated random-word spans (`src/tfviz/induction_check.py`). Each cell gives the number of seeds with the preregistered *textbook circuit* (a previous-token head scoring ≥ 0.4, induction attention ≥ 0.4, and a single-head key cut that removes ≥ 50% of it), then the exploratory *distributed* verdict (summed previous-token attention, and all layer-0 writes cut from the keys).
+
+#figure(
+  table(
+    columns: 7,
+    align: (left, right, right, right, right, right, right),
+    stroke: (x, y) => if y == 0 { (bottom: 0.6pt) } else { none },
+    table.header[family (data, architecture)][textbook][distributed][prev (max)][induction][single-head K cut][all-layer-0 K cut],
+    [random spans, main], [#num("ic_ind_spans_textbook")/#num("ic_ind_spans_n")], [#num("ic_ind_spans_distributed")], [#num("ic_ind_spans_prev_score")], [#num("ic_ind_spans_induction")], [#num("ic_ind_spans_single_head_k_cut_drop")], [#num("ic_ind_spans_all_layer0_k_cut_drop")],
+    [random spans, attn-only + shortformer], [#num("ic_ind_spans_attnonly_sf_textbook")/#num("ic_ind_spans_attnonly_sf_n")], [#num("ic_ind_spans_attnonly_sf_distributed")], [#num("ic_ind_spans_attnonly_sf_prev_score")], [#num("ic_ind_spans_attnonly_sf_induction")], [#num("ic_ind_spans_attnonly_sf_single_head_k_cut_drop")], [#num("ic_ind_spans_attnonly_sf_all_layer0_k_cut_drop")],
+    [grammar, attn-only + shortformer], [#num("ic_gram_attnonly_sf_textbook")/#num("ic_gram_attnonly_sf_n")], [#num("ic_gram_attnonly_sf_distributed")], [#num("ic_gram_attnonly_sf_prev_score")], [#num("ic_gram_attnonly_sf_induction")], [#num("ic_gram_attnonly_sf_single_head_k_cut_drop")], [#num("ic_gram_attnonly_sf_all_layer0_k_cut_drop")],
+    [grammar, wide heads (d_head 32)], [#num("ic_gram_wide_textbook")/#num("ic_gram_wide_n")], [#num("ic_gram_wide_distributed")], [#num("ic_gram_wide_prev_score")], [#num("ic_gram_wide_induction")], [#num("ic_gram_wide_single_head_k_cut_drop")], [#num("ic_gram_wide_all_layer0_k_cut_drop")],
+    [grammar, main (main runs)], [#num("ic_main_textbook")/#num("ic_main_n")], [#num("ic_main_distributed")], [#num("ic_main_prev_score")], [#num("ic_main_induction")], [#num("ic_main_single_head_k_cut_drop")], [#num("ic_main_all_layer0_k_cut_drop")],
+    [grammar, attn-only (ablation)], [#num("ic_abl_attnonly_textbook")/#num("ic_abl_attnonly_n")], [#num("ic_abl_attnonly_distributed")], [#num("ic_abl_attnonly_prev_score")], [#num("ic_abl_attnonly_induction")], [#num("ic_abl_attnonly_single_head_k_cut_drop")], [#num("ic_abl_attnonly_all_layer0_k_cut_drop")],
+    [hand-crafted], [#num("ic_handcrafted_textbook")/#num("ic_handcrafted_n")], [#num("ic_handcrafted_distributed")], [#num("ic_handcrafted_prev_score")], [#num("ic_handcrafted_induction")], [#num("ic_handcrafted_single_head_k_cut_drop")], [#num("ic_handcrafted_all_layer0_k_cut_drop")],
+  ),
+  caption: [Circuit verdicts and mean measurements (over seeds) for every family on the same held-out random-span data. Grammar-trained families see random spans out of distribution.],
+) <tab:control>

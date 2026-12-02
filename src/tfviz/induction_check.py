@@ -120,7 +120,7 @@ def phase_induction_check(force: bool = False, runs: str | None = None, **_) -> 
     b = heldout_spans()
     ids = runs.split(",") if runs else sorted(
         p.parent.name for p in RUNS.glob("*/final.safetensors")
-        if p.parent.name.startswith(("ind_spans", "main_s", "handcrafted", "abl_attnonly")))
+        if p.parent.name.startswith(("ind_spans", "gram_", "main_s", "handcrafted", "abl_attnonly")))
     res = {"split": {"spawn_key": list(SPLIT_KEY), "n": len(b), "sha256": data.tokens_hash(b.tokens)}}
     for rid in ids:
         model = model_from_weights(_arch_of(rid), RUNS / rid / "final.safetensors")

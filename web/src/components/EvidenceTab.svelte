@@ -92,6 +92,27 @@
     </section>
   {/if}
 
+  {#if ev?.induction_control}
+    <section class="panel" data-tour="control">
+      <h3>Control: when does the textbook induction circuit form?</h3>
+      <p class="note">Preregistered addendum, written before these runs. The same architecture, and the canonical attention-only + shortformer architecture of the literature, trained on repeated random words with no grammar (the standard setting in which induction heads form), next to the grammar models. All are measured on the same held-out random-word sequences. <b>Textbook circuit</b> = a previous-token head (score ≥ 0.4), an induction head (≥ 0.4 of its attention on "the word after an earlier copy"), and removing that previous-token head from the induction head's keys cuts its induction attention by ≥ 50%. <b>Distributed</b> (exploratory) = the same, but with previous-token attention summed over heads and all of layer 0 cut.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>training data</th><th>architecture</th><th>textbook circuit (seeds)</th><th>distributed (seeds)</th><th>prev-token score</th><th>induction attention</th><th>single-head key-cut drop</th><th>decision</th></tr></thead>
+          <tbody>
+            {#each ev.induction_control as r (r.family)}
+              <tr><td>{r.data}</td><td>{r.arch}</td><td class="num">{r.textbook} / {r.n}</td><td class="num">{r.distributed} / {r.n}</td>
+                <td class="num">{r.prev.toFixed(2)}</td><td class="num">{r.induction.toFixed(2)}</td>
+                <td class="num">{r.single_cut_drop === null || Number.isNaN(r.single_cut_drop) ? "—" : r.single_cut_drop.toFixed(2)}</td>
+                <td class="st {r.status ?? ''}">{r.hypothesis ? `${r.hypothesis}: ${r.status}` : "descriptive"}</td></tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Mean over seeds. Grammar-trained models see random words out of distribution here.</p>
+    </section>
+  {/if}
+
   {#if ev}
     <section class="panel">
       <h3>Preregistered hypotheses</h3>

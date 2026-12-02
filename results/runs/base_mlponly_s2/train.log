@@ -1,0 +1,21 @@
+2026-12-02 09:29:50.986 | INFO    | tfviz.train | base_mlponly_s2 step 1000/20000 train=1.2208 val_A=1.2200 val_E=1.2083 G=0.073 | 14s elapsed, ETA 260s
+2026-12-02 09:30:04.610 | INFO    | tfviz.train | base_mlponly_s2 step 2000/20000 train=1.2190 val_A=1.2201 val_E=1.2124 G=0.069 | 27s elapsed, ETA 246s
+2026-12-02 09:30:18.655 | INFO    | tfviz.train | base_mlponly_s2 step 3000/20000 train=1.2188 val_A=1.2191 val_E=1.2182 G=0.064 | 41s elapsed, ETA 234s
+2026-12-02 09:30:32.823 | INFO    | tfviz.train | base_mlponly_s2 step 4000/20000 train=1.2187 val_A=1.2188 val_E=1.2100 G=0.071 | 56s elapsed, ETA 222s
+2026-12-02 09:30:47.531 | INFO    | tfviz.train | base_mlponly_s2 step 5000/20000 train=1.2181 val_A=1.2173 val_E=1.2091 G=0.072 | 70s elapsed, ETA 211s
+2026-12-02 09:31:01.679 | INFO    | tfviz.train | base_mlponly_s2 step 6000/20000 train=1.2179 val_A=1.2185 val_E=1.2120 G=0.070 | 84s elapsed, ETA 197s
+2026-12-02 09:31:15.934 | INFO    | tfviz.train | base_mlponly_s2 step 7000/20000 train=1.2175 val_A=1.2182 val_E=1.2067 G=0.074 | 99s elapsed, ETA 183s
+2026-12-02 09:31:30.272 | INFO    | tfviz.train | base_mlponly_s2 step 8000/20000 train=1.2175 val_A=1.2179 val_E=1.2055 G=0.075 | 113s elapsed, ETA 169s
+2026-12-02 09:31:44.381 | INFO    | tfviz.train | base_mlponly_s2 step 9000/20000 train=1.2169 val_A=1.2187 val_E=1.2080 G=0.073 | 127s elapsed, ETA 155s
+2026-12-02 09:31:58.659 | INFO    | tfviz.train | base_mlponly_s2 step 10000/20000 train=1.2168 val_A=1.2175 val_E=1.2052 G=0.075 | 141s elapsed, ETA 141s
+2026-12-02 09:32:12.891 | INFO    | tfviz.train | base_mlponly_s2 step 11000/20000 train=1.2168 val_A=1.2173 val_E=1.2070 G=0.074 | 156s elapsed, ETA 127s
+2026-12-02 09:32:27.244 | INFO    | tfviz.train | base_mlponly_s2 step 12000/20000 train=1.2157 val_A=1.2171 val_E=1.2080 G=0.073 | 170s elapsed, ETA 113s
+2026-12-02 09:32:41.409 | INFO    | tfviz.train | base_mlponly_s2 step 13000/20000 train=1.2163 val_A=1.2164 val_E=1.2089 G=0.072 | 184s elapsed, ETA 99s
+2026-12-02 09:32:55.826 | INFO    | tfviz.train | base_mlponly_s2 step 14000/20000 train=1.2165 val_A=1.2167 val_E=1.2112 G=0.070 | 199s elapsed, ETA 85s
+2026-12-02 09:33:09.948 | INFO    | tfviz.train | base_mlponly_s2 step 15000/20000 train=1.2164 val_A=1.2164 val_E=1.2119 G=0.070 | 213s elapsed, ETA 71s
+2026-12-02 09:33:24.463 | INFO    | tfviz.train | base_mlponly_s2 step 16000/20000 train=1.2166 val_A=1.2166 val_E=1.2081 G=0.073 | 227s elapsed, ETA 57s
+2026-12-02 09:33:38.954 | INFO    | tfviz.train | base_mlponly_s2 step 17000/20000 train=1.2161 val_A=1.2164 val_E=1.2082 G=0.073 | 242s elapsed, ETA 43s
+2026-12-02 09:33:53.157 | INFO    | tfviz.train | base_mlponly_s2 step 18000/20000 train=1.2160 val_A=1.2165 val_E=1.2076 G=0.073 | 256s elapsed, ETA 28s
+2026-12-02 09:34:07.290 | INFO    | tfviz.train | base_mlponly_s2 step 19000/20000 train=1.2162 val_A=1.2164 val_E=1.2083 G=0.073 | 270s elapsed, ETA 14s
+2026-12-02 09:34:21.114 | INFO    | tfviz.train | base_mlponly_s2 step 20000/20000 train=1.2162 val_A=1.2162 val_E=1.2086 G=0.072 | 284s elapsed, ETA 0s
+2026-12-02 09:34:21.120 | INFO    | tfviz.train | base_mlponly_s2 done in 284s: val_A=1.2162 G=0.072

@@ -32,8 +32,8 @@ standard positions come from the preregistered pilot (experiment 00).
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | main | 2 | 2 × 8 | 32 | 64 ReLU | 0.5 | 0.981 [0.971, 0.990] | 0.128 | 0.907 | 0.317 | 0.615 | 5 |
 | attention-only | 2 | 2 × 8 | 32 | none | 0.5 | pending | pending | pending | pending | pending | pending |
-| 1-layer | 1 | 2 × 8 | 32 | 64 ReLU | 0.5 | pending | pending | pending | pending | pending | pending |
-| MLP-only | 2 | (W_O = 0) | 32 | 64 ReLU | 0.5 | pending | pending | pending | – | – | pending |
+| 1-layer | 1 | 2 × 8 | 32 | 64 ReLU | 0.5 | 0.857 [0.836, 0.878] | 0.276 | 0.970 | 0.070 | 0.592 | 5 |
+| MLP-only | 2 | (W_O = 0) | 32 | 64 ReLU | 0.5 | 0.070 [0.069, 0.071] | 1.215 | 1.216 | – | – | 5 |
 | no-repeat control | 2 | 2 × 8 | 32 | 64 ReLU | 0.0 | -0.000 [-0.001, 0.000] | 1.299 | 1.233 | 0.103 | 0.096 | 5 |
 | untrained | 2 | 2 × 8 | 32 | 64 ReLU | – | -1.662 [-1.690, -1.634] | 3.282 | 3.286 | 0.121 | 0.100 | 5 |
 | hand-crafted | 2 | 2 × 8 | 32 | 64 ReLU | – (dials tuned on val) | 0.853 [0.851, 0.855] | 0.281 | 0.988 | 0.983 | 0.700 | – |
@@ -63,8 +63,8 @@ d_model 64 pending; shortformer pending; p_rep 0.25 pending; p_rep 0.75 pending.
 | H3 causal necessity | supported | gain removed per seed: 0.64, 0.99, 0.81, 0.32, 0.68 |
 | H4 K-composition | falsified | 0/5 seeds pass both (a) and (b) |
 | H5 copying OV | falsified | copying scores: 0.56, 0.72, 0.53, 0.51, 0.80 |
-| H6a two layers | pending (0/5 one-layer, 5/5 main seeds) | pending |
-| H6b attention | pending (0/5 seeds) | pending |
+| H6a two layers | falsified | mean G 1-layer = 0.857 vs 2-layer 0.981 |
+| H6b attention | inconclusive | mean G MLP-only = 0.070 |
 | H7 data control | supported | 5/5 seeds: max L1 IS_gram <= 0.2 and G <= 0.1 |
 
 ## Experiment log

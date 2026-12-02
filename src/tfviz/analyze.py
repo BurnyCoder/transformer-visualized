@@ -155,6 +155,45 @@ def decide(evals: dict[str, dict], prereg: dict) -> list[dict]:
     return out
 
 
+FAMILY_LABEL = {
+    "ind_spans": ("random spans", "main (attention + MLP, positions in the stream)"),
+    "ind_spans_attnonly_sf": ("random spans", "attention-only + shortformer (canonical)"),
+    "gram_attnonly_sf": ("grammar", "attention-only + shortformer"),
+    "gram_wide": ("grammar", "main with wide heads (d_head 32)"),
+    "main": ("grammar", "main (attention + MLP, positions in the stream)"),
+    "abl_attnonly": ("grammar", "attention-only, positions in the stream"),
+    "handcrafted": ("hand-set", "hand-crafted"),
+}
+
+
+def induction_control_summary() -> list[dict] | None:
+    """Per-family verdicts of the control experiment (preregistration addendum 1) from results/induction_check.json.
+
+    A1/A2 decisions use the main study's seed rule (>= 4/5 supported, <= 2/5 falsified)."""
+    p = RESULTS / "induction_check.json"
+    if not p.exists():
+        return None
+    ic = json.loads(p.read_text(encoding="utf-8"))
+    fams: dict[str, list[dict]] = defaultdict(list)
+    for rid, v in ic.items():
+        if rid != "split" and v:
+            fams[group_of(rid)].append(v)
+    rows = []
+    for fam, vs in fams.items():
+        data_, arch = FAMILY_LABEL.get(fam, ("?", fam))
+        k = sum(v["textbook_circuit"] for v in vs)
+        row = {"family": fam, "data": data_, "arch": arch, "n": len(vs), "textbook": k,
+               "distributed": sum(v.get("distributed_circuit", False) for v in vs),
+               "prev": float(np.mean([v["prev_score"] for v in vs])), "induction": float(np.mean([v["induction"] for v in vs])),
+               "single_cut_drop": float(np.mean([v["single_head_k_cut_drop"] for v in vs if v["single_head_k_cut_drop"] is not None] or [np.nan]))}
+        if fam in ("ind_spans", "ind_spans_attnonly_sf"):
+            row["hypothesis"] = "A1" if fam == "ind_spans" else "A2"
+            row["status"] = _seed_rule([v["textbook_circuit"] for v in vs])
+        rows.append(row)
+    order = list(FAMILY_LABEL)
+    return sorted(rows, key=lambda r: order.index(r["family"]) if r["family"] in order else 99)
+
+
 def phase_analyze(force: bool = False, **_) -> dict:
     """Write results/summary/evidence.json and results/hypotheses.json from all test evaluations."""
     from tfviz.pipeline import _write_json
@@ -170,6 +209,7 @@ def phase_analyze(force: bool = False, **_) -> dict:
         "oracle_test": json.loads((ORACLES / "test.json").read_text(encoding="utf-8")) if (ORACLES / "test.json").exists() else None,
         "pilot": json.loads((RESULTS / "pilot.json").read_text(encoding="utf-8")) if (RESULTS / "pilot.json").exists() else None,
         "n_runs_evaluated": len(evals),
+        "induction_control": induction_control_summary(),
     }
     _write_json(SUMMARY / "evidence.json", evidence)
     _write_json(RESULTS / "hypotheses.json", hyps)

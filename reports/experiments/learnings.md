@@ -63,3 +63,23 @@ Experiment-specific learnings live in each experiment's subfolder; this file col
   - *Speed:* steady-state cost is about 9 ms/step for a single process. With 4 processes sharing the GPU it was
     about 34 ms/step per process, i.e. about 8.5 ms/step overall, so the extra workers mainly add memory
     pressure rather than throughput.
+
+## After the main results
+
+- **"Falsified" needs precise wording.** The preregistered H1 was a conjunction: a previous-token head *and* an
+  induction head. The induction half holds in most seeds; the previous-token half fails. Reporting "induction heads
+  falsified" would overstate the result. The README, paper and page now say "induction-style attention emerges, but
+  mostly not through the textbook wiring".
+- **The literature check explains plausible causes of the alternative wiring.**
+  - Canonical induction-head setups keep positions out of the residual stream (shortformer; Olsson et al. 2022,
+    ARENA). Absolute positions in the stream open a pointer-arithmetic route.
+  - They use long contexts; ≤ 16 tokens suppressed induction heads in 2-layer LM pretraining.
+  - They avoid data shortcuts, and they use wide heads.
+  - Previous-token information is often split across heads, so single-head cuts can miss it.
+  - We registered a 2×2 control *before* running it (preregistration addendum 1, tag `prereg-addendum-1`) instead of
+    explaining the result after the fact.
+- **Preregistered thresholds can be miscalibrated even when the protocol is sound.**
+  - H6b assumed a position-blind context-free ceiling of 0. A position-aware count reaches G ≈ 0.07, which is exactly
+    the MLP-only model's score.
+  - H6a assumed one layer cannot copy; with a rigid grammar, one layer gets most of the gain.
+  - Both stay as decided (inconclusive and falsified), with the explanation reported next to them.

@@ -49,6 +49,23 @@ def collect() -> dict[str, str]:
         kn = json.loads(hc_cfg.read_text(encoding="utf-8"))["knobs"]
         n["hc_lam"], n["hc_sink"] = _f(kn["lam"], 2), _f(kn["sink"], 2)
         n["hc_alpha"] = ", ".join(f"{k} {_f(a, 2)}" for k, a in kn["alpha"].items())
+    ic_p = RESULTS / "induction_check.json"
+    if ic_p.exists():  # control experiment (preregistration addendum 1): per-family circuit verdicts
+        import re as _re
+
+        ic = json.loads(ic_p.read_text(encoding="utf-8"))
+        fams: dict[str, list[dict]] = {}
+        for rid, v in ic.items():
+            if rid == "split" or not v:
+                continue
+            fams.setdefault(_re.sub(r"_s\d+$", "", rid), []).append(v)
+        for fam, vs in fams.items():
+            n[f"ic_{fam}_n"] = str(len(vs))
+            n[f"ic_{fam}_textbook"] = str(sum(v["textbook_circuit"] for v in vs))
+            n[f"ic_{fam}_distributed"] = str(sum(v.get("distributed_circuit", False) for v in vs))
+            for k in ("prev_score", "prev_score_sum", "induction", "single_head_k_cut_drop", "all_layer0_k_cut_drop"):
+                vals = [v[k] for v in vs if v.get(k) is not None]
+                n[f"ic_{fam}_{k}"] = _f(sum(vals) / len(vals), 2) if vals else "—"
     pb = RESULTS / "exploratory_position_bigram.json"
     if pb.exists():
         n["posbigram_G"] = _f(json.loads(pb.read_text(encoding="utf-8"))["G_val"])

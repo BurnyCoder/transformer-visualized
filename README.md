@@ -56,7 +56,7 @@ The design follows Anthropic's [A Mathematical Framework for Transformer Circuit
    - Removing layer-0 attention alone does not.
    - This is consistent with K-composition routed through MLP0. Path patching would be the confirming test.
 4. **Simple baselines are stronger than preregistered.**
-   - A 1-layer model reaches G = pending: a rigid grammar lets one-layer "skip-trigram" copying recover much
+   - A 1-layer model reaches G = 0.857: a rigid grammar lets one-layer "skip-trigram" copying recover much
      of the gain.
    - A position-only predictor reaches G = 0.070, which is why the MLP-only baseline is not exactly 0.
 5. **No model copies arbitrary token sequences.**
@@ -75,8 +75,8 @@ copying pays. 0 = what the grammar alone gives; 1 = what a perfect, Bayes-optima
 | grammar + 1-word copying (IH oracle, reference) | 0.871 (val) | 0.258 (val) | 0.976 (val) | – |
 | **2-layer transformer (main)** | **0.981 [0.971, 0.990]** | 0.128 | 0.907 | 5 |
 | attention-only 2-layer (ablation) | pending | pending | pending | pending |
-| 1-layer (baseline) | pending | pending | pending | pending |
-| MLP-only, attention switched off (baseline) | pending | pending | pending | pending |
+| 1-layer (baseline) | 0.857 [0.836, 0.878] | 0.276 | 0.970 | 5 |
+| MLP-only, attention switched off (baseline) | 0.070 [0.069, 0.071] | 1.215 | 1.216 | 5 |
 | trained without repeated sentences (control) | -0.000 [-0.001, 0.000] | 1.299 | 1.233 | 5 |
 | hand-crafted weights | 0.853 [0.851, 0.855] | 0.281 | 0.988 | – |
 | untrained (control) | -1.662 [-1.690, -1.634] | 3.282 | 3.286 | 5 |
@@ -94,8 +94,8 @@ numbers are generated from `results/` by `uv run tfviz numbers`.
 | H3 | mean-ablating the induction head removes ≥ 50% of the gain | **supported** | gain removed per seed: 0.64, 0.99, 0.81, 0.32, 0.68 |
 | H4 | the induction head reads the previous-token head through its keys (K-composition) | **falsified** | 0/5 seeds pass both (a) and (b) |
 | H5 | the induction head's OV circuit copies | **falsified** | copying scores: 0.56, 0.72, 0.53, 0.51, 0.80 |
-| H6a | two layers are needed | **pending (0/5 one-layer, 5/5 main seeds)** | pending |
-| H6b | attention is needed | **pending (0/5 seeds)** | pending |
+| H6a | two layers are needed | **falsified** | mean G 1-layer = 0.857 vs 2-layer 0.981 |
+| H6b | attention is needed | **inconclusive** | mean G MLP-only = 0.070 |
 | H7 | no induction without repeats in training | **supported** | 5/5 seeds: max L1 IS_gram <= 0.2 and G <= 0.1 |
 
 ![Gain fraction G by model family](reports/paper/figures/gain_by_group.png)
