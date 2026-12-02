@@ -1,0 +1,41 @@
+{
+  "spec": {
+    "run_id": "pilot_standard_lr0.001_s100",
+    "group": "pilot",
+    "seed": 100,
+    "arch": {
+      "n_layers": 2,
+      "d_model": 32,
+      "n_heads": 2,
+      "d_head": 8,
+      "d_mlp": 64,
+      "n_ctx": 24,
+      "d_vocab": 26,
+      "act_fn": "relu",
+      "positional_embedding_type": "standard",
+      "attn_only": false,
+      "mlp_only": false
+    },
+    "data": {
+      "p_rep": 0.5
+    },
+    "train": {
+      "steps": 20000,
+      "batch_size": 256,
+      "lr": 0.001,
+      "warmup": 500,
+      "min_lr_frac": 0.1,
+      "weight_decay": 0.01,
+      "betas": [
+        0.9,
+        0.98
+      ],
+      "grad_clip": 1.0,
+      "eval_every": 250,
+      "n_checkpoints": 40
+    }
+  },
+  "spec_hash": "63eb2fb5fade",
+  "steps_override": null,
+  "device": "cuda"
+}

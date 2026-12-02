@@ -56,10 +56,17 @@ class ValMonitor:
         from tfviz.pipeline import load_split
 
         self.tokens = load_split("val").tokens[:n]
-        arr = np.load(ORACLES / "val_arrays.npz")
-        self.masks = {k: arr[f"mask_{k}"][:n] for k in ("E", "F", "S1", "A")}
-        self.nll_bigram = arr["nll_bigram"][:n]
-        self.nll_bayes = arr["nll_bayes"][:n]
+        cache = ORACLES / "val_arrays.npz"
+        if cache.exists():  # written by the `oracles` phase
+            arr = {k: v[:n] for k, v in np.load(cache).items() if k != "lam_ih"}
+        else:  # e.g. fresh CI checkout: compute the oracle quantities for this subset only
+            p_bayes, pi = oracles.bayes_probs(self.tokens, data.P_REP)
+            arr = {"nll_bigram": oracles.token_nll(oracles.bigram_probs(self.tokens), self.tokens),
+                   "nll_bayes": oracles.token_nll(p_bayes, self.tokens)}
+            arr |= {f"mask_{k}": v for k, v in oracles.masks(self.tokens, pi).items()}
+        self.masks = {k: arr[f"mask_{k}"] for k in ("E", "F", "S1", "A")}
+        self.nll_bigram = arr["nll_bigram"]
+        self.nll_bayes = arr["nll_bayes"]
 
     @torch.no_grad()
     def __call__(self, model) -> dict:

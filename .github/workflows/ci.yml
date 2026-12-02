@@ -1,0 +1,36 @@
+# Continuous integration: Python unit tests (CPU torch wheels on Linux via [tool.uv.sources]) and the web
+# app's type-check, unit tests and build. Long training runs are never executed in CI.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - run: uv sync --group dev
+      - run: uv run pytest -q
+        env:
+          TFVIZ_DEVICE: cpu
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build

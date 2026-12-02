@@ -1,0 +1,47 @@
+/* VOICE   everyday explainer with a technical core: calm, exact, lots of real numbers
+   IDEA    a metro map: the residual stream is the trunk line, heads and MLPs are coloured branch stations
+   PICTURE the live forward pass on a big stage beside the metro map; every cell is a real model number
+   COLOUR  white (night #0e1116); ink near-black; blue accent; validated categorical colours for stations;
+           blue<->red diverging for values with a gray midpoint
+   TYPE    Figtree 800 for titles + Figtree text; tabular figures for numbers
+   LAYOUT  laptop: header, sentence bar, tabs, then metro map | stage, explanation below the stage;
+           phone: title, sentence, stage, explanation, metro map last */
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #0e1116);
+  --surface: light-dark(#fcfcfb, #161a21);
+  --ink: light-dark(#10131a, #eef0f3);
+  --ink-2: light-dark(#52514e, #c3c2b7);
+  --ink-3: light-dark(#898781, #8f8e88);
+  --rule: light-dark(#e1e0d9, #2c3039);
+  --hover: light-dark(#f2f1ed, #1f242d);
+  --track: light-dark(#efeee9, #232832);
+  --accent: light-dark(#0a5cff, #4d8dff);
+  --neg: light-dark(#1c5cab, #5598e7);
+  --pos: light-dark(#c53030, #e66767);
+  --good: light-dark(#006300, #0ca30c);
+  /* component (station) colours, validated with the dataviz palette checker in both themes */
+  --c-embed: light-dark(#52514e, #c3c2b7);
+  --c-pos: #898781;
+  --c-L0H0: light-dark(#eb6834, #d95926);
+  --c-L0H1: light-dark(#6250d6, #9085e9);
+  --c-MLP0: light-dark(#008300, #0ca30c);
+  --c-L1H0: light-dark(#e87ba4, #d55181);
+  --c-L1H1: light-dark(#eda100, #c98500);
+  --c-MLP1: light-dark(#1baf7a, #199e70);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  overflow-x: clip;
+}
+a { color: var(--accent); }
+.tour-target { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 10px; transition: outline-color 0.2s; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }

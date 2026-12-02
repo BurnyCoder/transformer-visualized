@@ -1,0 +1,18 @@
+{
+  "arch": {
+    "act_fn": "relu",
+    "attn_only": false,
+    "d_head": 8,
+    "d_mlp": 64,
+    "d_model": 32,
+    "d_vocab": 26,
+    "mlp_only": false,
+    "n_ctx": 24,
+    "n_heads": 2,
+    "n_layers": 2,
+    "positional_embedding_type": "standard"
+  },
+  "group": "control_untrained",
+  "model_id": "random_s4",
+  "seed": 4
+}

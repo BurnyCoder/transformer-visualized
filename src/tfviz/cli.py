@@ -14,16 +14,16 @@ import time
 from tfviz.logging_setup import setup_logging
 
 # Ordered phases of `tfviz all`. `pilot` must have run once before `train` (it fixes lr and positions).
-ORDER: list[str] = ["env", "data", "oracles", "handcraft", "train", "evaluate"]
+ORDER: list[str] = ["env", "data", "oracles", "handcraft", "train", "evaluate", "analyze", "figures", "numbers", "export-web"]
 EXPLICIT_ONLY: list[str] = ["pilot"]
 
 
 def _resolve(name: str):
     """Map a phase name to its function (modules imported lazily so `tfviz --help` stays fast)."""
-    from tfviz import phases_models, pipeline
+    from tfviz import analyze, figures, numbers, phases_models, pipeline
 
     fn = "phase_" + name.replace("-", "_")
-    for mod in (pipeline, phases_models):
+    for mod in (pipeline, phases_models, analyze, figures, numbers):
         if hasattr(mod, fn):
             return getattr(mod, fn)
     raise KeyError(name)
