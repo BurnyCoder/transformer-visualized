@@ -28,11 +28,28 @@ The construction and its tests are in `src/tfviz/handcrafted.py` and `tests/test
 
 For comparison, the hand-crafted L0H0 scores #num("ex_handcrafted_L0H0_off0") / #num("ex_handcrafted_L0H0_off1"). Mean attention of the layer-0 heads on sentence-initial determiners (H0 / H1): seed 0 #num("ex_main_s0_L0H0_detS") / #num("ex_main_s0_L0H1_detS"), seed 1 #num("ex_main_s1_L0H0_detS") / #num("ex_main_s1_L0H1_detS"), seed 2 #num("ex_main_s2_L0H0_detS") / #num("ex_main_s2_L0H1_detS"), seed 3 #num("ex_main_s3_L0H0_detS") / #num("ex_main_s3_L0H1_detS"), seed 4 #num("ex_main_s4_L0H0_detS") / #num("ex_main_s4_L0H1_detS").
 
-*Composition through queries or keys.* $"IS"_"gram"$ of each layer-1 head of seed 0 when all layer-0 attention writes and MLP0 are removed from its query input, or from its key input:
-- L1H0: base #num("ex_main_s0_L1H0_isgram_base"), query cut #num("ex_main_s0_L1H0_q_cut_attn0+mlp0"), key cut #num("ex_main_s0_L1H0_k_cut_attn0+mlp0")
-- L1H1: base #num("ex_main_s0_L1H1_isgram_base"), query cut #num("ex_main_s0_L1H1_q_cut_attn0+mlp0"), key cut #num("ex_main_s0_L1H1_k_cut_attn0+mlp0")
+*Composition through queries or keys.* @tab:cuts gives $"IS"_"gram"$ of every layer-1 head when layer-0 writes are removed from its key input (K) or its query input (Q). "attn0" removes the direct writes of both layer-0 heads; "+MLP0" also removes MLP0's output, which can relay layer-0 attention output to later layers.
 
-On the hand-crafted model the same test gives, for L1H0: query cut #num("ex_handcrafted_L1H0_q_cut_attn0+mlp0") and key cut #num("ex_handcrafted_L1H0_k_cut_attn0+mlp0"), from base #num("ex_handcrafted_L1H0_isgram_base"). This is the K-composition signature. Results for the other seeds are in `results/exploratory.json`.
+#figure(
+  table(
+    columns: 7,
+    align: (center, center, right, right, right, right, right),
+    stroke: (x, y) => if y == 0 { (bottom: 0.6pt) } else { none },
+    table.header[seed][head][base][K: attn0][K: +MLP0][Q: attn0][Q: +MLP0],
+    [0], [L1H0], [#num("ex_main_s0_L1H0_isgram_base")], [#num("ex_main_s0_L1H0_k_cut_attn0")], [#num("ex_main_s0_L1H0_k_cut_attn0+mlp0")], [#num("ex_main_s0_L1H0_q_cut_attn0")], [#num("ex_main_s0_L1H0_q_cut_attn0+mlp0")],
+    [0], [L1H1], [#num("ex_main_s0_L1H1_isgram_base")], [#num("ex_main_s0_L1H1_k_cut_attn0")], [#num("ex_main_s0_L1H1_k_cut_attn0+mlp0")], [#num("ex_main_s0_L1H1_q_cut_attn0")], [#num("ex_main_s0_L1H1_q_cut_attn0+mlp0")],
+    [1], [L1H0], [#num("ex_main_s1_L1H0_isgram_base")], [#num("ex_main_s1_L1H0_k_cut_attn0")], [#num("ex_main_s1_L1H0_k_cut_attn0+mlp0")], [#num("ex_main_s1_L1H0_q_cut_attn0")], [#num("ex_main_s1_L1H0_q_cut_attn0+mlp0")],
+    [1], [L1H1], [#num("ex_main_s1_L1H1_isgram_base")], [#num("ex_main_s1_L1H1_k_cut_attn0")], [#num("ex_main_s1_L1H1_k_cut_attn0+mlp0")], [#num("ex_main_s1_L1H1_q_cut_attn0")], [#num("ex_main_s1_L1H1_q_cut_attn0+mlp0")],
+    [2], [L1H0], [#num("ex_main_s2_L1H0_isgram_base")], [#num("ex_main_s2_L1H0_k_cut_attn0")], [#num("ex_main_s2_L1H0_k_cut_attn0+mlp0")], [#num("ex_main_s2_L1H0_q_cut_attn0")], [#num("ex_main_s2_L1H0_q_cut_attn0+mlp0")],
+    [2], [L1H1], [#num("ex_main_s2_L1H1_isgram_base")], [#num("ex_main_s2_L1H1_k_cut_attn0")], [#num("ex_main_s2_L1H1_k_cut_attn0+mlp0")], [#num("ex_main_s2_L1H1_q_cut_attn0")], [#num("ex_main_s2_L1H1_q_cut_attn0+mlp0")],
+    [3], [L1H0], [#num("ex_main_s3_L1H0_isgram_base")], [#num("ex_main_s3_L1H0_k_cut_attn0")], [#num("ex_main_s3_L1H0_k_cut_attn0+mlp0")], [#num("ex_main_s3_L1H0_q_cut_attn0")], [#num("ex_main_s3_L1H0_q_cut_attn0+mlp0")],
+    [3], [L1H1], [#num("ex_main_s3_L1H1_isgram_base")], [#num("ex_main_s3_L1H1_k_cut_attn0")], [#num("ex_main_s3_L1H1_k_cut_attn0+mlp0")], [#num("ex_main_s3_L1H1_q_cut_attn0")], [#num("ex_main_s3_L1H1_q_cut_attn0+mlp0")],
+    [4], [L1H0], [#num("ex_main_s4_L1H0_isgram_base")], [#num("ex_main_s4_L1H0_k_cut_attn0")], [#num("ex_main_s4_L1H0_k_cut_attn0+mlp0")], [#num("ex_main_s4_L1H0_q_cut_attn0")], [#num("ex_main_s4_L1H0_q_cut_attn0+mlp0")],
+    [4], [L1H1], [#num("ex_main_s4_L1H1_isgram_base")], [#num("ex_main_s4_L1H1_k_cut_attn0")], [#num("ex_main_s4_L1H1_k_cut_attn0+mlp0")], [#num("ex_main_s4_L1H1_q_cut_attn0")], [#num("ex_main_s4_L1H1_q_cut_attn0+mlp0")],
+    [hand-crafted], [L1H0], [#num("ex_handcrafted_L1H0_isgram_base")], [#num("ex_handcrafted_L1H0_k_cut_attn0")], [#num("ex_handcrafted_L1H0_k_cut_attn0+mlp0")], [#num("ex_handcrafted_L1H0_q_cut_attn0")], [#num("ex_handcrafted_L1H0_q_cut_attn0+mlp0")],
+  ),
+  caption: [Exploratory input cuts (validation split). The hand-crafted induction head loses all induction attention when layer-0 writes are cut from its keys, and none when they are cut from its query (pure K-composition). In the trained models, cutting layer-0 attention alone from the keys changes little, while also cutting MLP0 removes most of it. This is consistent with K-composition routed through MLP0; the query side contributes less.],
+) <tab:cuts>
 
 *Emergence order* (first validation step at which each criterion holds). Seed 0:
 - first-sentence loss within 0.05 of the bigram oracle: step #num("ex_main_s0_order_S1_within_0.05_of_bigram")

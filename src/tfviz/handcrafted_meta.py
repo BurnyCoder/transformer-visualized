@@ -131,3 +131,10 @@ def phase_export_meta(force: bool = False, **_) -> None:
     out = {"subspaces": SUBSPACES, "head_roles": HEAD_ROLES, "components": COMPONENT_NOTES}
     text = json.dumps(out, indent=1, ensure_ascii=False) + "\n"
     (WEB_DATA / "handcrafted_meta.json").write_text(text, encoding="utf-8", newline="\n")
+    # The glossary shares this torch-free export step (web Glossary tab + docs/glossary.md).
+    from tfviz.glossary import GLOSSARY, write_glossary_md
+    from tfviz.paths import DOCS
+
+    gtext = json.dumps(GLOSSARY, indent=1, ensure_ascii=False) + "\n"
+    (WEB_DATA / "glossary.json").write_text(gtext, encoding="utf-8", newline="\n")
+    write_glossary_md(DOCS / "glossary.md")

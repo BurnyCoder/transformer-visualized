@@ -176,4 +176,34 @@ def phase_explore(force: bool = False, runs: str | None = None, **_) -> dict:
         out[rid] = res
         log.info("explored %s", rid)
     _write_json(RESULTS / "exploratory.json", out)
+    _write_json(RESULTS / "exploratory_position_bigram.json", position_bigram_reference())
     return out
+
+
+def position_bigram_reference(n_train: int = 500_000, seed_key: tuple[int, ...] = (6,)) -> dict:
+    """Exploratory: the best predictor that uses only (current token, position), estimated by counting.
+
+    A model that cannot move information between positions (the MLP-only baseline) can still use the position.
+    Position correlates with the lengths of earlier sentences, which copies repeat, so P(next | token, position)
+    can beat the position-blind bigram oracle slightly on copy positions. Counts come from fresh sequences drawn
+    with a separate SeedSequence spawn key (never val/test), with add-0.5 smoothing; G is evaluated on val.
+    """
+    from tfviz import data
+    from tfviz.pipeline import load_split
+
+    rng = np.random.default_rng(np.random.SeedSequence(data.ROOT_ENTROPY, spawn_key=seed_key))
+    V, T = len(g.VOCAB), data.N_CTX
+    counts = np.full((T - 1, V, V), 0.5)
+    for _ in range(n_train // 50_000):
+        tok = data.sample_sequences(rng, 50_000, T, data.P_REP).tokens
+        for t in range(T - 1):
+            np.add.at(counts[t], (tok[:, t], tok[:, t + 1]), 1.0)
+    counts[:, :, g.BOS] = 0.0  # BOS is never a target
+    P = counts / counts.sum(-1, keepdims=True)
+    val = load_split("val")
+    arr = np.load(RESULTS / "oracles" / "val_arrays.npz")
+    x, y = val.tokens[:, :-1], val.tokens[:, 1:]
+    nll = -np.log(P[np.arange(T - 1)[None, :], x, y])
+    E = arr["mask_E"]
+    G = oracles.gain_fraction(arr["nll_bigram"][E].mean(), arr["nll_bayes"][E].mean(), nll[E].mean())
+    return {"G_val": float(G), "loss_E_val": float(nll[E].mean()), "n_train_sequences": n_train}

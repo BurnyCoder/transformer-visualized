@@ -13,7 +13,7 @@ TransformerLens model, and it is checked against PyTorch float64 caches by `web/
   - *Untrained:* random initial weights, as a control.
 - **Training step** (trained model only): loads one of 16 saved checkpoints into every view. Use it to watch the
   previous-token and induction heads form.
-- **Guided tour:** 14 cards that set up the page and explain one idea each.
+- **Guided tour:** 16 cards that set up the page and explain one idea each.
 
 ## Sentence bar
 
@@ -88,6 +88,14 @@ TransformerLens model, and it is checked against PyTorch float64 caches by `web/
 - Each model's test numbers with 95% CIs.
 - Training curves.
 - Preregistered hypotheses and per-group tables. These come from `results/summary/evidence.json`.
+
+## Glossary tab
+
+Every term used on the page, in plain words and precisely, with links to primary sources. It can be filtered. The
+same entries are in [glossary.md](glossary.md); both come from `src/tfviz/glossary.py`.
+
+Each forward-pass step also has a **"What you see"** caption above the stage that describes its picture. Every control
+(temperature, ablation modes, training-step slider, path orders) has an inline explanation or a tooltip.
 
 ## Building
 

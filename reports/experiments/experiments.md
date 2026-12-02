@@ -34,7 +34,7 @@ standard positions come from the preregistered pilot (experiment 00).
 | attention-only | 2 | 2 × 8 | 32 | none | 0.5 | pending | pending | pending | pending | pending | pending |
 | 1-layer | 1 | 2 × 8 | 32 | 64 ReLU | 0.5 | pending | pending | pending | pending | pending | pending |
 | MLP-only | 2 | (W_O = 0) | 32 | 64 ReLU | 0.5 | pending | pending | pending | – | – | pending |
-| no-repeat control | 2 | 2 × 8 | 32 | 64 ReLU | 0.0 | pending | pending | pending | pending | pending | pending |
+| no-repeat control | 2 | 2 × 8 | 32 | 64 ReLU | 0.0 | -0.000 [-0.001, 0.000] | 1.299 | 1.233 | 0.103 | 0.096 | 5 |
 | untrained | 2 | 2 × 8 | 32 | 64 ReLU | – | -1.662 [-1.690, -1.634] | 3.282 | 3.286 | 0.121 | 0.100 | 5 |
 | hand-crafted | 2 | 2 × 8 | 32 | 64 ReLU | – (dials tuned on val) | 0.853 [0.851, 0.855] | 0.281 | 0.988 | 0.983 | 0.700 | – |
 
@@ -65,7 +65,7 @@ d_model 64 pending; shortformer pending; p_rep 0.25 pending; p_rep 0.75 pending.
 | H5 copying OV | falsified | copying scores: 0.56, 0.72, 0.53, 0.51, 0.80 |
 | H6a two layers | pending (0/5 one-layer, 5/5 main seeds) | pending |
 | H6b attention | pending (0/5 seeds) | pending |
-| H7 data control | pending (0/5 seeds) | 0/0 seeds: max L1 IS_gram <= 0.2 and G <= 0.1 |
+| H7 data control | supported | 5/5 seeds: max L1 IS_gram <= 0.2 and G <= 0.1 |
 
 ## Experiment log
 

@@ -39,7 +39,7 @@
         </tbody>
       </table>
     </div>
-    <p class="note">Loss in nats per prediction (lower is better; uniform guessing = {ov.uniform_nll.toFixed(3)}). The gain fraction
+    <p class="note">Loss is the average of −ln p(actual next word), in nats (natural log), per prediction (lower is better; 0 = always certain and right; uniform guessing = {ov.uniform_nll.toFixed(3)}). The gain fraction
       <b>G = (L<sub>E</sub>[bigram] − L<sub>E</sub>[model]) / (L<sub>E</sub>[bigram] − L<sub>E</sub>[Bayes])</b> measures how much of the possible gain from copying a model realises;
       the 1-word-copying oracle reaches G = {ov.G_ih.mean.toFixed(3)}.</p>
   </section>
@@ -95,6 +95,7 @@
   {#if ev}
     <section class="panel">
       <h3>Preregistered hypotheses</h3>
+      <p class="note">Each hypothesis and its threshold were written down before any model was trained (git tag prereg-v1). "Supported" means at least 4 of 5 seeds pass, "falsified" at most 2, "inconclusive" 3. Falsified hypotheses are reported, not hidden.</p>
       <div class="scroll">
         <table>
           <thead><tr><th>id</th><th>hypothesis</th><th>result</th><th>evidence</th></tr></thead>

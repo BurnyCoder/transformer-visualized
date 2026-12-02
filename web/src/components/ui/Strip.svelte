@@ -24,6 +24,7 @@
     dimOffset = 0,
     dim = false,
     wrap = 0,
+    unit = "dim",
   }: {
     values: number[];
     max?: number;
@@ -36,6 +37,7 @@
     dimOffset?: number;
     dim?: boolean;
     wrap?: number; // cells per row (0 = single row)
+    unit?: string; // what one cell is: "dim" (residual dimension), "neuron", ...
   } = $props();
 
   const tw = new Tween<number[]>([], { duration: 450, easing: cubicOut });
@@ -72,7 +74,7 @@
         style:height="{numbers ? Math.max(cell, 22) : cell}px"
         style:background={fill}
         style:color={inkOn(fill)}
-        title="dim {i + dimOffset}{b ? ` — ${b.name}${b.short ? `: ${b.short}` : ''}` : ''} = {values[i]?.toFixed(4)}"
+        title="{unit} {i + dimOffset}{b ? ` — ${b.name}${b.short ? `: ${b.short}` : ''}` : ''} = {values[i]?.toFixed(4)}"
       >
         {#if numbers}<span class="num">{fmt(v)}</span>{/if}
       </div>

@@ -28,6 +28,7 @@
       <p>Press <b>Generate next token</b>. The new token's keys and values are added as one new row (outlined), and the earlier rows are reused rather than recomputed.</p>
     {/if}
   </header>
+  <p>Each head keeps a K table and a V table: one row per position so far, 8 columns (d_head). Rows never change once computed, because a position cannot see later words.</p>
   <div class="grid">
     {#each layers as l (l)}
       {#each heads as h (h)}

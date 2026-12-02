@@ -60,7 +60,7 @@ export function getModel(id: string, ckpt = -1): Model {
   return m;
 }
 
-export const TABS = ["forward", "residual", "circuits", "evidence"] as const;
+export const TABS = ["forward", "residual", "circuits", "evidence", "glossary"] as const;
 export type Tab = (typeof TABS)[number];
 
 function initialTab(): Tab {
