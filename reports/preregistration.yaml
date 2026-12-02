@@ -1,0 +1,124 @@
+# Machine-readable preregistration for transformer-visualized (read by src/tfviz/analyze.py).
+# Human-readable version with rationale: reports/preregistration.md. Frozen at tag prereg-v1.
+version: 1
+date: "2026-12-02"
+author: "Libor \"Burny\" Burian"
+
+data:
+  root_entropy: 20261202
+  n_ctx: 24
+  p_rep: 0.5
+  splits:            # sha256 of int64 C-order tokens + shape (tfviz.data.tokens_hash)
+    val:          {n: 10000, sha256: "0a72ea1fc00d0f17cd59a284791e087d9d2f251a44bc983c47130dd54770355b"}
+    test:         {n: 10000, sha256: "556266fff605c7f19679df7d2960b5438f9e0f8abd484858fb13924a653eecf7"}
+    ood_rand:     {n: 2000,  sha256: "dd483d15fcb2678b43b43fb25c2ebe84e7ae036940ba9931aa7e2590f561292e"}
+    ood_shuffled: {n: 2000,  sha256: "5c49fd00a537d28704eb90eca5fdb00696b01164ecbadc13737b90fe1d11b8c5"}
+    examples:     {n: 64,    sha256: "0d22e74a5e8d36aebf0ccb447183720d50e10b35ca4da94a03a120c6980fa4a0"}
+
+masks:               # prediction positions t = 0..22; all prefix-measurable
+  E:  "pi_t >= 0.9 and H_t > 0"
+  F:  "K_t >= 1 and pi_t <= 0.1 and H_t > 0"
+  S1: "K_t == 0 and H_t > 0"
+  A:  "all"
+
+frozen_reference_values_val:   # data-only, computed before any model was trained (results/oracles/val.json)
+  uniform_nll: 3.2189
+  L_E: {bigram: 1.2970, bayes: 0.1031, ih: 0.2576}
+  L_A: {bigram: 1.2344, bayes: 0.9018, ih: 0.9757}
+  G_ih: 0.8705
+  G_ih_ci95: [0.8685, 0.8726]
+  F_penalty_ih_minus_bigram: 0.1595
+
+primary_metric:
+  name: G
+  definition: "(L_E[bigram] - L_E[model]) / (L_E[bigram] - L_E[Bayes]) on the test split"
+  ci: "cluster bootstrap over sequences, B = 10000, percentile 95%"
+
+training:
+  steps: 20000
+  batch_size: 256
+  optimizer: AdamW
+  betas: [0.9, 0.98]
+  weight_decay: 0.01
+  warmup: 500
+  schedule: "linear warmup then cosine decay to 10% of lr"
+  grad_clip: 1.0
+  init: "TransformerLens 3.9.0 default (init_mode=gpt2)"
+  biases: "zero, frozen"
+  layernorm: none
+
+pilot:
+  seeds: [100, 101, 102]
+  lr_grid: [0.0003, 0.001, 0.003]
+  order: [standard, shortformer]
+  criterion: "mean full-val G over pilot seeds"
+  rule: >
+    For each positional type: lr* = argmax mean val G (ties -> smaller lr).
+    Choose standard if its best mean G >= 0.5 * G_ih; else run shortformer pilots and choose shortformer if its
+    best mean G >= 0.5 * G_ih; else choose the (type, lr*) with the higher mean G and flag weak induction.
+
+confirmatory:
+  seeds: [0, 1, 2, 3, 4]
+  ui_model: main_s0
+  split: test
+  head_selection: "on val[:2000]: prev head = argmax prev-token score in layer 0; induction head = argmax IS_gram in last layer"
+  decision_rule_per_seed: "supported if >= 4/5 seeds pass; falsified if <= 2/5 pass; inconclusive at 3/5"
+  failed_runs: "a run with non-finite loss counts as not passing; no replacement seeds"
+  hypotheses:
+    H1:
+      name: emergence
+      runs: main
+      pass: "max_h prev_token[L0][h] >= 0.4 and max_h induction_gram[L1][h] >= 0.4"
+    H2:
+      name: in-context gain
+      runs: main
+      supported: "mean_seeds(G) >= 0.7 * G_ih and every seed's G ci95 lower bound > 0"
+      falsified: "mean_seeds(G) < 0.3 * G_ih"
+    H3:
+      name: causal necessity of the induction head
+      runs: main
+      pass: "gain removed by mean-ablating the val-selected induction head >= 0.5"
+      strong_falsification_reported: "< 0.2"
+    H4:
+      name: K-composition
+      runs: main
+      pass: "(a) argmax over (L0 head, L1 head) of K-composition score == (val prev head, val induction head) and (b) K-wire cut lowers the induction head's IS_gram by >= 50%"
+    H5:
+      name: copying OV circuit
+      runs: main
+      pass: "copying score of the val-selected induction head >= 0.7"
+      strong_falsification_reported: "< 0.4"
+    H6a:
+      name: two layers needed
+      runs: [main, base_1layer]
+      supported: "mean G(1-layer) <= 0.5 * mean G(2-layer) and the seed t-intervals do not overlap"
+      falsified: "mean G(1-layer) > 0.8 * mean G(2-layer)"
+    H6b:
+      name: attention needed
+      runs: base_mlponly
+      supported: "|mean G(MLP-only)| <= 0.05"
+      falsified: "|mean G(MLP-only)| > 0.15"
+    H7:
+      name: data control (no repeats in training)
+      runs: ctrl_norep
+      pass: "max_h induction_gram[L1][h] <= 0.2 and G <= 0.1"
+
+exploratory:
+  - "learning order (weight-only, Musat et al. 2025): copy trace (gamma) reaches 50% of final before match trace (beta) before positional prev alignment (alpha)"
+  - "bigram before induction: S1 loss within 0.05 nats of bigram oracle before G reaches 0.5 * G_final (Bietti et al. 2023)"
+  - "abrupt phase change of G and IS_gram over training (Olsson et al. 2022)"
+  - "attention-only G >= 0.8 * full-model G"
+  - "trained vs hand-crafted on all masks"
+  - "false-positive copying penalty on F vs the IH oracle (+0.16 nats)"
+  - "shortformer vs standard time-to-induction"
+  - "OOD: top-1 copy accuracy on repeated random words and on shuffled-sentence copies"
+  - "term importance by path order and single-path drops (frozen patterns and ReLU gates)"
+  - "sensitivity of G and head scores to lr, d_model, positional type and p_rep"
+
+run_matrix:
+  main:        {runs: "main_s{0..4}", seeds: 5}
+  baseline:    {runs: ["base_1layer_s{0..4}", "base_mlponly_s{0..4}"], seeds: 5}
+  ablation:    {runs: "abl_attnonly_s{0..4}", seeds: 5}
+  control:     {runs: "ctrl_norep_s{0..4}", seeds: 5, untrained: "random_s{0..4}"}
+  sensitivity: {runs: ["sens_lrlow", "sens_lrhigh", "sens_d16", "sens_d64", "sens_<other positional type>", "sens_prep025", "sens_prep075"], seeds: 3}
+  handcrafted: {runs: handcrafted, dials_tuned_on: "val[:2000]"}
