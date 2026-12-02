@@ -23,8 +23,9 @@
           onclick={() => { app.modelId = m.id; app.ckpt = -1; }}>{m.label}</button>
       {/each}
     </div>
+    <p class="mdesc">{app.bundleModel.description}</p>
     {#if ckpts.length}
-      <label class="ck" data-tour="ckpt">training step <b>{ckLabel}</b>
+      <label class="ck" data-tour="ckpt" title="Replay training: load the weights saved at that training step into every view.">training step <b>{ckLabel}</b>
         <input type="range" min="0" max={ckpts.length} bind:value={slider} oninput={onSlide} aria-label="Training checkpoint" />
       </label>
     {/if}
@@ -42,6 +43,7 @@
   .seg button:last-child { border-right: 0; }
   .seg button.on { background: var(--ink); color: var(--bg); }
   .seg button:focus-visible, .tour:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .mdesc { margin: 0; font-size: 13px; color: var(--ink-2); max-width: 46ch; text-align: right; }
   .ck { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ink-2); }
   .ck b { min-width: 7.5em; color: var(--ink); font-variant-numeric: tabular-nums; }
   .ck input { width: 180px; accent-color: var(--accent); }

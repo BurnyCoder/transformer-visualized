@@ -49,6 +49,9 @@ def collect() -> dict[str, str]:
         kn = json.loads(hc_cfg.read_text(encoding="utf-8"))["knobs"]
         n["hc_lam"], n["hc_sink"] = _f(kn["lam"], 2), _f(kn["sink"], 2)
         n["hc_alpha"] = ", ".join(f"{k} {_f(a, 2)}" for k, a in kn["alpha"].items())
+    pb = RESULTS / "exploratory_position_bigram.json"
+    if pb.exists():
+        n["posbigram_G"] = _f(json.loads(pb.read_text(encoding="utf-8"))["G_val"])
     ex_p = RESULTS / "exploratory.json"
     if ex_p.exists():
         ex = json.loads(ex_p.read_text(encoding="utf-8"))

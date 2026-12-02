@@ -100,6 +100,7 @@
         </label>
         <button onclick={() => (app.ablate = [])} disabled={!app.ablate.length}>restore all</button>
       </div>
+      <p class="note"><b>Zero</b> ablation deletes a component's output. <b>Mean</b> ablation replaces it with its average output at that position (over 2,000 validation sentences): it keeps the typical "background" the rest of the model expects but removes everything specific to this sentence, so it is usually the fairer test.</p>
     </section>
 
     <section class="panel">
@@ -114,6 +115,7 @@
       <p class="note">Direct logit attribution: write · W_U[:, '{VOCAB[target]}']. The bars sum exactly to the logit {logits[target].toFixed(2)}.</p>
 
       <h3 data-tour="lens">Logit lens: the prediction forming</h3>
+      <p class="note">Each row reads the residual stream after one block through the final unembedding W_U, as if the model stopped there. You can watch the guess form as layers add their contributions.</p>
       <table class="lens">
         <thead><tr><th>read after</th><th>top-3 next words</th></tr></thead>
         <tbody>
@@ -132,7 +134,7 @@
           {app.kwire ? `wire cut (L0H${app.kwire.l0} → L1H${app.kwire.l1}): restore` : "cut wire"}
         </button>
       </div>
-      <p class="effect">Mean loss on this sentence: <b>{meanLoss(c).toFixed(3)}</b> nats
+      <p class="effect" title="Average of −ln p(actual next word) over every position of the sentence; lower is better.">Mean loss on this sentence: <b>{meanLoss(c).toFixed(3)}</b> nats
         {#if app.ablate.length || app.kwire}(without interventions {meanLoss(clean).toFixed(3)}){/if}</p>
     </section>
   </div>

@@ -34,6 +34,31 @@ The design follows Anthropic's [A Mathematical Framework for Transformer Circuit
   - a model whose weights we **set by hand**, so that every part has one labelled job;
   - an **untrained** model with random weights.
 
+## Key findings
+
+1. **The trained model nearly matches a perfect reader of this data.**
+   - Plain words: on positions where copying an earlier sentence pays, the 2-layer model realises 0.981 of the
+     achievable gain (mean over 5 seeds; 1 = Bayes-optimal).
+   - Detail: this is above a "grammar + copy the word that followed the last occurrence" oracle (0.871). The
+     no-repeat control gets G = -0.000, so the gain is learned in-context copying, not memorised sentences.
+2. **It mostly does not use the textbook circuit.**
+   - Plain words: the hand-crafted model shows the classic two-step induction circuit (a layer-0 head notes the
+     previous word; a layer-1 head finds an earlier copy through its keys). Most trained seeds get there without it.
+   - Detail: preregistered H1, H4 and H5 are falsified, falsified and falsified, while H2 (gain) and H3
+     (a layer-1 head is causally necessary) are supported and supported.
+3. **The MLPs do much of the work (exploratory).**
+   - Removing layer-0 attention plus MLP0 from the layer-1 keys removes most induction attention.
+   - Removing layer-0 attention alone does not.
+   - This is consistent with K-composition routed through MLP0. Path patching would be the confirming test.
+4. **Simple baselines are stronger than preregistered.**
+   - A 1-layer model reaches G = pending: a rigid grammar lets one-layer "skip-trigram" copying recover much
+     of the gain.
+   - A position-only predictor reaches G = 0.070, which is why the MLP-only baseline is not exactly 0.
+5. **No model copies arbitrary token sequences.**
+   - Copy accuracy on repeated random words is 0.055 (main) and 0.146
+     (hand-crafted).
+   - Copying stays gated by grammar.
+
 ## Results at a glance (test set, preregistered)
 
 The **gain fraction G** is the share of the possible improvement from copying that a model realises on positions where
@@ -47,7 +72,7 @@ copying pays. 0 = what the grammar alone gives; 1 = what a perfect, Bayes-optima
 | attention-only 2-layer (ablation) | pending | pending | pending | pending |
 | 1-layer (baseline) | pending | pending | pending | pending |
 | MLP-only, attention switched off (baseline) | pending | pending | pending | pending |
-| trained without repeated sentences (control) | pending | pending | pending | pending |
+| trained without repeated sentences (control) | -0.000 [-0.001, 0.000] | 1.299 | 1.233 | 5 |
 | hand-crafted weights | 0.853 [0.851, 0.855] | 0.281 | 0.988 | – |
 | untrained (control) | -1.662 [-1.690, -1.634] | 3.282 | 3.286 | 5 |
 | grammar only (bigram oracle, reference) | 0 | 1.297 (val) | 1.234 (val) | – |
@@ -66,7 +91,7 @@ numbers are generated from `results/` by `uv run tfviz numbers`.
 | H5 | the induction head's OV circuit copies | **falsified** | copying scores: 0.56, 0.72, 0.53, 0.51, 0.80 |
 | H6a | two layers are needed | **pending (0/5 one-layer, 5/5 main seeds)** | pending |
 | H6b | attention is needed | **pending (0/5 seeds)** | pending |
-| H7 | no induction without repeats in training | **pending (0/5 seeds)** | 0/0 seeds: max L1 IS_gram <= 0.2 and G <= 0.1 |
+| H7 | no induction without repeats in training | **supported** | 5/5 seeds: max L1 IS_gram <= 0.2 and G <= 0.1 |
 
 ![Gain fraction G by model family](reports/paper/figures/gain_by_group.png)
 ![Training curves: the gain and the head scores rise together](reports/paper/figures/training_curves.png)
@@ -133,7 +158,8 @@ flowchart BT
   K-composition circuit, and a path-expansion explorer.
 - **Evidence:** reference predictors, results with confidence intervals, training curves, preregistered hypotheses.
 - **Model switch and training replay:** hand-crafted / trained / untrained, plus 16 training checkpoints.
-- **Guided tour:** 14 cards. The app works in light and dark mode and from phone to desktop widths.
+- **Glossary** of every term ([docs/glossary.md](docs/glossary.md)), a **"What you see"** caption for each step, a legend, and an explanation of every residual dimension of the hand-crafted model.
+- **Guided tour:** 16 cards. The app works in light and dark mode and from phone to desktop widths.
 
 More in [docs/ui-guide.md](docs/ui-guide.md).
 

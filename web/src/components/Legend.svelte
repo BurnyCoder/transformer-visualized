@@ -22,6 +22,7 @@
     <div class="item"><span class="sw masked"></span><span><b>Gray cells in score / pattern grids:</b> masked future positions. A position may only look at itself and earlier positions (causal mask).</span></div>
     <div class="item"><span class="tag">cat·3</span><span><b>Labels:</b> "cat·3" means the word "cat" at position 3. The outlined word chip is the position the stage follows; click another chip to switch.</span></div>
     <div class="item"><span class="tag">&lt;bos&gt;</span><span><b>&lt;bos&gt;</b> ("beginning of sequence") is always at position 0. It is never predicted, and it gives heads a default place to attend when they have nothing to look for (an <i>attention sink</i>).</span></div>
+    <div class="item"><span class="tag">.25</span><span><b>Numbers in cells</b> are rounded to fit: ".25" means 0.25 and "-1.3" means −1.3. Hover for the exact value. The scale is relative: the strongest colour is the largest magnitude in that view.</span></div>
     <div class="item"><span class="tag">L1H0</span><span><b>Names:</b> L1H0 = layer 1, head 0; MLP0 = the MLP of layer 0. Each component keeps its colour in every view (metro map, strips, bars).</span></div>
   </div>
 </details>

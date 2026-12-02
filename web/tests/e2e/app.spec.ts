@@ -34,7 +34,7 @@ test("forward pass, generation, models, tabs and tour work without errors", asyn
   }
 
   // Every tab renders.
-  for (const name of ["Residual stream", "Circuits (QK / OV)", "Evidence", "Forward pass"]) {
+  for (const name of ["Residual stream", "Circuits (QK / OV)", "Evidence", "Glossary", "Forward pass"]) {
     await page.getByRole("tab", { name }).click();
     await expect(page.getByRole("tab", { name })).toHaveAttribute("aria-selected", "true");
     await page.screenshot({ path: `tests/e2e/shots/${info.project.name}-${name.split(" ")[0].toLowerCase()}.png` });

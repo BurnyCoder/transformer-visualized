@@ -34,6 +34,31 @@ The design follows Anthropic's [A Mathematical Framework for Transformer Circuit
   - a model whose weights we **set by hand**, so that every part has one labelled job;
   - an **untrained** model with random weights.
 
+## Key findings
+
+1. **The trained model nearly matches a perfect reader of this data.**
+   - Plain words: on positions where copying an earlier sentence pays, the 2-layer model realises {{main_G}} of the
+     achievable gain (mean over {{main_n}} seeds; 1 = Bayes-optimal).
+   - Detail: this is above a "grammar + copy the word that followed the last occurrence" oracle ({{G_ih_val}}). The
+     no-repeat control gets G = {{ctrl_norep_G}}, so the gain is learned in-context copying, not memorised sentences.
+2. **It mostly does not use the textbook circuit.**
+   - Plain words: the hand-crafted model shows the classic two-step induction circuit (a layer-0 head notes the
+     previous word; a layer-1 head finds an earlier copy through its keys). Most trained seeds get there without it.
+   - Detail: preregistered H1, H4 and H5 are {{H1_status}}, {{H4_status}} and {{H5_status}}, while H2 (gain) and H3
+     (a layer-1 head is causally necessary) are {{H2_status}} and {{H3_status}}.
+3. **The MLPs do much of the work (exploratory).**
+   - Removing layer-0 attention plus MLP0 from the layer-1 keys removes most induction attention.
+   - Removing layer-0 attention alone does not.
+   - This is consistent with K-composition routed through MLP0. Path patching would be the confirming test.
+4. **Simple baselines are stronger than preregistered.**
+   - A 1-layer model reaches G = {{base_1layer_G}}: a rigid grammar lets one-layer "skip-trigram" copying recover much
+     of the gain.
+   - A position-only predictor reaches G = {{posbigram_G}}, which is why the MLP-only baseline is not exactly 0.
+5. **No model copies arbitrary token sequences.**
+   - Copy accuracy on repeated random words is {{main_ood_rand_top1}} (main) and {{run_handcrafted_ood_rand}}
+     (hand-crafted).
+   - Copying stays gated by grammar.
+
 ## Results at a glance (test set, preregistered)
 
 The **gain fraction G** is the share of the possible improvement from copying that a model realises on positions where
@@ -133,7 +158,8 @@ flowchart BT
   K-composition circuit, and a path-expansion explorer.
 - **Evidence:** reference predictors, results with confidence intervals, training curves, preregistered hypotheses.
 - **Model switch and training replay:** hand-crafted / trained / untrained, plus 16 training checkpoints.
-- **Guided tour:** 14 cards. The app works in light and dark mode and from phone to desktop widths.
+- **Glossary** of every term ([docs/glossary.md](docs/glossary.md)), a **"What you see"** caption for each step, a legend, and an explanation of every residual dimension of the hand-crafted model.
+- **Guided tour:** 16 cards. The app works in light and dark mode and from phone to desktop widths.
 
 More in [docs/ui-guide.md](docs/ui-guide.md).
 

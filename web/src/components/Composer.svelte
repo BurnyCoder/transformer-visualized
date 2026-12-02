@@ -64,7 +64,7 @@
   </div>
   {#if error}<p class="err" role="alert">{error}. Allowed: {VOCAB.slice(1).join(" ")}</p>{/if}
   <div class="line">
-    <span class="hint">{app.tokens.length}/{N_CTX} tokens · append:</span>
+    <span class="hint" title="The model reads at most {N_CTX} tokens (its context length).">{app.tokens.length}/{N_CTX} tokens · append:</span>
     <div class="sugg">
       {#each suggestions.slice(0, 10) as s (s.i)}
         <button
@@ -91,6 +91,7 @@
       <input type="range" min="0" max="2" step="0.1" bind:value={app.temperature} aria-label="Sampling temperature" />
     </label>
   </div>
+  <p class="help">Faded words are not allowed by the grammar after the last word (you can still add them). <b>Generate next token</b> lets the model write: at temperature 0 it always takes its most likely word (greedy); higher temperatures sample more randomly from its probabilities. The model reads at most {N_CTX} tokens.</p>
 </section>
 
 <style>
@@ -113,5 +114,6 @@
   .word.allowed { opacity: 1; }
   .temp input { width: 120px; accent-color: var(--accent); }
   .err { margin: 0; color: var(--neg); font-size: 13px; }
+  .help { margin: 0; font-size: 13px; color: var(--ink-3); max-width: 100ch; }
   .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>

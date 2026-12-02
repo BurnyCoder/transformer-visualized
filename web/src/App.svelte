@@ -18,8 +18,9 @@
   import Tour from "./components/Tour.svelte";
   import Legend from "./components/Legend.svelte";
   import DimsPanel from "./components/DimsPanel.svelte";
+  import GlossaryTab from "./components/GlossaryTab.svelte";
 
-  const TAB_LABEL: Record<Tab, string> = { forward: "Forward pass", residual: "Residual stream", circuits: "Circuits (QK / OV)", evidence: "Evidence" };
+  const TAB_LABEL: Record<Tab, string> = { forward: "Forward pass", residual: "Residual stream", circuits: "Circuits (QK / OV)", evidence: "Evidence", glossary: "Glossary" };
   $effect(() => {
     const onHash = () => {
       const h = location.hash.slice(1);
@@ -44,7 +45,10 @@
   <main class="band">
     {#if app.tab === "forward"}
       <div class="fwd">
-        <aside class="map"><MetroMap /></aside>
+        <aside class="map">
+          <MetroMap />
+          <p class="mapnote">The thick line is the residual stream: one vector per word, flowing from the embedding (bottom) to the next-word prediction (top). Each branch is a head (H0, H1) or an MLP: it reads from the line and adds its result back at a "+". The dashed line marks K-composition (layer-1 head 0's keys read what layer-0 head 0 wrote). The blue dot is the current step; click a station to jump there.</p>
+        </aside>
         <div class="main">
           <Player />
           <Legend />
@@ -58,8 +62,10 @@
       <ResidualTab />
     {:else if app.tab === "circuits"}
       <CircuitsTab />
-    {:else}
+    {:else if app.tab === "evidence"}
       <EvidenceTab />
+    {:else}
+      <GlossaryTab />
     {/if}
   </main>
 
@@ -84,6 +90,7 @@
   main { max-width: 1440px; margin: 0 auto; }
   .fwd { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 22px; align-items: start; }
   .map { position: sticky; top: 12px; }
+  .mapnote { margin: 6px 0 0; font-size: 12px; line-height: 1.45; color: var(--ink-3); }
   .main { display: grid; gap: 14px; min-width: 0; }
   .foot p { margin: 0; font-size: 13px; color: var(--ink-3); max-width: 110ch; }
   @media (max-width: 760px) {

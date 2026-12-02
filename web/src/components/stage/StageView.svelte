@@ -67,6 +67,7 @@
 </script>
 
 <div class="stage" data-tour="stage">
+  <p class="see">{s.see}</p>
   {#if s.kind === "tokens"}
     <p class="lead">The sentence, one token per position. Click a word to follow its position.</p>
     <TokenRow showIds />
@@ -172,12 +173,12 @@
       {#if s.kind === "mlpPre"}
         <Strip values={mid} label="residual stream entering MLP {L}" numbers cell={20} wrap={16} {bands} />
         <div class="op">× W_in =</div>
-        <Strip values={pre} label="64 neuron pre-activations" numbers cell={26} wrap={16} />
+        <Strip values={pre} label="64 neuron pre-activations" numbers cell={26} wrap={16} unit="neuron" />
       {:else if s.kind === "mlpRelu"}
         {@const mx = Math.max(...pre.map(Math.abs), 1e-9)}
-        <Strip values={pre} max={mx} label="before ReLU" numbers cell={26} wrap={16} />
+        <Strip values={pre} max={mx} label="before ReLU" numbers cell={26} wrap={16} unit="neuron" />
         <div class="op">ReLU: negatives → 0</div>
-        <Strip values={post} max={mx} label="after ReLU: {active.length} of 64 neurons active" numbers cell={26} wrap={16} />
+        <Strip values={post} max={mx} label="after ReLU: {active.length} of 64 neurons active" numbers cell={26} wrap={16} unit="neuron" />
         <div class="active">
           {#each active.slice(0, 8) as a (a.n)}
             <span class="pill">neuron {a.n}: {a.v.toFixed(2)}{#if neuron[`L${L}N${a.n}`] && L === 0} — {neuron[`L${L}N${a.n}`]}{/if}</span>
@@ -233,6 +234,7 @@
 <style>
   .stage { display: grid; gap: 14px; min-width: 0; align-content: start; }
   .lead { margin: 0; font-size: 16px; }
+  .see { margin: 0; font-size: 14px; color: var(--ink-2); padding: 6px 10px; background: var(--hover); border-radius: 8px; max-width: 95ch; }
   .note { margin: 0; font-size: 13px; color: var(--ink-2); max-width: 70ch; }
   .ids { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
   .stack { display: grid; gap: 6px; min-width: 0; }

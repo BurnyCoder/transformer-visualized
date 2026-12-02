@@ -23,9 +23,11 @@
     { title: "It's all a sum", text: "Without LayerNorm the final vector is exactly the embedding plus every head's and every MLP's write, so each part's push on the predicted word can be read off.", target: "stage", tab: "forward", step: "sum" },
     { title: "Generate with a KV cache", text: "Let the model write. Each new token computes only its own row of keys and values; the cached rows are reused. The panel checks the result against a full recomputation.", target: "generate", tab: "forward", step: "probs", focus: "last" },
     { title: "Hand-crafted vs trained vs untrained", text: "Switch models. The hand-crafted one has a named job for every subspace; the trained one found its own solution; the untrained one shows what training changed. The slider replays training.", target: "models", tab: "forward" },
+    { title: "What every number means", text: "Open this panel any time: for the hand-crafted model it explains every group of the 32 dimensions (who writes it, who reads it, and why it exists, e.g. dim 30 is a constant 1 that stands in for bias terms). For a trained model it explains why single dimensions have no fixed meaning.", target: "dims", tab: "forward", step: "embed", model: "handcrafted" },
     { title: "Circuits: read a head off its weights", text: "The QK circuit says where a head looks and the OV circuit what it writes. A copying head has a bright diagonal and eigenvalues on the positive real axis.", target: "headsel", tab: "circuits" },
     { title: "Break things on purpose", text: "Untick components to ablate them, or cut the wire from the previous-token head into the induction head's keys, and watch the predictions change.", target: "kwire", tab: "residual", focus: "repeat" },
     { title: "The evidence", text: "Measured results with confidence intervals, training curves and the preregistered hypotheses. All numbers are generated from the results files.", target: "curves", tab: "evidence" },
+    { title: "Glossary", text: "Every term on this page (residual stream, QK/OV circuit, KV cache, ablation, nats, G and more) in plain words and precisely. Type to filter.", target: "glossary", tab: "glossary" },
   ];
   let i = $state(0);
   const card = $derived(CARDS[i]);
@@ -49,6 +51,7 @@
     if (c.model && bundle.models.some((m) => m.id === c.model)) { app.modelId = c.model; app.ckpt = -1; }
     app.setTab(c.tab);
     if (c.step) app.step = Math.max(0, stepIdx(c.step));
+    if (c.target === "dims") requestAnimationFrame(() => { const d = document.querySelector("details.dims") as HTMLDetailsElement | null; if (d) d.open = true; });
     if (c.focus === "last") app.focus = app.tokens.length - 1;
     else if (c.focus === "repeat") app.focus = repeatFocus();
     app.playing = false;
