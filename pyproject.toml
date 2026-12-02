@@ -1,0 +1,69 @@
+# Project metadata and dependencies for the Python side of transformer-visualized.
+# Global context: this package (`tfviz`) generates data, trains/builds the tiny transformers,
+# evaluates them, and exports a JSON bundle that the Svelte web app (web/) visualizes.
+# Packaging follows uv's project layout: https://docs.astral.sh/uv/concepts/projects/init/
+[project]
+name = "tfviz"
+version = "0.1.0"
+description = "Interactive, animated visualization of a tiny 2-layer transformer (trained + hand-crafted), with a preregistered research pipeline"
+authors = [{ name = "Libor \"Burny\" Burian" }]
+readme = "README.md"
+license = "MIT"
+# TransformerLens 3.9.0's numpy markers cover Python 3.10-3.12, so we pin 3.12
+# (https://pypi.org/project/transformer-lens/3.9.0/).
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    # Last release that still ships HookedTransformer/HookedTransformerConfig; 4.0 removed them
+    # (https://TransformerLensOrg.github.io/TransformerLens/content/migrating_to_v4.html).
+    "transformer-lens==3.9.0",
+    # CUDA build chosen per platform in [tool.uv.sources] below.
+    "torch>=2.9",
+    "numpy>=2.0",
+    "safetensors>=0.4",
+    "huggingface-hub>=0.30",
+    "matplotlib>=3.9",
+    "tensorboard>=2.18",
+    "pyyaml>=6.0",
+    # Typst compiler as a Python package, so `uv run tfviz paper` builds paper.pdf without a system install
+    # (https://pypi.org/project/typst/).
+    "typst>=0.13",
+    "python-dotenv>=1.0",
+    "jsonschema>=4.23",
+]
+
+[project.scripts]
+# Single entry point: `uv run tfviz all` runs every phase in order (see src/tfviz/cli.py).
+tfviz = "tfviz.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8.3", "ruff>=0.8"]
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"
+
+# PyTorch wheels: CUDA 13.0 build on Windows (RTX 5070 / Blackwell sm_120 needs CUDA >= 12.8),
+# CPU build on Linux CI. Pattern from https://docs.astral.sh/uv/guides/integration/pytorch/
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cu130", marker = "sys_platform == 'win32'" },
+    { index = "pytorch-cpu", marker = "sys_platform == 'linux'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
