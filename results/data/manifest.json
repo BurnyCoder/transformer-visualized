@@ -1,0 +1,53 @@
+{
+  "_root_entropy": 20261202,
+  "examples": {
+    "file": "results/data/examples.npz",
+    "n": 64,
+    "n_ctx": 24,
+    "p_rep": 0.5,
+    "sha256": "0d22e74a5e8d36aebf0ccb447183720d50e10b35ca4da94a03a120c6980fa4a0",
+    "spawn_key": [
+      5
+    ]
+  },
+  "ood_rand": {
+    "file": "results/data/ood_rand.npz",
+    "n": 2000,
+    "n_ctx": 24,
+    "p_rep": null,
+    "sha256": "62bbb7750f944c445397dde53018b69fea1dba42225f0b2adf246027154c4a6a",
+    "spawn_key": [
+      3
+    ]
+  },
+  "ood_shuffled": {
+    "file": "results/data/ood_shuffled.npz",
+    "n": 2000,
+    "n_ctx": 24,
+    "p_rep": 0.5,
+    "sha256": "5c49fd00a537d28704eb90eca5fdb00696b01164ecbadc13737b90fe1d11b8c5",
+    "spawn_key": [
+      4
+    ]
+  },
+  "test": {
+    "file": "results/data/test.npz",
+    "n": 10000,
+    "n_ctx": 24,
+    "p_rep": 0.5,
+    "sha256": "556266fff605c7f19679df7d2960b5438f9e0f8abd484858fb13924a653eecf7",
+    "spawn_key": [
+      2
+    ]
+  },
+  "val": {
+    "file": "results/data/val.npz",
+    "n": 10000,
+    "n_ctx": 24,
+    "p_rep": 0.5,
+    "sha256": "0a72ea1fc00d0f17cd59a284791e087d9d2f251a44bc983c47130dd54770355b",
+    "spawn_key": [
+      1
+    ]
+  }
+}

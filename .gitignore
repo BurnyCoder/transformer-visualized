@@ -38,3 +38,4 @@ web/.vite/
 Thumbs.db
 .vscode/
 .idea/
+results/oracles/*.npz
