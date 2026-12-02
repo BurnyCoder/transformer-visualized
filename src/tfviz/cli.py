@@ -14,19 +14,25 @@ import time
 from tfviz.logging_setup import setup_logging
 
 # Ordered phases of `tfviz all`. `pilot` must have run once before `train` (it fixes lr and positions).
-ORDER: list[str] = ["env", "data", "oracles", "handcraft", "train", "evaluate", "analyze", "figures", "numbers", "export-web"]
-EXPLICIT_ONLY: list[str] = ["pilot"]
+ORDER: list[str] = ["env", "data", "oracles", "handcraft", "train", "evaluate", "analyze", "explore", "figures", "numbers", "export-web"]
+EXPLICIT_ONLY: list[str] = ["pilot", "publish-hf", "paper"]
+
+
+# Phase -> module holding `phase_<name>`. Only that module is imported, so torch-free phases (analyze,
+# numbers, publish-hf) do not load torch/CUDA (each CUDA process commits ~3.6 GB on Windows).
+PHASE_MODULE: dict[str, str] = {
+    "env": "pipeline", "data": "pipeline", "oracles": "pipeline", "handcraft": "phases_models", "pilot": "phases_models",
+    "train": "runner", "evaluate": "phases_models", "export-web": "phases_models", "analyze": "analyze",
+    "figures": "figures", "numbers": "numbers", "publish-hf": "hf", "paper": "paper", "explore": "explore",
+}
 
 
 def _resolve(name: str):
-    """Map a phase name to its function (modules imported lazily so `tfviz --help` stays fast)."""
-    from tfviz import analyze, figures, numbers, phases_models, pipeline
+    """Map a phase name to its function, importing only the module that defines it."""
+    import importlib
 
-    fn = "phase_" + name.replace("-", "_")
-    for mod in (pipeline, phases_models, analyze, figures, numbers):
-        if hasattr(mod, fn):
-            return getattr(mod, fn)
-    raise KeyError(name)
+    mod = importlib.import_module(f"tfviz.{PHASE_MODULE[name]}")
+    return getattr(mod, "phase_" + name.replace("-", "_"))
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -34,7 +40,7 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="tfviz", description=__doc__)
     parser.add_argument("phase", choices=["all", *ORDER, *EXPLICIT_ONLY], help="phase to run")
     parser.add_argument("--force", action="store_true", help="recompute even if outputs exist")
-    parser.add_argument("--workers", type=int, default=4, help="parallel training processes sharing the GPU")
+    parser.add_argument("--workers", type=int, default=2, help="parallel training processes sharing the GPU")
     parser.add_argument("--group", default=None, help="only runs of this group (train) / id prefix (evaluate)")
     parser.add_argument("--runs", default=None, help="comma-separated run ids to restrict train/evaluate")
     args = parser.parse_args(argv)

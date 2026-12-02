@@ -92,13 +92,6 @@ def phase_pilot(force: bool = False, workers: int = 4, **_) -> dict:
     return out
 
 
-def phase_train(force: bool = False, workers: int = 4, group: str | None = None, runs: str | None = None, **_) -> None:
-    """Train the confirmatory run matrix (optionally one group or a comma list of run ids)."""
-    matrix = runner.run_matrix()
-    specs = [s for s in matrix.values() if (group is None or s.group == group) and (runs is None or s.run_id in runs.split(","))]
-    runner.train_many(specs, workers=workers, force=force)
-
-
 def model_registry() -> dict[str, c.ArchCfg]:
     """Every model that has weights on disk: hand-crafted, untrained controls, trained runs (incl. pilots)."""
     reg = {}

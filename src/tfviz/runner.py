@@ -132,3 +132,14 @@ def run_matrix() -> dict[str, c.RunSpec]:
     """The confirmatory run matrix, instantiated with the pilot-selected lr and positional type."""
     ch = load_pilot_choice()
     return c.build_run_matrix(lr=ch["lr"], pos=ch["positional_embedding_type"])
+
+
+def phase_train(force: bool = False, workers: int = 2, group: str | None = None, runs: str | None = None, **_) -> None:
+    """Train the confirmatory run matrix (optionally one group or a comma list of run ids).
+
+    Lives here (not in phases_models) so the parent process never imports torch: on Windows every CUDA
+    process commits ~3.6 GB of virtual memory, and only the worker processes need it.
+    """
+    matrix = run_matrix()
+    specs = [s for s in matrix.values() if (group is None or s.group == group) and (runs is None or s.run_id in runs.split(","))]
+    train_many(specs, workers=workers, force=force)
