@@ -40,12 +40,20 @@ def is_done(spec: c.RunSpec) -> bool:
 
 def _train_worker(spec_dict: dict) -> tuple[str, dict]:
     """Process entry point: rebuild the RunSpec, set up logging, train. Top-level so it can be pickled."""
-    from tfviz.logging_setup import setup_logging
+    from tfviz.logging_setup import _DATEFMT, _FMT, setup_logging
     from tfviz.train import train_run
 
-    setup_logging(f"train_{spec_dict['run_id']}")
+    setup_logging("train_worker")  # process-level log (a worker process trains several runs in turn)
     spec = spec_from_dict(spec_dict)
-    return spec.run_id, train_run(spec, run_dir(spec.run_id))
+    run_dir(spec.run_id).mkdir(parents=True, exist_ok=True)
+    fh = logging.FileHandler(run_dir(spec.run_id) / "train.log", mode="w", encoding="utf-8")  # one log per run
+    fh.setFormatter(logging.Formatter(_FMT, _DATEFMT))
+    logging.getLogger().addHandler(fh)
+    try:
+        return spec.run_id, train_run(spec, run_dir(spec.run_id))
+    finally:
+        logging.getLogger().removeHandler(fh)
+        fh.close()
 
 
 def spec_from_dict(d: dict) -> c.RunSpec:
@@ -59,16 +67,34 @@ def train_many(specs: list[c.RunSpec], workers: int = 4, force: bool = False) ->
     """Train the given runs with `workers` parallel processes; already-finished runs are skipped."""
     todo = [s for s in specs if force or not is_done(s)]
     log.info("training %d runs (%d already done), %d workers", len(todo), len(specs) - len(todo), workers)
-    results = {}
+    results: dict[str, dict] = {}
     if not todo:
         return results
-    with ProcessPoolExecutor(max_workers=workers) as ex:
-        futs = {ex.submit(_train_worker, s.to_dict()): s.run_id for s in todo}
-        for i, f in enumerate(as_completed(futs), 1):
-            rid, last = f.result()
-            results[rid] = last
-            log.info("[%d/%d] finished %s: val G=%.3f loss_A=%.4f", i, len(todo), rid, last["G"], last["loss_A"])
+    failed = _run_pool(todo, workers, results)
+    if failed:  # one sequential retry, e.g. after a transient out-of-memory error on Windows
+        log.warning("retrying %d failed runs sequentially: %s", len(failed), [s.run_id for s in failed])
+        failed = _run_pool(failed, 1, results)
+    if failed:
+        raise RuntimeError(f"runs failed twice: {[s.run_id for s in failed]}")
     return results
+
+
+def _run_pool(specs: list[c.RunSpec], workers: int, results: dict) -> list[c.RunSpec]:
+    """Run specs in a process pool; a failing run is logged and returned instead of killing the others."""
+    failed = []
+    with ProcessPoolExecutor(max_workers=workers) as ex:
+        futs = {ex.submit(_train_worker, s.to_dict()): s for s in specs}
+        for i, f in enumerate(as_completed(futs), 1):
+            spec = futs[f]
+            try:
+                rid, last = f.result()
+            except Exception as err:  # noqa: BLE001 - keep the other runs alive, report and retry later
+                log.error("[%d/%d] %s failed: %r", i, len(specs), spec.run_id, err)
+                failed.append(spec)
+                continue
+            results[rid] = last
+            log.info("[%d/%d] finished %s: val G=%.3f loss_A=%.4f", i, len(specs), rid, last["G"], last["loss_A"])
+    return failed
 
 
 def choose_from_pilot(val_G: dict[str, dict[float, list[float]]], G_ih: float) -> dict:

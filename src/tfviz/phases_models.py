@@ -146,3 +146,16 @@ def phase_evaluate(force: bool = False, runs: str | None = None, group: str | No
             res = ev.evaluate_model(model, b.tokens, oa[split], heads, ood, means_tokens=val.tokens[:2000])
             _write_json(d / f"eval_{split}.json", res)
         log.info("evaluated %s: test G=%.3f", mid, res["G"]["mean"])
+
+
+def phase_export_web(force: bool = False, **_) -> None:
+    """Write the web app's JSON bundle and the float64 TransformerLens fixtures for its tests."""
+    from tfviz import export_web
+
+    try:  # random controls use the pilot-selected architecture (standard positions before the pilot)
+        arch_main = c.ArchCfg(positional_embedding_type=runner.load_pilot_choice()["positional_embedding_type"])
+    except FileNotFoundError:
+        arch_main = c.ArchCfg()
+    _save_random_controls(arch_main)
+    export_web.export_bundle()
+    export_web.export_fixtures()
