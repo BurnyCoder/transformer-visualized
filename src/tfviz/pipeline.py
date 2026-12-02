@@ -23,14 +23,33 @@ from tfviz.paths import DATA, ORACLES, RESULTS
 log = logging.getLogger("tfviz.pipeline")
 
 
+def clean_json(obj):
+    """Recursively convert numpy scalars/arrays to Python types and NaN/inf to None (valid JSON)."""
+    if isinstance(obj, dict):
+        return {str(k): clean_json(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [clean_json(v) for v in obj]
+    if isinstance(obj, np.ndarray):
+        return clean_json(obj.tolist())
+    if isinstance(obj, (np.floating, float)):
+        return float(obj) if np.isfinite(obj) else None
+    if isinstance(obj, np.integer):
+        return int(obj)
+    if isinstance(obj, np.bool_):
+        return bool(obj)
+    return obj
+
+
 def _write_json(path, obj) -> None:
-    """Write pretty JSON (UTF-8, sorted keys for stable diffs) and log the path."""
+    """Write pretty JSON (UTF-8, sorted keys for stable diffs, NaN -> null) and log the path."""
+    obj = clean_json(obj)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, indent=2, sort_keys=True), encoding="utf-8")
+    # newline="\n" keeps LF line endings on Windows (matches .gitattributes eol=lf).
+    path.write_text(json.dumps(obj, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     log.info("wrote %s", path)
 
 
-def phase_env(force: bool = False) -> dict:
+def phase_env(force: bool = False, **_) -> dict:
     """Record the software/hardware environment (results/env.json) for reproducibility."""
     import torch  # local import: env phase is the only one that must not fail without CUDA
 
@@ -53,7 +72,7 @@ def phase_env(force: bool = False) -> dict:
     return info
 
 
-def phase_data(force: bool = False) -> dict:
+def phase_data(force: bool = False, **_) -> dict:
     """Build the seeded held-out splits and a manifest of their SHA-256 hashes.
 
     Splits are regenerated deterministically on every call and compared with the files on disk, so
@@ -131,7 +150,7 @@ def summarize_oracles(arr: dict[str, np.ndarray], B: int = metrics.BOOTSTRAP_B) 
     }
 
 
-def phase_oracles(force: bool = False) -> dict:
+def phase_oracles(force: bool = False, **_) -> dict:
     """Compute data-only reference numbers on the validation split (frozen in the preregistration)."""
     out_path = ORACLES / "val.json"
     if out_path.exists() and not force:

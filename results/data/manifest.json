@@ -15,7 +15,7 @@
     "n": 2000,
     "n_ctx": 24,
     "p_rep": null,
-    "sha256": "62bbb7750f944c445397dde53018b69fea1dba42225f0b2adf246027154c4a6a",
+    "sha256": "dd483d15fcb2678b43b43fb25c2ebe84e7ae036940ba9931aa7e2590f561292e",
     "spawn_key": [
       3
     ]
