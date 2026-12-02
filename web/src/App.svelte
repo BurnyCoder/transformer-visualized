@@ -74,7 +74,7 @@
   .band { padding: clamp(14px, 2.4vw, 28px) max(4vw, 16px); }
   .top { display: grid; gap: 16px; padding-bottom: 0; border-bottom: 1px solid var(--rule); }
   .tabs { display: flex; gap: 2px; overflow-x: auto; margin-top: 4px; }
-  .tabs button { min-height: 44px; padding: 0 16px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--ink-2); font: inherit; font-size: 15px; font-weight: 650; cursor: pointer; white-space: nowrap; }
+  .tabs button { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--ink-2); font: inherit; font-size: 15px; font-weight: 650; cursor: pointer; white-space: nowrap; }
   .tabs button.on { color: var(--ink); border-bottom-color: var(--accent); }
   .tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   main { max-width: 1440px; margin: 0 auto; }

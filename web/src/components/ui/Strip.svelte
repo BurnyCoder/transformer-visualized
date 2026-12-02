@@ -6,6 +6,7 @@
 -->
 <script lang="ts">
   import { Tween, prefersReducedMotion } from "svelte/motion";
+  import { untrack } from "svelte";
   import { cubicOut } from "svelte/easing";
   import { divColor, inkOn } from "../../lib/colors";
   import { theme } from "../../lib/theme.svelte";
@@ -39,9 +40,12 @@
 
   const tw = new Tween<number[]>([], { duration: 450, easing: cubicOut });
   $effect(() => {
-    const target = values.slice();
-    if (tw.current.length !== target.length || prefersReducedMotion.current) tw.set(target, { duration: 0 });
-    else tw.target = target;
+    const target = values.slice(); // the only dependency: re-run when the vector changes
+    untrack(() => {
+      // reading tw.current here must not subscribe the effect (it changes every animation frame)
+      if (tw.current.length !== target.length || prefersReducedMotion.current) tw.set(target, { duration: 0 });
+      else tw.target = target;
+    });
   });
   const scaleMax = $derived(max ?? Math.max(1e-9, ...values.map((v) => Math.abs(v))));
   const shown = $derived(tw.current.length === values.length ? tw.current : values);

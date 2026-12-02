@@ -58,18 +58,51 @@ def collect() -> dict[str, str]:
             for m in ("E", "A", "F", "S1"):
                 n[f"{rid}_loss_{m}"] = _f(s["losses"][m]["mean"])
         n["n_runs_evaluated"] = str(ev["n_runs_evaluated"])
+    # Per-run numbers (for the experiment reports): G, losses, head scores, interventions.
+    for p in sorted((ROOT / "results" / "runs").glob("*/eval_test.json")):
+        rid, e = p.parent.name, json.loads(p.read_text(encoding="utf-8"))
+        n[f"run_{rid}_G"] = _ci(e["G"])
+        for m in ("E", "A", "F", "S1"):
+            n[f"run_{rid}_loss_{m}"] = _f(e["losses"][m]["mean"])
+        n[f"run_{rid}_prev"] = " / ".join(_f(x, 2) for x in e["scores"]["prev_token"][0])
+        n[f"run_{rid}_isgram"] = " / ".join(_f(x, 2) for x in e["scores"]["induction_gram"][-1])
+        n[f"run_{rid}_isrand"] = " / ".join(_f(x, 2) for x in e["scores"]["induction_rand"][-1])
+        n[f"run_{rid}_ood_rand"] = _f(e["ood"]["rand_second_copy_top1"])
+        n[f"run_{rid}_ood_shuf"] = _f(e["ood"]["shuffled_copy_top1"])
+        n[f"run_{rid}_H3"] = _ci(e["H3_gain_removed_by_mean_ablating_induction_head"])
+        hs = e["heads_selected_on_val"]
+        n[f"run_{rid}_heads"] = f"prev L{hs['prev'][0]}H{hs['prev'][1]}, induction L{hs['induction'][0]}H{hs['induction'][1]}"
+        cs = e["circuits"]["copying_score"][hs["induction"][0]][hs["induction"][1]]
+        n[f"run_{rid}_copy"] = _f(cs, 2)
+        if "kwire_cut" in e:
+            kw = e["kwire_cut"][f"L0H{hs['prev'][1]}->L1H{hs['induction'][1]}"]["relative_drop"]
+            n[f"run_{rid}_kwire"] = _f(kw, 2)
+        for comp in ("L0H0", "L0H1", "MLP0", "L1H0", "L1H1", "MLP1"):
+            if f"{comp}:mean" in e["ablations"]:
+                n[f"run_{rid}_abl_{comp}_E"] = _f(e["ablations"][f"{comp}:mean"]["E"])
+        ti = e.get("term_importance", {})
+        for k, v in ti.items():
+            n[f"run_{rid}_ti{k}_E"] = _f(v["E"])
     return n
 
 
+# Templates rendered by `tfviz numbers` ({{key}} placeholders -> numbers; unknown keys -> "pending").
+TEMPLATES = [
+    (DOCS / "README.template.md", ROOT / "README.md"),
+    (DOCS / "templates" / "experiments.template.md", ROOT / "reports" / "experiments" / "experiments.md"),
+]
+
+
 def render_readme(n: dict[str, str]) -> None:
-    """Render README.md from docs/README.template.md ({{key}} placeholders; unknown keys -> 'pending')."""
-    tpl = DOCS / "README.template.md"
-    if not tpl.exists():
-        return
-    text = tpl.read_text(encoding="utf-8")
-    out = re.sub(r"\{\{(\w+)\}\}", lambda m: n.get(m.group(1), "pending"), text)
-    (ROOT / "README.md").write_text(out, encoding="utf-8", newline="\n")
-    log.info("rendered README.md from template (%d keys available)", len(n))
+    """Render every template in TEMPLATES (README.md, the experiment summary, ...)."""
+    for tpl, out_path in TEMPLATES:
+        if not tpl.exists():
+            continue
+        text = tpl.read_text(encoding="utf-8")
+        out = re.sub(r"\{\{(\w+)\}\}", lambda m: n.get(m.group(1), "pending"), text)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(out, encoding="utf-8", newline="\n")
+        log.info("rendered %s (%d keys available)", out_path.name, len(n))
 
 
 def phase_numbers(force: bool = False, **_) -> dict[str, str]:

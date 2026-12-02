@@ -13,7 +13,7 @@ TransformerLens model, and it is checked against PyTorch float64 caches by `web/
   - *Untrained:* random initial weights, as a control.
 - **Training step** (trained model only): loads one of 16 saved checkpoints into every view. Use it to watch the
   previous-token and induction heads form.
-- **Guided tour:** 13 cards that set up the page and explain one idea each.
+- **Guided tour:** 14 cards that set up the page and explain one idea each.
 
 ## Sentence bar
 

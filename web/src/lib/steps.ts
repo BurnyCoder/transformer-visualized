@@ -48,8 +48,8 @@ function attnSteps(l: number): Step[] {
       id: `pattern${l}`, kind: "pattern", layer: l, station: `L${l}attn`,
       title: `Layer ${l}: softmax turns scores into an attention pattern`,
       intuition: isL1
-        ? "The layer-1 head 'L1H0' of a working induction circuit attends to the token right after an earlier copy of the current word. With nothing to match, it parks its attention on the first token (an attention sink)."
-        : "Softmax turns each row of scores into weights that sum to 1: how much the position listens to each earlier token. A previous-token head puts almost all its weight one step back.",
+        ? "An induction head (in the hand-crafted model: L1H0) attends to the token right after an earlier copy of the current word. With nothing to match, it parks its attention on the first token (an attention sink). Check whether the trained model does the same."
+        : "Softmax turns each row of scores into weights that sum to 1: how much the position listens to each earlier token. A previous-token head (in the hand-crafted model: L0H0) puts almost all its weight one step back.",
       math: String.raw`A_{ij} = \frac{e^{s_{ij}}}{\sum_{j' \le i} e^{s_{ij'}}},\qquad \sum_j A_{ij} = 1`,
       detail: "The attention pattern A is the only nonlinear part of a head. Freeze it and the head becomes a linear map: the paper's 'freezing attention patterns' trick, used here for path expansion.",
       cite: { label: "Framework: OV and QK independence", href: `${FW}#ov-and-qk-independence` },

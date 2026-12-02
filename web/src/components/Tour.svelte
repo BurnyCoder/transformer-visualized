@@ -4,6 +4,7 @@
   Elhage et al. 2021 for a first-time visitor; every card can be left at any time.
 -->
 <script lang="ts">
+  import { untrack } from "svelte";
   import { app, bundle } from "../lib/state.svelte";
   import { STEPS } from "../lib/steps";
   import type { Tab } from "../lib/state.svelte";
@@ -14,8 +15,9 @@
     { title: "A transformer you can see inside", text: "This model reads a sentence made of 26 possible words and guesses the next word. It is small enough that every number in it fits on screen. Edit the sentence here at any time.", target: "composer", tab: "forward", step: "tokens", preset: 0, focus: "last" },
     { title: "The residual stream", text: "The thick line is the residual stream: one vector of 32 numbers per word. Each block reads from it and adds its result back at a '+'. Nothing else connects the parts.", target: "metro", tab: "forward", step: "pos" },
     { title: "Step through a forward pass", text: "Use these controls (or the arrow keys) to walk through all 22 steps. The stage always follows the highlighted word.", target: "player", tab: "forward", step: "embed" },
-    { title: "Layer 0: look one word back", text: "In a trained induction circuit one layer-0 head attends to the previous word. The arcs show where the highlighted word is looking.", target: "stage", tab: "forward", step: "pattern0", focus: "repeat" },
-    { title: "Layer 1: find the earlier copy", text: "The sentence repeats. In the second copy, a layer-1 head looks for the word that followed an earlier copy of the current word. It can only find it because layer 0 wrote 'the previous word was X' into the stream: K-composition.", target: "stage", tab: "forward", step: "pattern1", focus: "repeat" },
+    { title: "Layer 0: look one word back", text: "In the hand-crafted model, head L0H0 attends to the previous word and writes 'the previous word was X' into the stream. The arcs show where the highlighted word is looking.", target: "stage", tab: "forward", step: "pattern0", focus: "repeat", model: "handcrafted" },
+    { title: "Layer 1: find the earlier copy", text: "The sentence repeats. In the second copy, head L1H0 looks for the word that followed an earlier copy of the current word. It can only find it because its keys read what L0H0 wrote: K-composition, the textbook induction circuit.", target: "stage", tab: "forward", step: "pattern1", focus: "repeat", model: "handcrafted" },
+    { title: "And the trained model?", text: "Now the trained model on the same word. Does it use the same circuit? Compare its layer-0 and layer-1 patterns; the Evidence tab reports what the preregistered tests found.", target: "stage", tab: "forward", step: "pattern1", focus: "repeat", model: "main_s0" },
     { title: "The MLP: a lookup table", text: "The MLP works word by word. In the hand-crafted model each layer-0 neuron fires for exactly one word and writes which word classes may follow it.", target: "stage", tab: "forward", step: "mlpRelu0", model: "handcrafted" },
     { title: "Model vs ideal reader", text: "Compare the model's guess with the grammar alone and with a Bayes-optimal reader that knows sentences repeat.", target: "stage", tab: "forward", step: "probs", focus: "repeat" },
     { title: "It's all a sum", text: "Without LayerNorm the final vector is exactly the embedding plus every head's and every MLP's write, so each part's push on the predicted word can be read off.", target: "stage", tab: "forward", step: "sum" },
@@ -39,7 +41,10 @@
 
   $effect(() => {
     if (!app.tourOpen) return;
-    const c = CARDS[i];
+    const c = CARDS[i]; // dependencies: only `i` and app.tourOpen
+    untrack(() => applyCard(c));
+  });
+  function applyCard(c: Card) {
     if (c.preset !== undefined) app.loadPreset(c.preset);
     if (c.model && bundle.models.some((m) => m.id === c.model)) { app.modelId = c.model; app.ckpt = -1; }
     app.setTab(c.tab);
@@ -52,7 +57,7 @@
       const el = document.querySelector(`[data-tour="${c.target}"]`);
       if (el) { el.classList.add("tour-target"); el.scrollIntoView({ block: "center", behavior: "smooth" }); }
     });
-  });
+  }
   function close() {
     app.tourOpen = false;
     document.querySelectorAll(".tour-target").forEach((el) => el.classList.remove("tour-target"));
