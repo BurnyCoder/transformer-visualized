@@ -136,7 +136,7 @@ def train_run(spec: cfgmod.RunSpec, out_dir: Path, device: str | None = None, st
     running = []
     for step in range(1, t.steps + 1):
         if buf_i == chunk:  # refill the batch buffer
-            buf = data.sample_sequences(rng, chunk * t.batch_size, spec.arch.n_ctx, spec.data.p_rep).tokens
+            buf = data.sample_training(rng, chunk * t.batch_size, spec.arch.n_ctx, spec.data.p_rep, spec.data.kind).tokens
             buf = torch.as_tensor(buf, device=device).view(chunk, t.batch_size, -1)
             buf_i = 0
         x = buf[buf_i]

@@ -41,11 +41,16 @@ The design follows Anthropic's [A Mathematical Framework for Transformer Circuit
      achievable gain (mean over 5 seeds; 1 = Bayes-optimal).
    - Detail: this is above a "grammar + copy the word that followed the last occurrence" oracle (0.871). The
      no-repeat control gets G = -0.000, so the gain is learned in-context copying, not memorised sentences.
-2. **It mostly does not use the textbook circuit.**
-   - Plain words: the hand-crafted model shows the classic two-step induction circuit (a layer-0 head notes the
-     previous word; a layer-1 head finds an earlier copy through its keys). Most trained seeds get there without it.
-   - Detail: preregistered H1, H4 and H5 are falsified, falsified and falsified, while H2 (gain) and H3
-     (a layer-1 head is causally necessary) are supported and supported.
+2. **Induction-style attention emerges, but mostly not through the textbook wiring.**
+   - Plain words: in 4 of 5 seeds a layer-1 head looks at "the word after an
+     earlier copy of the current word", which is what an induction head does. The classic circuit also needs a layer-0
+     head that notes the previous word and passes it straight to that head's keys. Such a head appears in only
+     1 of 5 seeds. The hand-crafted model shows the textbook version exactly.
+   - Detail: preregistered H1 (previous-token head *and* induction head), H4 (direct K-composition) and H5 (copying
+     OV ≥ 0.7) are falsified, falsified and falsified, while H2 (gain) and H3 (a layer-1 head is causally
+     necessary) are supported and supported.
+   - A control (preregistration addendum 1) trains the same architecture on the standard synthetic task, repeated
+     random words, to check that our pipeline finds the textbook circuit when training should produce it.
 3. **The MLPs do much of the work (exploratory).**
    - Removing layer-0 attention plus MLP0 from the layer-1 keys removes most induction attention.
    - Removing layer-0 attention alone does not.

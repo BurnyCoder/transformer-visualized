@@ -131,7 +131,8 @@ def load_pilot_choice() -> dict:
 def run_matrix() -> dict[str, c.RunSpec]:
     """The confirmatory run matrix, instantiated with the pilot-selected lr and positional type."""
     ch = load_pilot_choice()
-    return c.build_run_matrix(lr=ch["lr"], pos=ch["positional_embedding_type"])
+    lr, pos = ch["lr"], ch["positional_embedding_type"]
+    return c.build_run_matrix(lr=lr, pos=pos) | c.addendum1_specs(lr=lr, pos=pos)
 
 
 def phase_train(force: bool = False, workers: int = 2, group: str | None = None, runs: str | None = None, **_) -> None:

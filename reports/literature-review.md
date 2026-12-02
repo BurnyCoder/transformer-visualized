@@ -495,3 +495,63 @@ Conclusion: the virtual heads matter little in that model.
   - the asymptotic-only reading of Sanford et al.;
   - the need for $1/\sqrt{d_{head}}$ in the UI;
   - the feasibility of clamping through hooks.
+
+---
+
+## Addendum: conditions for induction-head formation
+
+Added 2026-12-02, after the main results, to design the control experiment in
+[preregistration-addendum-1.md](preregistration-addendum-1.md). Sources were opened by a research agent; items marked
+*(unverified)* were seen only in abstracts or snippets. Inferences are labelled as ours.
+
+**Settings where the textbook circuit forms**
+
+- **Olsson et al. 2022** ([PDF](https://arxiv.org/pdf/2209.11895), model details):
+  - Models: 1–6 layers, attention-only and with MLPs, d_model 768, context 8192, trained on ~10B tokens of web text,
+    books and code. Positions use a shortformer-style variant that never enters the residual stream.
+  - No induction heads form in 1-layer models.
+  - "Smeared key" models give 1-layer models in-context learning.
+  - A second induction mechanism, *pointer arithmetic* (copy an earlier occurrence's position, then shift it by
+    Q-composition), "isn't available to the models we study here, since they do not add positional information into
+    the residual stream".
+- **ARENA ch. 1.2 `attn_only_2L_half`**
+  ([solutions.py](https://raw.githubusercontent.com/callummcdougall/ARENA_3.0/main/chapter1_transformer_interp/exercises/part2_intro_to_mech_interp/solutions.py)):
+  - Model: attention-only, no LayerNorm, no biases, shortformer positions (which ARENA says make induction heads form
+    "2-3 times earlier"), d_model 768, n_ctx 2048.
+  - Previous-token information is spread over heads 0.7, 0.4 and 0.11; the induction heads are 1.4 and 1.10.
+- **Repeated random tokens** are an *evaluation* in ARENA, not training data. The closest training example found is an
+  unreviewed repository ([toy-induction-lockout](https://github.com/NitzanBrain/toy-induction-lockout)): 2-layer
+  attention-only, d 64, vocabulary 64, random segment + copy. The 2-layer model formed induction; the 1-layer did not.
+- **Bietti et al. 2023**, **Edelman et al. 2024**, **Reddy 2023**, **Singh et al. 2024**, **Zucchet et al. 2025** are
+  covered above.
+  - Edelman: a simpler (unigram) solution is "a distractor which delays learning".
+  - Singh: previous-token and induction heads are many-to-many and redundant, so single-head ablations barely hurt.
+  - Zucchet: in-context repetition speeds emergence about 4×.
+
+**Factors that change whether the circuit forms, as opposed to an alternative solution**
+
+- **Shortcuts in the data.** Kawata et al. 2025 ([arXiv 2512.18634](https://arxiv.org/abs/2512.18634v1)) *(abstract)*:
+  a 1-layer model on a trigger-copy task learns a positional shortcut when trigger distances vary little, and an
+  induction head when they vary a lot.
+  - *Our inference:* in our class-bigram grammar the previous word's class follows from the current word's class, so
+    keys need previous-word information only to choose among 2–5 words. This fits our 1-layer model's high G.
+- **Context length.** In 2-layer GPT-2 pretraining, contexts of ≤ 16 tokens fully suppressed induction heads
+  ([arXiv 2511.16893](https://arxiv.org/html/2511.16893)). Our context is 24.
+- **MLPs.** Small models with MLPs still formed induction heads (Olsson). An MLP can act as a feature selector between
+  the two attention layers, giving a "generalized induction head" (Chen et al. 2024,
+  [NeurIPS](https://proceedings.neurips.cc/paper_files/paper/2024/hash/7aae9e3ec211249e05bd07271a6b1441-Abstract.html))
+  *(abstract)*.
+- **Width** *(our inference)*.
+  - W_QK has rank ≤ d_head = 8, too little to match 26 token identities exactly.
+  - The 32-dimensional stream must hold token, position and previous-token features (≈ 76 features), so they overlap
+    and interfere.
+- **Other implementations of in-context copying:**
+  - n-gram heads (Akyürek et al. 2024, [arXiv 2401.12973](https://arxiv.org/abs/2401.12973));
+  - concept induction heads (Feucht et al. 2025, [arXiv 2504.03022](https://arxiv.org/abs/2504.03022));
+  - induction weakened by removing the loss on copyable tokens ([arXiv 2511.05743](https://arxiv.org/abs/2511.05743));
+  - all *(abstracts)*.
+
+**How this project uses it.** The control experiment trains our architecture, and the canonical attention-only +
+shortformer architecture, on repeated random spans with no grammar, in a 2×2 design with the grammar runs, plus a
+wide-head (d_head 32) variant. The circuit analysis now includes previous-token attention summed over heads,
+duplicate-token attention (pointer arithmetic) and query-side cuts.

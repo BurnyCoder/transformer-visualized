@@ -15,7 +15,7 @@ from tfviz.logging_setup import setup_logging
 
 # Ordered phases of `tfviz all`. `pilot` must have run once before `train` (it fixes lr and positions).
 ORDER: list[str] = ["env", "data", "oracles", "handcraft", "train", "evaluate", "analyze", "explore", "figures", "numbers", "export-web"]
-EXPLICIT_ONLY: list[str] = ["pilot", "publish-hf", "paper", "export-meta"]
+EXPLICIT_ONLY: list[str] = ["pilot", "publish-hf", "paper", "export-meta", "induction-check"]
 
 
 # Phase -> module holding `phase_<name>`. Only that module is imported, so torch-free phases (analyze,
@@ -23,7 +23,7 @@ EXPLICIT_ONLY: list[str] = ["pilot", "publish-hf", "paper", "export-meta"]
 PHASE_MODULE: dict[str, str] = {
     "env": "pipeline", "data": "pipeline", "oracles": "pipeline", "handcraft": "phases_models", "pilot": "phases_models",
     "train": "runner", "evaluate": "phases_models", "export-web": "phases_models", "analyze": "analyze",
-    "figures": "figures", "numbers": "numbers", "publish-hf": "hf", "paper": "paper", "explore": "explore", "export-meta": "handcrafted_meta",
+    "figures": "figures", "numbers": "numbers", "publish-hf": "hf", "paper": "paper", "explore": "explore", "export-meta": "handcrafted_meta", "induction-check": "induction_check",
 }
 
 

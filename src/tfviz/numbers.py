@@ -84,6 +84,12 @@ def collect() -> dict[str, str]:
             for m in ("E", "A", "F", "S1"):
                 n[f"{rid}_loss_{m}"] = _f(s["losses"][m]["mean"])
         n["n_runs_evaluated"] = str(ev["n_runs_evaluated"])
+        # Seed counts that separate induction *behaviour* from the textbook *wiring* (main runs).
+        mains = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((ROOT / "results" / "runs").glob("main_s*/eval_test.json"))]
+        if mains:
+            n["main_n_isgram_ge"] = str(sum(max(e["scores"]["induction_gram"][-1]) >= 0.4 for e in mains))
+            n["main_n_prev_ge"] = str(sum(max(e["scores"]["prev_token"][0]) >= 0.4 for e in mains))
+            n["main_n_seeds"] = str(len(mains))
     # Per-run numbers (for the experiment reports): G, losses, head scores, interventions.
     for p in sorted((ROOT / "results" / "runs").glob("*/eval_test.json")):
         rid, e = p.parent.name, json.loads(p.read_text(encoding="utf-8"))
