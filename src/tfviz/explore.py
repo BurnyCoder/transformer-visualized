@@ -146,6 +146,23 @@ def phase_explore(force: bool = False, runs: str | None = None, **_) -> dict:
                 heads[f"L{l}H{h}"] = {"offset": offset_profile(pat), "key_class": class_profile(pat, toks),
                                       "prefix_match": prefix_match(pat, bayes, one, mask_E)}
         res = {"heads": heads}
+        # Extended wire cuts (exploratory): remove all layer-0 writes (and MLP0) from the Q or K side of each L1 head.
+        from tfviz.ablations import patterns_with_input_cut
+        from tfviz.metrics import induction_score_gram
+
+        if arch.n_layers >= 2:
+            x = torch.as_tensor(toks)
+            all0 = tuple(f"L0H{h}" for h in range(arch.n_heads)) + (() if arch.attn_only else ("MLP0",))
+            cuts = {}
+            for h1 in range(arch.n_heads):
+                base = float(induction_score_gram(cache["blocks.1.attn.hook_pattern"].double().numpy(), toks, mask_E)[h1])
+                row = {"isgram_base": base}
+                for side in ("q", "k"):
+                    for name, rem in (("attn0", all0[: arch.n_heads]), ("attn0+mlp0", all0)):
+                        pc = patterns_with_input_cut(model, x, h1, side, rem)
+                        row[f"{side}_cut_{name}"] = float(induction_score_gram(pc, toks, mask_E)[h1])
+                cuts[f"L1H{h1}"] = row
+            res["input_cuts"] = cuts
         ev_p = RUNS / rid / "eval_val.json"
         if ev_p.exists() and rid.startswith("main"):
             hs = json.loads(ev_p.read_text(encoding="utf-8"))["heads_selected_on_val"]

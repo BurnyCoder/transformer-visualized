@@ -16,6 +16,8 @@
   import CircuitsTab from "./components/CircuitsTab.svelte";
   import EvidenceTab from "./components/EvidenceTab.svelte";
   import Tour from "./components/Tour.svelte";
+  import Legend from "./components/Legend.svelte";
+  import DimsPanel from "./components/DimsPanel.svelte";
 
   const TAB_LABEL: Record<Tab, string> = { forward: "Forward pass", residual: "Residual stream", circuits: "Circuits (QK / OV)", evidence: "Evidence" };
   $effect(() => {
@@ -45,8 +47,10 @@
         <aside class="map"><MetroMap /></aside>
         <div class="main">
           <Player />
+          <Legend />
           <StageView />
           <Explain />
+          <DimsPanel />
           <KVPanel />
         </div>
       </div>

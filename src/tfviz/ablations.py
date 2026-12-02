@@ -58,6 +58,48 @@ def logprobs_with_interventions(model, tokens: torch.Tensor, ablate=(), mode: st
 
 
 @torch.no_grad()
+def patterns_with_input_cut(model, tokens: torch.Tensor, l1_head: int, side: str, remove: tuple[str, ...]) -> np.ndarray:
+    """Layer-1 patterns after removing layer-0 components' writes from one side ("q" or "k") of a layer-1 head.
+
+    remove: names among "L0H0", "L0H1", ..., "MLP0". With side="k" and remove=all layer-0 writes, the head's keys
+    see only the embeddings, so any induction attention must come from Q-composition (the query carrying where to
+    look) or from position-only tricks; with side="q" the reverse. Exploratory test of how layer 1 composes with
+    layer 0 when the single-head K-wire cut has no effect. Returns [batch, head, q, k].
+    """
+    store: dict[str, torch.Tensor] = {}
+
+    def save_z(z, hook):
+        for h in range(model.cfg.n_heads):
+            store[f"L0H{h}"] = z[:, :, h] @ model.blocks[0].attn.W_O[h]
+        return z
+
+    def save_mlp(out, hook):
+        store["MLP0"] = out.clone()
+        return out
+
+    def cut(x_in, hook):
+        delta = sum(store[r] for r in remove)
+        x_in[:, :, l1_head] = x_in[:, :, l1_head] - delta
+        return x_in
+
+    pats = {}
+
+    def grab(p, hook):
+        pats["p"] = p.detach().clone()
+        return p
+
+    hooks = [("blocks.0.attn.hook_z", save_z), (f"blocks.1.hook_{side}_input", cut), ("blocks.1.attn.hook_pattern", grab)]
+    if not model.cfg.attn_only:
+        hooks.insert(1, ("blocks.0.hook_mlp_out", save_mlp))
+    model.set_use_split_qkv_input(True)
+    try:
+        model.run_with_hooks(tokens, fwd_hooks=hooks)
+    finally:
+        model.set_use_split_qkv_input(False)
+    return pats["p"].cpu().double().numpy()
+
+
+@torch.no_grad()
 def patterns_with_kwire_cut(model, tokens: torch.Tensor, l0_head: int, l1_head: int) -> np.ndarray:
     """Layer-1 attention patterns after removing layer-0 head `l0_head`'s output from the KEY input of `l1_head`.
 

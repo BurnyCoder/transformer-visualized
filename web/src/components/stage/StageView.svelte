@@ -14,6 +14,7 @@
   import Heatmap from "../ui/Heatmap.svelte";
   import TokenRow from "../ui/TokenRow.svelte";
   import Bars from "../ui/Bars.svelte";
+  import meta from "../../data/handcrafted_meta.json";
 
   const c = $derived(app.cache);
   const s = $derived(app.stepInfo);
@@ -21,7 +22,7 @@
   const f = $derived(Math.min(app.focus, c.tokens.length - 1));
   const H = $derived(app.model.arch.n_heads);
   const heads = $derived(Array.from({ length: H }, (_, h) => `L${L}H${h}`));
-  const bands = $derived(app.bundleModel.subspaces ?? []);
+  const bands = $derived(app.modelId === "handcrafted" ? meta.subspaces : []);
   const labels = $derived(c.tokens.map((t, i) => `${VOCAB[t]}·${i}`));
   const roles = $derived(app.bundleModel.head_roles ?? {});
   const neuron = $derived(app.bundleModel.neuron_labels ?? {});

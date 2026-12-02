@@ -3,7 +3,8 @@
 - **Predictions from the literature do not transfer automatically to a model with MLPs and learned positions at
   d_model = 32.** We preregistered the textbook mechanism because @elhage2021 and @olsson2022 found it in 2-layer
   *attention-only* models, and the hand-crafted model shows it is implementable at this size. The trained models reach
-  near-Bayes in-context performance, but four of five seeds have no clear previous-token head. The wire cut of a single
+  near-Bayes in-context performance, but only one of five seeds has a layer-0 head above the preregistered previous-token
+  threshold (another is just below it; the other three are clearly below). The wire cut of a single
   layer-0 head barely changes layer-1 attention. Treat "the induction circuit" as one solution among several, not as
   what training must find.
 - **Behaviour and mechanism must be separated.** G (behaviour) and the circuit hypotheses (mechanism) dissociate: H2 is

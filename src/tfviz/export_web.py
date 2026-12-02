@@ -142,6 +142,9 @@ def export_bundle(out_path=None) -> dict:
     """Write web/src/data/bundle.json with everything the UI needs (only models whose weights exist)."""
     from tfviz.pipeline import load_split
 
+    from tfviz.handcrafted_meta import phase_export_meta
+
+    phase_export_meta()
     val_tokens = load_split("val").tokens[:2000]
     examples_split = load_split("examples")
     models = []

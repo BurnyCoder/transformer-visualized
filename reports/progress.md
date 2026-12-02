@@ -2,6 +2,36 @@
 
 Newest entry first. Each entry covers status, what is done, what is in progress, what comes next, and what remains.
 
+## 2026-12-02 09:10 — main results in; controls training
+
+**Status.** The preregistration is frozen (`prereg-v1`). Done so far:
+- the pilot;
+- R0: hand-crafted model plus 5 untrained controls, evaluated;
+- main seeds 0–4, trained and evaluated;
+- web app v1, deployed to GitHub Pages: https://burnycoder.github.io/transformer-visualized/ ;
+- models and data uploaded to the Hugging Face collection "transformer-visualized".
+
+The no-repeat control group is training now: 2 of 5 runs done.
+
+**Results so far** (numbers in [experiments/experiments.md](experiments/experiments.md), generated from results/):
+- H2 is supported: the trained models are close to the Bayes-optimal reader.
+- H3 is supported: a layer-1 head is causally needed.
+- H1, H4 and H5 are falsified: the textbook previous-token → induction circuit is mostly absent in the trained models,
+  while the hand-crafted model implements it exactly.
+- MLPs carry much of the copying computation.
+- The first control runs show G ≈ 0 without repeats in training.
+
+**Next.**
+1. Controls: finish training, then evaluate.
+2. Baselines (1-layer, MLP-only): 10 runs.
+3. Ablation (attention-only): 5 runs.
+4. Sensitivity: 21 runs.
+5. Exploratory input cuts on all seeds.
+6. Reviews 2–3, final paper, README, site and HF update.
+
+**Time estimate.** About 1 h of baseline and ablation training (2 runs at a time, ~6 min each), about 1 h of
+sensitivity training, and ~1.5 min of evaluation per model. About 60% of the plan is done.
+
 ## 2026-12-02 — preregistration stage
 
 **Status.** Infrastructure, data and model code are done and tested (74 tests). The preregistration is written and is about

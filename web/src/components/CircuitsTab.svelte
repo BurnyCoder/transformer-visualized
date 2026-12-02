@@ -70,14 +70,17 @@
     <section class="panel">
       <h3>QK circuit: where {sel} looks</h3>
       <Heatmap m={qk} rowLabels={VOCAB} colLabels={VOCAB} maxCell={13} rowTitle="query word" colTitle="key word" title="Full QK: W_E · QK · W_Eᵀ (token part of the score)" />
+      <p class="note">How to read: rows = the word doing the looking (query), columns = a word at an earlier position (key). Red = this head wants to attend there (higher pre-softmax score), blue = it avoids it. This is only the word-to-word part of the score: positions and anything earlier layers wrote add further terms, which is why a layer-1 head can look very different in its live attention pattern.</p>
       {#if m.arch.positional_embedding_type === "standard"}
         <Heatmap m={pqk} rowLabels={Array.from({ length: pqk.rows }, (_, i) => String(i))} colLabels={Array.from({ length: pqk.cols }, (_, i) => String(i))}
           maxCell={13} rowTitle="query position" colTitle="key position" title="Positional QK: W_pos · QK · W_posᵀ" />
+        <p class="note">Position-to-position part of the score. A previous-token head shows a red stripe just below the diagonal (query at position i prefers key at i − 1). Only the lower triangle matters (the causal mask hides the rest).</p>
       {/if}
     </section>
     <section class="panel">
       <h3>OV circuit: what {sel} writes</h3>
       <Heatmap m={ov} rowLabels={VOCAB} colLabels={VOCAB} maxCell={13} rowTitle="attended word" colTitle="output logit" title="Full OV: W_E · W_V W_O · W_U (diagonal = copying)" />
+      <p class="note">How to read: if the head puts all its attention on the row word, its write changes the next-word logits by the row's values. Red = that output word becomes more likely. A red diagonal means "predict the word I am looking at": copying. A head whose output is read only by later heads (not by W_U) shows an empty matrix here.</p>
       <div class="eig">
         <svg viewBox="0 0 {W} {W}" width={W} height={W} role="img" aria-label="eigenvalues of the OV circuit in the complex plane">
           <line x1="0" y1={W / 2} x2={W} y2={W / 2} class="ax" /><line x1={W / 2} y1="0" x2={W / 2} y2={W} class="ax" />
@@ -91,13 +94,14 @@
         </svg>
         <div class="eigtxt">
           <div class="big">{copy === null ? "—" : copy.toFixed(2)}</div>
-          <div class="note">copying score Σλ/Σ|λ| ({app.ckpt < 0 ? (eigs.length ? `${eigs.length} non-zero eigenvalues` : "zero circuit") : "final weights only"}). +1 = pure copying.</div>
+          <div class="note">copying score Σλ/Σ|λ| ({app.ckpt < 0 ? (eigs.length ? `${eigs.length} non-zero eigenvalues` : "zero circuit") : "final weights only"}). The dots are the eigenvalues of the OV matrix; if they all lie on the positive real axis, the head raises the logit of whatever it attends to, so the score is +1. −1 = anti-copying (suppresses the attended word), ≈ 0 = neither. "—" = the circuit is zero.</div>
         </div>
       </div>
     </section>
     {#if comp && kc}
       <section class="panel">
         <h3>Composition between layers</h3>
+        <p class="note">How strongly a layer-1 head's queries (Q), keys (K) or values (V) read the subspace that a layer-0 head writes into: ‖W_A W_B‖ / (‖W_A‖‖W_B‖), from 0 (disjoint) to 1 (fully aligned). K-composition is what an induction head needs: its keys read "the previous word" written by a previous-token head.</p>
         <table class="comp">
           <thead><tr><th></th>{#each ["Q", "K", "V"] as k (k)}<th colspan={H}>{k}-comp.</th>{/each}</tr>
             <tr><th>from ↓ to →</th>{#each ["Q", "K", "V"] as k (k)}{#each Array.from({ length: H }, (_, h) => h) as h (h)}<th>L1H{h}</th>{/each}{/each}</tr></thead>

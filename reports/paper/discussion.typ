@@ -1,0 +1,25 @@
+// Discussion and limitations (included from main.typ). Numbers from results/numbers.json.
+#let n = json("../../results/numbers.json")
+#let num(key) = if key in n { n.at(key) } else { "pending" }
+
+*Behaviour without the textbook mechanism.* The central empirical finding is a dissociation. The trained two-layer models predict repeated sentences almost as well as the Bayes-optimal reader (H2), and a layer-1 head is causally needed (H3). Yet they mostly do not implement the previous-token → induction circuit that @elhage2021 and @olsson2022 describe for attention-only models, and that our hand-crafted model implements exactly (H1, H4, H5 falsified).
+
+We see three candidate explanations, none of which we have established:
+- *MLPs and long paths.* Ablations and term importance show that much of the copying runs through MLP0 → layer-1 head → MLP1 paths. The MLPs could re-encode token identity in a form the layer-1 heads match on, and the K-composition with a single layer-0 head that our preregistered test measures would then be redundant.
+- *Distributed or partial previous-token information.* Several layer-0 heads attend partly to the previous token and to sentence-initial determiners. The information a layer-1 key needs could be spread across both layer-0 heads.
+- *Calibration rather than target selection.* The trained models beat the one-word induction oracle, but in this grammar one-word and whole-prefix matching pick nearly the same targets. Their advantage therefore most likely comes from knowing how confident to be (the Bayes copy belief grows with the matched prefix length). That requires information about several preceding words.
+
+The exploratory query/key input cuts (Appendix C) give a first discriminating test. Repeating them across seeds, together with path patching, is the obvious next step.
+
+*What this means for explanations.* A visualization of a trained network is only as truthful as the analysis behind it. Had we drawn the textbook story onto the trained model, the page would have been wrong for four of five seeds. Our tool therefore shows the textbook circuit on the hand-crafted model, where it is true by construction, and invites the viewer to compare it with the trained model. Every view is computed from the actual weights, so the comparison is honest.
+
+*Copying is gated by grammar.* Neither the trained nor the hand-crafted models copy ungrammatical continuations reliably (OOD probes, §7.5). Training covered all 4,960 sentences, so a skeptic could argue the trained models recall memorised sentences instead of copying from context. They do copy from context: G is computed only on positions where the sentence is a copy, and the no-repeat control shows no in-context gain. But what they copy is restricted to grammatical continuations.
+
+*Limitations.*
+1. One toy grammar, one architecture family, one optimiser. Effects of scale are tested only through d_model 16/64 sensitivity runs.
+2. At d_model = 32, composition scores are weak evidence: the random baseline is ≈ $1\/sqrt(32)$.
+3. The H3 rule ablates one val-selected head; when two heads share the work it can underestimate layer 1's importance.
+4. The pilot's chosen learning rate lies at the grid edge.
+5. The frozen-gate path expansion is exact for a single input but describes the network's computation only locally.
+6. Nothing here measures whether the visualization helps people learn. A controlled user study, such as those of @cho2024, is future work.
+7. Claude Code wrote the code and text. They are checked by tests, fact-checked against sources, and released together with all results so they can be audited.

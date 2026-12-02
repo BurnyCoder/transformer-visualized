@@ -7,6 +7,10 @@
   import { STEPS } from "../lib/steps";
   import Tex from "./ui/Tex.svelte";
   const s = $derived(app.stepInfo);
+  // Model-specific caveat on the attention steps, from the preregistered evaluation (Evidence tab).
+  const attnStep = $derived(["qkv", "scores", "pattern", "move", "write"].includes(s.kind));
+  const ev = $derived(app.bundleModel.eval_test);
+  const hs = $derived(ev?.heads_selected_on_val);
 </script>
 
 <article class="card" data-tour="explain" aria-live="polite">
@@ -15,6 +19,16 @@
   <p class="intu">{s.intuition}</p>
   <Tex tex={s.math} display />
   <p class="detail">{s.detail}</p>
+  {#if attnStep && app.modelId.startsWith("main") && ev && hs}
+    <p class="note">
+      <b>About the trained model:</b> its best layer-0 previous-token score is {Math.max(...ev.scores.prev_token[0]).toFixed(2)}
+      and its layer-1 heads put {ev.scores.induction_gram[1].map((x: number) => x.toFixed(2)).join(" / ")} of their attention on
+      "the word after an earlier copy". The preregistered tests found that most trained seeds solve the task without the textbook
+      previous-token → induction circuit (see Evidence). Switch to the hand-crafted model to see that circuit cleanly.
+    </p>
+  {:else if attnStep && app.modelId === "handcrafted" && app.bundleModel.head_roles}
+    <p class="note"><b>Hand-crafted roles:</b> {Object.entries(app.bundleModel.head_roles).map(([h, r]) => `${h}: ${r}`).join("; ")}.</p>
+  {/if}
   {#if s.cite}<a class="cite" href={s.cite.href} target="_blank" rel="noopener">{s.cite.label} ↗</a>{/if}
 </article>
 
@@ -25,5 +39,6 @@
   .intu { margin: 0; font-size: 16px; line-height: 1.5; max-width: 68ch; }
   .detail { margin: 0; font-size: 14px; color: var(--ink-2); max-width: 70ch; }
   .cite { font-size: 13px; color: var(--accent); text-decoration: none; }
+  .note { margin: 0; font-size: 14px; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--hover); border-radius: 0 8px 8px 0; max-width: 72ch; }
   .cite:hover { text-decoration: underline; }
 </style>
