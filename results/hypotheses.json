@@ -1,0 +1,108 @@
+[
+  {
+    "id": "H1",
+    "name": "a previous-token head and an induction head emerge",
+    "per_seed": {
+      "main_s0": false,
+      "main_s1": true,
+      "main_s2": false,
+      "main_s3": false,
+      "main_s4": false
+    },
+    "status": "falsified",
+    "summary": "1/5 seeds: max L0 prev-token score >= 0.4 and max L1 IS_gram >= 0.4"
+  },
+  {
+    "id": "H2",
+    "name": "in-context gain G >= 0.7 x G_IH",
+    "per_seed": {
+      "main_s0": 0.9812297294192095,
+      "main_s1": 0.9874926932511171,
+      "main_s2": 0.9835111135507004,
+      "main_s3": 0.9679350944248165,
+      "main_s4": 0.9828568064813601
+    },
+    "status": "supported",
+    "summary": "mean G = 0.981 over 5 seeds (threshold 0.7 x 0.871 = 0.609)"
+  },
+  {
+    "id": "H3",
+    "name": "mean-ablating the induction head removes >= 50% of the in-context gain",
+    "per_seed": {
+      "main_s0": 0.6411107413540528,
+      "main_s1": 0.9858556702760944,
+      "main_s2": 0.8123632709779668,
+      "main_s3": 0.32043123271118595,
+      "main_s4": 0.6800185107066284
+    },
+    "status": "supported",
+    "summary": "gain removed per seed: 0.64, 0.99, 0.81, 0.32, 0.68"
+  },
+  {
+    "details": {
+      "main_s0": {
+        "largest_K_pair_is_prev_to_induction": false,
+        "wire_cut_relative_drop": -0.024902822571187366
+      },
+      "main_s1": {
+        "largest_K_pair_is_prev_to_induction": false,
+        "wire_cut_relative_drop": 0.294767787274821
+      },
+      "main_s2": {
+        "largest_K_pair_is_prev_to_induction": false,
+        "wire_cut_relative_drop": 0.0986671167711003
+      },
+      "main_s3": {
+        "largest_K_pair_is_prev_to_induction": true,
+        "wire_cut_relative_drop": 0.06084116760277847
+      },
+      "main_s4": {
+        "largest_K_pair_is_prev_to_induction": false,
+        "wire_cut_relative_drop": 0.09770867972792585
+      }
+    },
+    "id": "H4",
+    "name": "the induction head reads the previous-token head through its keys (K-composition)",
+    "per_seed": {
+      "main_s0": false,
+      "main_s1": false,
+      "main_s2": false,
+      "main_s3": false,
+      "main_s4": false
+    },
+    "status": "falsified",
+    "summary": "0/5 seeds pass both (a) and (b)"
+  },
+  {
+    "id": "H5",
+    "name": "the induction head's OV circuit copies (copying score >= 0.7)",
+    "per_seed": {
+      "main_s0": 0.5551795790382275,
+      "main_s1": 0.7153277459919826,
+      "main_s2": 0.5296993344470764,
+      "main_s3": 0.5147795279966861,
+      "main_s4": 0.7974474950348309
+    },
+    "status": "falsified",
+    "summary": "copying scores: 0.56, 0.72, 0.53, 0.51, 0.80"
+  },
+  {
+    "id": "H6a",
+    "name": "two layers are needed (1-layer G <= 0.5 x 2-layer G)",
+    "status": "pending (0/5 one-layer, 5/5 main seeds)",
+    "summary": "pending"
+  },
+  {
+    "id": "H6b",
+    "name": "attention is needed (|G| of the MLP-only model <= 0.05)",
+    "status": "pending (0/5 seeds)",
+    "summary": "pending"
+  },
+  {
+    "id": "H7",
+    "name": "no induction without repeated sentences in training",
+    "per_seed": {},
+    "status": "pending (0/5 seeds)",
+    "summary": "0/0 seeds: max L1 IS_gram <= 0.2 and G <= 0.1"
+  }
+]

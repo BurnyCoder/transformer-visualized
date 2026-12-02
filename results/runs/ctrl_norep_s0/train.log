@@ -1,0 +1,10 @@
+2026-12-02 09:02:33.210 | INFO    | tfviz.train | ctrl_norep_s0 step 1000/20000 train=1.2344 val_A=1.2371 val_E=1.2911 G=0.003 | 17s elapsed, ETA 327s
+2026-12-02 09:02:47.081 | INFO    | tfviz.train | ctrl_norep_s0 step 2000/20000 train=1.2328 val_A=1.2354 val_E=1.2946 G=0.000 | 31s elapsed, ETA 280s
+2026-12-02 09:03:00.802 | INFO    | tfviz.train | ctrl_norep_s0 step 3000/20000 train=1.2320 val_A=1.2351 val_E=1.2987 G=-0.003 | 45s elapsed, ETA 254s
+2026-12-02 09:03:15.333 | INFO    | tfviz.train | ctrl_norep_s0 step 4000/20000 train=1.2318 val_A=1.2351 val_E=1.2976 G=-0.003 | 59s elapsed, ETA 237s
+2026-12-02 09:03:29.552 | INFO    | tfviz.train | ctrl_norep_s0 step 5000/20000 train=1.2315 val_A=1.2345 val_E=1.2953 G=-0.001 | 74s elapsed, ETA 221s
+2026-12-02 09:03:43.855 | INFO    | tfviz.train | ctrl_norep_s0 step 6000/20000 train=1.2310 val_A=1.2328 val_E=1.2958 G=-0.001 | 88s elapsed, ETA 205s
+2026-12-02 09:03:57.687 | INFO    | tfviz.train | ctrl_norep_s0 step 7000/20000 train=1.2310 val_A=1.2332 val_E=1.2949 G=-0.000 | 102s elapsed, ETA 189s
+2026-12-02 09:04:11.875 | INFO    | tfviz.train | ctrl_norep_s0 step 8000/20000 train=1.2308 val_A=1.2337 val_E=1.2985 G=-0.003 | 116s elapsed, ETA 174s
+2026-12-02 09:04:26.283 | INFO    | tfviz.train | ctrl_norep_s0 step 9000/20000 train=1.2304 val_A=1.2335 val_E=1.2966 G=-0.002 | 130s elapsed, ETA 159s
+2026-12-02 09:04:41.003 | INFO    | tfviz.train | ctrl_norep_s0 step 10000/20000 train=1.2305 val_A=1.2337 val_E=1.2987 G=-0.003 | 145s elapsed, ETA 145s
