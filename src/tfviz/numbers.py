@@ -41,6 +41,29 @@ def collect() -> dict[str, str]:
         n["pilot_lr"] = f"{pilot['choice']['lr']:g}"
         n["pilot_pos"] = pilot["choice"]["positional_embedding_type"]
         n["pilot_meanG"] = _f(pilot["choice"]["mean_val_G"])
+        for pos, by_lr in pilot["val_G"].items():
+            for lr, vals in by_lr.items():
+                n[f"pilot_{pos}_{float(lr):g}"] = " / ".join(_f(x) for x in vals)
+    hc_cfg = ROOT / "results" / "runs" / "handcrafted" / "config.json"
+    if hc_cfg.exists():
+        kn = json.loads(hc_cfg.read_text(encoding="utf-8"))["knobs"]
+        n["hc_lam"], n["hc_sink"] = _f(kn["lam"], 2), _f(kn["sink"], 2)
+        n["hc_alpha"] = ", ".join(f"{k} {_f(a, 2)}" for k, a in kn["alpha"].items())
+    ex_p = RESULTS / "exploratory.json"
+    if ex_p.exists():
+        ex = json.loads(ex_p.read_text(encoding="utf-8"))
+        for rid, r in ex.items():
+            for h, d in r["heads"].items():
+                n[f"ex_{rid}_{h}_off0"] = _f(d["offset"][0], 2)
+                n[f"ex_{rid}_{h}_off1"] = _f(d["offset"][1], 2)
+                n[f"ex_{rid}_{h}_detS"] = _f(d["key_class"].get("DET_S", 0.0), 2)
+            for h, row in r.get("input_cuts", {}).items():
+                for k, val in row.items():
+                    n[f"ex_{rid}_{h}_{k}"] = _f(val, 2)
+            bo = r.get("behavioural_order")
+            if bo:
+                for k, val in bo.items():
+                    n[f"ex_{rid}_order_{k}"] = "never" if val is None else (str(val) if isinstance(val, int) else _f(val))
     ev_p = SUMMARY / "evidence.json"
     if ev_p.exists():
         ev = json.loads(ev_p.read_text(encoding="utf-8"))

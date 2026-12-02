@@ -68,6 +68,10 @@ def fig_training(main_ids: list[str], oracle: dict) -> None:
     axes[0].text(1.2, oracle["G_ih"]["mean"] + 0.02, "1-word-copying oracle", color=INK2, fontsize=7)
     for ax, t in zip(axes, ["gain fraction G (val)", "best L0 previous-token score", "best L1 induction score (IS_gram)"]):
         ax.set_xscale("log"); ax.set_xlabel("training step"); ax.set_title(t, fontsize=9, loc="left"); ax.set_ylim(-0.02, 1.02)
+    # G starts far below 0 (an untrained model is worse than the bigram oracle); show the whole range, 0 marked.
+    g_min = min((r["G"] for rid in main_ids for r in _metrics(rid) if r["step"] > 0), default=0.0)
+    axes[0].set_ylim(min(-0.05, g_min - 0.05), 1.05)
+    axes[0].axhline(0, color=INK2, lw=0.8)
     _save(fig, "training_curves")
 
 
@@ -94,7 +98,11 @@ def fig_groups(groups: list[dict], hand: dict | None, evals: dict) -> None:
 def fig_sensitivity(groups: list[dict], main: dict | None) -> None:
     """G of the sensitivity variants next to the main configuration."""
     rows = [r for r in groups if r["name"].startswith("sens_")] + ([main] if main else [])
-    if len(rows) < 2:
+    if len(rows) < 2:  # keep the paper buildable before the sensitivity runs exist
+        fig, ax = plt.subplots(figsize=(6.2, 1.2))
+        ax.axis("off")
+        ax.text(0.5, 0.5, "sensitivity runs pending", ha="center", va="center", color=INK2)
+        _save(fig, "sensitivity")
         return
     rows.sort(key=lambda r: r["G"]["mean"])
     fig, ax = plt.subplots(figsize=(6.2, 0.35 * len(rows) + 0.8))

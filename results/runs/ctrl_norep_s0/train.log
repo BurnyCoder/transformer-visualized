@@ -8,3 +8,14 @@
 2026-12-02 09:04:11.875 | INFO    | tfviz.train | ctrl_norep_s0 step 8000/20000 train=1.2308 val_A=1.2337 val_E=1.2985 G=-0.003 | 116s elapsed, ETA 174s
 2026-12-02 09:04:26.283 | INFO    | tfviz.train | ctrl_norep_s0 step 9000/20000 train=1.2304 val_A=1.2335 val_E=1.2966 G=-0.002 | 130s elapsed, ETA 159s
 2026-12-02 09:04:41.003 | INFO    | tfviz.train | ctrl_norep_s0 step 10000/20000 train=1.2305 val_A=1.2337 val_E=1.2987 G=-0.003 | 145s elapsed, ETA 145s
+2026-12-02 09:04:55.063 | INFO    | tfviz.train | ctrl_norep_s0 step 11000/20000 train=1.2306 val_A=1.2330 val_E=1.2954 G=-0.001 | 159s elapsed, ETA 130s
+2026-12-02 09:05:09.280 | INFO    | tfviz.train | ctrl_norep_s0 step 12000/20000 train=1.2303 val_A=1.2326 val_E=1.2940 G=0.001 | 173s elapsed, ETA 116s
+2026-12-02 09:05:23.399 | INFO    | tfviz.train | ctrl_norep_s0 step 13000/20000 train=1.2300 val_A=1.2328 val_E=1.2962 G=-0.001 | 187s elapsed, ETA 101s
+2026-12-02 09:05:37.794 | INFO    | tfviz.train | ctrl_norep_s0 step 14000/20000 train=1.2301 val_A=1.2327 val_E=1.2956 G=-0.001 | 202s elapsed, ETA 86s
+2026-12-02 09:05:52.309 | INFO    | tfviz.train | ctrl_norep_s0 step 15000/20000 train=1.2299 val_A=1.2328 val_E=1.2961 G=-0.001 | 216s elapsed, ETA 72s
+2026-12-02 09:06:06.806 | INFO    | tfviz.train | ctrl_norep_s0 step 16000/20000 train=1.2304 val_A=1.2330 val_E=1.2966 G=-0.002 | 231s elapsed, ETA 58s
+2026-12-02 09:06:21.232 | INFO    | tfviz.train | ctrl_norep_s0 step 17000/20000 train=1.2302 val_A=1.2328 val_E=1.2967 G=-0.002 | 245s elapsed, ETA 43s
+2026-12-02 09:06:35.815 | INFO    | tfviz.train | ctrl_norep_s0 step 18000/20000 train=1.2300 val_A=1.2325 val_E=1.2953 G=-0.001 | 260s elapsed, ETA 29s
+2026-12-02 09:06:50.483 | INFO    | tfviz.train | ctrl_norep_s0 step 19000/20000 train=1.2300 val_A=1.2326 val_E=1.2954 G=-0.001 | 274s elapsed, ETA 14s
+2026-12-02 09:07:04.920 | INFO    | tfviz.train | ctrl_norep_s0 step 20000/20000 train=1.2301 val_A=1.2326 val_E=1.2957 G=-0.001 | 289s elapsed, ETA 0s
+2026-12-02 09:07:04.928 | INFO    | tfviz.train | ctrl_norep_s0 done in 289s: val_A=1.2326 G=-0.001

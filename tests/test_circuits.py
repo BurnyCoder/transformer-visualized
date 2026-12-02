@@ -124,3 +124,17 @@ def test_ablations_and_kwire_cut(hand_model, toks):
     _, cache = hand_model.run_with_cache(x)
     is_base = mt.induction_score_gram(cache["blocks.1.attn.hook_pattern"].numpy(), toks, E)[0]
     assert is_cut < 0.2 * is_base
+
+
+def test_input_cuts_distinguish_k_from_q_composition(hand_model, toks):
+    # The hand-crafted induction head composes through its KEYS only: cutting all layer-0 writes from its key input
+    # removes induction attention, cutting them from its query input changes nothing.
+    x = torch.as_tensor(toks)
+    _, pi = o.bayes_probs(toks, 0.5)
+    E = o.masks(toks, pi)["E"]
+    _, cache = hand_model.run_with_cache(x)
+    base = mt.induction_score_gram(cache["blocks.1.attn.hook_pattern"].numpy(), toks, E)[0]
+    k_cut = mt.induction_score_gram(ab.patterns_with_input_cut(hand_model, x, 0, "k", ("L0H0", "L0H1", "MLP0")), toks, E)[0]
+    q_cut = mt.induction_score_gram(ab.patterns_with_input_cut(hand_model, x, 0, "q", ("L0H0", "L0H1", "MLP0")), toks, E)[0]
+    assert k_cut < 0.2 * base
+    assert abs(q_cut - base) < 0.05 * base

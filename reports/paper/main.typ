@@ -1,7 +1,7 @@
 // Paper source. Compile with `uv run tfviz paper` (typst-py, root = repository) -> reports/paper.pdf.
 // Every result number is read from results/numbers.json (written by `tfviz numbers`); none is typed by hand.
 #let n = json("../../results/numbers.json")
-#let v(key) = if key in n { n.at(key) } else { "pending" }
+#let num(key) = if key in n { n.at(key) } else { "pending" }
 
 #set document(title: "Watching a two-layer transformer learn to copy", author: "Libor \"Burny\" Burian")
 #set page(paper: "a4", margin: (x: 2.1cm, y: 2.2cm), numbering: "1")
@@ -23,8 +23,8 @@
 
 #block(inset: (x: 1.2cm))[
   #set text(size: 9pt)
-  *Abstract.* We present an interactive, animated visualization of a complete two-layer transformer (attention and MLP blocks, `d_model = 32`, 26-word vocabulary) in which every number on screen is a real activation, recomputed live in the browser and verified against TransformerLens to $10^(-8)$. It shows the residual stream as an exact additive sum, per-head QK and OV circuits, composition between layers, and autoregressive decoding with a KV cache. To make the displayed mechanisms trustworthy we pair the tool with a preregistered study. We train the model on a toy grammar whose sentences sometimes repeat. For this data, an exact Bayes-optimal predictor and prefix-measurable evaluation masks allow us to measure how much of the achievable in-context gain a model realises (the gain fraction $G$). We ship a hand-crafted model of identical shape whose every weight has a named job. On the test split the main model reaches $G =$ #v("main_G_ci") (mean over #v("main_n") seeds, 95% t-interval). The hand-crafted model reaches #v("handcrafted_G"), and untrained controls reach #v("random_G").
-  The preregistered hypotheses about induction-circuit emergence (H1), in-context gain (H2), causal necessity (H3), K-composition (H4), copying (H5), the need for two layers (H6a) and for attention (H6b), and the data control (H7) were decided as: H1 #v("H1_status"); H2 #v("H2_status"); H3 #v("H3_status"); H4 #v("H4_status"); H5 #v("H5_status"); H6a #v("H6a_status"); H6b #v("H6b_status"); H7 #v("H7_status").
+  *Abstract.* We present an interactive, animated visualization of a complete two-layer transformer (attention and MLP blocks, `d_model = 32`, 26-word vocabulary) in which every number on screen is a real activation, recomputed live in the browser and verified against TransformerLens to $10^(-8)$. It shows the residual stream as an exact additive sum, per-head QK and OV circuits, composition between layers, and autoregressive decoding with a KV cache. To make the displayed mechanisms trustworthy we pair the tool with a preregistered study. We train the model on a toy grammar whose sentences sometimes repeat. For this data, an exact Bayes-optimal predictor and prefix-measurable evaluation masks allow us to measure how much of the achievable in-context gain a model realises (the gain fraction $G$). We ship a hand-crafted model of identical shape whose every weight has a named job. On the test split the main model reaches $G =$ #num("main_G_ci") (mean over #num("main_n") seeds, 95% t-interval). The hand-crafted model reaches #num("handcrafted_G"), and untrained controls reach #num("random_G").
+  The preregistered hypotheses about induction-circuit emergence (H1), in-context gain (H2), causal necessity (H3), K-composition (H4), copying (H5), the need for two layers (H6a) and for attention (H6b), and the data control (H7) were decided as: H1 #num("H1_status")\; H2 #num("H2_status")\; H3 #num("H3_status")\; H4 #num("H4_status")\; H5 #num("H5_status")\; H6a #num("H6a_status")\; H6b #num("H6b_status")\; H7 #num("H7_status").
 ]
 
 = Introduction
@@ -72,15 +72,15 @@ This is exact because copy sources are chosen among the *realised* earlier sente
 - *A*: all positions.
 
 By Gibbs' inequality no predictor beats Bayes on such sets in expectation. Our primary metric is
-$ G = (L_E["bigram"] - L_E["model"]) / (L_E["bigram"] - L_E["Bayes"]), $
-the share of the achievable in-context gain that a model realises. On validation data $L_E$ is #v("val_bigram_E") (bigram), #v("val_ih_E") (IH oracle) and #v("val_bayes_E") (Bayes), so the IH oracle has $G_"IH" =$ #v("G_ih_val"). Confidence intervals are cluster-bootstrapped over sequences (10,000 resamples). Across seeds we report means with 95% t-intervals.
+$ G = (L_E ("bigram") - L_E ("model")) / (L_E ("bigram") - L_E ("Bayes")), $
+the share of the achievable in-context gain that a model realises. On validation data $L_E$ is #num("val_bigram_E") (bigram), #num("val_ih_E") (IH oracle) and #num("val_bayes_E") (Bayes), so the IH oracle has $G_"IH" =$ #num("G_ih_val"). Confidence intervals are cluster-bootstrapped over sequences (10,000 resamples). Across seeds we report means with 95% t-intervals.
 
 = Models
 
 == Architecture and training
 All models are TransformerLens 3.9.0 `HookedTransformer`s with 2 layers, 2 heads per layer of size 8, a ReLU MLP of width 64, `d_model = 32`, learned positions, no LayerNorm and all biases frozen at zero. Training uses AdamW (β = 0.9, 0.98, weight decay 0.01), 500 warmup steps followed by cosine decay to 10%, gradient clipping at 1, batch 256 and 20,000 steps.
 
-The learning rate and positional type were fixed by a preregistered pilot on validation data (seeds 100–102). It chose #v("pilot_pos") positions and lr = #v("pilot_lr"), with mean validation $G =$ #v("pilot_meanG").
+The learning rate and positional type were fixed by a preregistered pilot on validation data (seeds 100–102). It chose #num("pilot_pos") positions and lr = #num("pilot_lr"), with mean validation $G =$ #num("pilot_meanG").
 
 Confirmatory runs use seeds 0–4. Seed 0 is the model shown in the web app, fixed before training.
 
