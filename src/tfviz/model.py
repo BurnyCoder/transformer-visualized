@@ -8,7 +8,8 @@ https://github.com/TransformerLensOrg/TransformerLens/blob/v3.9.0/transformer_le
 Using TL gives standard hook names (`blocks.{l}.attn.hook_pattern`, ...) that the analyses, the
 TypeScript re-implementation in web/ and the explanations share.
 
-Simplifications from Elhage et al. 2021 (https://transformer-circuits.pub/2021/framework/index.html#model-simplifications):
+Analytical simplifications of Elhage et al. 2021 (https://transformer-circuits.pub/2021/framework/index.html#model-simplifications;
+their own trained models used LayerNorm), built into the model here:
 * `normalization_type=None`: no LayerNorm anywhere;
 * all biases (b_Q, b_K, b_V, b_O, b_in, b_out, b_U) are zero-initialised by TL and frozen here,
   so the model is exactly the bias-free architecture of the paper.

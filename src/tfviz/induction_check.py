@@ -3,8 +3,9 @@
 Global context
 --------------
 Our main models solve the grammar task without a clean previous-token head. To tell "our data invites another
-solution" apart from "our metrics or pipeline cannot detect the circuit", the same architecture is trained on the
-standard synthetic task in which induction heads form (repeated spans of random words; data.sample_random_spans).
+solution" apart from "our metrics or pipeline cannot detect the circuit", the same architecture is trained on
+repeated spans of random words (data.sample_random_spans), a training task built from the standard evaluation probe
+for induction heads (Olsson et al. 2022; ARENA ch. 1.2).
 This module measures the circuit on a held-out set of such sequences, using only the visible tokens and the latent
 copy labels:
 

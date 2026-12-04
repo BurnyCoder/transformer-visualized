@@ -4,7 +4,9 @@ Global context
 --------------
 The audit (audit.py) re-derives every decision-relevant number without TransformerLens, metrics.py, circuits.py or
 ablations.py. This module is the forward pass it uses, written from the equations of Elhage et al. 2021
-(https://transformer-circuits.pub/2021/framework/index.html): no LayerNorm, no biases, so
+(https://transformer-circuits.pub/2021/framework/index.html): no LayerNorm, no biases. The 1/sqrt(d_head) scaling
+is from Vaswani et al. 2017 (https://arxiv.org/abs/1706.03762, §3.2.1) and TransformerLens' `attn_scale`; the
+Framework paper omits it. So
 
     x_0 = W_E[tok] (+ W_pos[pos] for standard positions)
     head h of layer l:  A = softmax_causal((x Wq)(x Wk)^T / sqrt(d_head)),  write = A (x Wv) Wo

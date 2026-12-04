@@ -115,8 +115,11 @@ def composition_baseline(d_model: int, d_head: int, n: int = 2000, seed: int = 0
     """Mean and sd of composition scores for random Gaussian weights of the same shapes.
 
     The score is scale-invariant, so iid Gaussian matrices give the same distribution as TL's
-    initialisation. At small d_model the baseline is high (scores are bounded below by chance overlap),
-    so we report scores relative to it (z-scores), as the paper does ("subtract the expected value").
+    initialisation. At small d_model the baseline is high (≈ 1/sqrt(d_model), the value ARENA 1.2's tests check), so
+    scores are reported next to it. Elhage et al. 2021 "subtract off the empirical expected amount for random
+    matrices of the same shapes" (https://transformer-circuits.pub/2021/framework/index.html#analyzing-a-two-layer-model);
+    we report the mean and also the sd, so a score can be read as a z-score. TL's `all_composition_scores` subtracts
+    no baseline.
     """
     rng = np.random.default_rng(seed)
     vals = {m: [] for m in "QKV"}

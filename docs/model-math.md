@@ -51,13 +51,15 @@ $x = e + p$ and $s_{ij} = e_iQKe_j^\top + e_iQKp_j^\top + p_iQKe_j^\top + p_iQKp
 `tests/test_circuits.py`.
 
 **Copying score** (Framework, "Detecting Copying Behavior"): $\sum_i\lambda_i / \sum_i|\lambda_i|$ over the eigenvalues of
-the full OV circuit, excluding BOS. Because $\mathrm{eig}(AB)$ and $\mathrm{eig}(BA)$ share their non-zero eigenvalues, it is
+the full OV circuit, excluding BOS. Because $\mathrm{eig}(AB)$ and $\mathrm{eig}(BA)$ share their non-zero eigenvalues
+([Framework, "Working with Low-Rank Matrices"](https://transformer-circuits.pub/2021/framework/index.html#working-with-low-rank-matrices)), it is
 computed on the $d_{head}\times d_{head}$ matrix `W_O @ W_U' @ W_E' @ W_V`.
 
 **Composition scores.** $\lVert AB\rVert_F/(\lVert A\rVert_F\lVert B\rVert_F)$ with $A$ = OV of the layer-0 head and $B$ =
 `QK` (Q), `QK.T` (K) or `OV` (V) of the layer-1 head. The ordering matches TL's `all_composition_scores`, and this is tested.
 The baseline comes from random Gaussian matrices of the same shapes (2,000 draws). At $d=32$, $d_{head}=8$ its mean is about
-0.175, i.e. about $1/\sqrt{d_{model}}$, as in ARENA.
+0.175, i.e. about $1/\sqrt{d_{model}}$, the value ARENA ch. 1.2's tests check. Elhage et al. subtract this random mean;
+TL's `all_composition_scores` subtracts nothing.
 
 **Path expansion with frozen patterns and ReLU gates (our extension).** Freeze every attention pattern $A^{l,h}$ and every
 MLP's ReLU gate $D^l = \mathbb{1}[\mathrm{pre}>0]$. Each component is then linear in its input:
@@ -74,8 +76,10 @@ This gives $3\times2\times3\times2 = 36$ path terms, which sum exactly to the lo
 - virtual heads such as L0H0→L1H0 (V-composition);
 - head→MLP chains, and so on.
 
-The Framework's expansion covers attention-only models. Freezing the MLP gates is our addition, and it is labelled as such
-wherever it is shown.
+The Framework's expansion covers attention-only models. Freezing the MLP gates is our addition to that expansion, and it
+is labelled as such wherever it is shown. That a ReLU network with frozen gates is an exact local affine map is known
+([Balestriero & Baraniuk 2018](https://arxiv.org/abs/1805.06576)). The expansion is exact for one input but describes the
+network only locally, and truncating it is not monotone in path order for three main seeds (paper, Appendix C).
 
 ## 3. Data and the Bayes-optimal predictor
 

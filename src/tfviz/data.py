@@ -168,9 +168,11 @@ def sample_random_spans(rng: np.random.Generator, n: int, n_ctx: int = N_CTX, p_
 
     Same structure as `sample_sequences`, but each fresh span is a run of distinct uniformly random words
     (no '.', no grammar). Each later span is, with probability p_rep, an exact copy of a uniformly chosen
-    earlier span. This is the standard synthetic setting in which induction heads form (repeated random tokens,
-    as in Olsson et al. 2022 and ARENA ch. 1.2): no global statistics or class-based shortcut can predict a copy,
-    so in-context matching of the previous token is the only way to beat chance.
+    earlier span. This is a training task built from the standard *evaluation* probe for induction heads (repeated
+    random tokens; Olsson et al. 2022 and ARENA ch. 1.2 use it only for evaluation). Synthetic copy/recall training
+    tasks over random tokens are common, e.g. the "Induction Head" and "Associative Recall" tasks of Fu et al. 2023
+    (H3, https://arxiv.org/abs/2212.14052); our span-repeat variant is our own. No global statistics or class-based
+    shortcut can predict a copy, so in-context matching is the only way to beat chance.
     """
     words = np.array([t for t in range(len(g.VOCAB)) if t not in (g.BOS, g.END)])
     lo, hi = span_range

@@ -24,9 +24,10 @@ PILOT_SEEDS = (100, 101, 102)  # pilot runs only choose lr / positional type (pr
 class ArchCfg:
     """Transformer shape. Defaults are the shared architecture of trained, hand-crafted and random models.
 
-    No LayerNorm and zero (frozen) biases follow the simplifications of Elhage et al. 2021
-    (https://transformer-circuits.pub/2021/framework/index.html#model-simplifications), which make
-    W_QK = W_Q^T W_K, W_OV = W_O W_V, direct logit attribution and path expansion exact.
+    No LayerNorm and zero (frozen) biases follow the analytical simplifications of Elhage et al. 2021
+    (https://transformer-circuits.pub/2021/framework/index.html#model-simplifications; the paper's own trained models
+    used LayerNorm, see #handling-layer-normalization). Building them into the model makes W_QK = W_Q^T W_K,
+    W_OV = W_O W_V, direct logit attribution and path expansion exact.
     """
 
     n_layers: int = 2
@@ -46,8 +47,9 @@ class ArchCfg:
 class DataCfg:
     """Training-data distribution (evaluation always uses the main p_rep = 0.5 splits).
 
-    kind: "grammar" (main toy grammar) or "random_spans" (control task: repeated spans of random words, the standard
-    synthetic setting in which induction heads form; preregistration addendum 1)."""
+    kind: "grammar" (main toy grammar) or "random_spans" (control task: repeated spans of random words, a training
+    task built from the standard *evaluation* probe for induction heads of Olsson et al. 2022 and ARENA ch. 1.2;
+    preregistration addendum 1)."""
 
     p_rep: float = 0.5
     kind: str = "grammar"
@@ -142,10 +144,11 @@ def pilot_specs(pos: str) -> dict[str, RunSpec]:
 
 def addendum1_specs(lr: float = 1e-3, pos: str = "standard") -> dict[str, RunSpec]:
     """Preregistration addendum 1: a 2x2 control {grammar, random spans} x {main architecture, attention-only with
-    shortformer positions (the Olsson et al. 2022 / ARENA setting)}, plus a wide-head variant on the grammar.
+    shortformer positions (the positional scheme of Olsson et al. 2022's small models and ARENA ch. 1.2's model)},
+    plus a wide-head variant on the grammar.
 
     The (grammar, main) cell is the main runs. random spans = data.sample_random_spans (repeated runs of distinct
-    random words, the standard synthetic induction task).
+    random words; our training task, built from the standard repeated-random-token evaluation probe).
     """
     a, t = ArchCfg(positional_embedding_type=pos), TrainCfg(lr=lr)
     canon = replace(a, attn_only=True, positional_embedding_type="shortformer")
