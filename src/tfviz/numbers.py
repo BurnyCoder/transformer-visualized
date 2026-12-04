@@ -18,7 +18,161 @@ log = logging.getLogger("tfviz.numbers")
 
 
 def _f(x, nd=3) -> str:
-    return "—" if x is None else f"{x:.{nd}f}"
+    """Fixed-point string; a value that rounds to zero is written without a sign ("-0.000" -> "0.000")."""
+    if x is None:
+        return "—"
+    s = f"{x:.{nd}f}"
+    return s[1:] if s.startswith("-") and float(s) == 0.0 else s
+
+
+def _mean(v) -> float:
+    return sum(v) / len(v)
+
+
+def _lst(v, nd=2) -> str:
+    """Per-seed list, e.g. '0.43, 0.74, 0.73'."""
+    return ", ".join(_f(x, nd) for x in v)
+
+
+def collect_audit(n: dict[str, str]) -> None:
+    """Keys from the independent audit (results/audit/*.json, written by `tfviz audit`); prefix `au_`."""
+    A = RESULTS / "audit"
+    if (A / "links.json").exists():  # written by scripts/check_links.py (external-link audit)
+        lk = json.loads((A / "links.json").read_text(encoding="utf-8"))
+        n["links_n"], n["links_ok"] = str(lk["n_urls"]), str(lk["ok"])
+        n["links_refused"], n["links_broken"] = str(lk["refused"]), str(lk["broken"])
+        n["anchors_n"], n["anchors_ok"] = str(lk["anchors_checked"]), str(lk["anchors_found"])
+    if (A / "cpu_drift.json").exists():
+        d = json.loads((A / "cpu_drift.json").read_text(encoding="utf-8"))
+        n["au_cpu_drift_max"] = f"{max(d['val']['max_abs'], d['test']['max_abs']):.1e}"
+        n["au_cpu_drift_pass"] = "passed" if d["pass"] else "FAILED"
+    if (A / "bootstrap_check.json").exists():
+        b = json.loads((A / "bootstrap_check.json").read_text(encoding="utf-8"))
+        n["au_boot_diff"] = f"{b['max_abs_endpoint_diff']:.0e}"
+    if (A / "recompute.json").exists():
+        r = json.loads((A / "recompute.json").read_text(encoding="utf-8"))
+        n["au_splits_ok"] = f"{sum(r['splits'].values())}/{len(r['splits'])}"
+        vr = r["val_reference"]
+        for k in ("L_E_bigram", "L_E_bayes", "L_E_ih", "G_ih"):
+            n[f"au_val_{k}"] = _f(vr[k], 4)
+        n["test_G_ih"] = _f(r["test_reference"]["G_ih"])
+        n["au_bruteforce_diff"] = f"{r['bayes_bruteforce_max_abs_diff']:.0e}"
+        n["au_max_point_diff"] = f"{max(d['max_abs_point'] for d in r['run_diffs'].values()):.0e}"
+        n["au_heads_equal"] = f"{sum(d['heads_equal'] for d in r['run_diffs'].values())}/{len(r['run_diffs'])}"
+        n["au_hyp_agree"] = "agree" if r["hypotheses_agree"] else "DISAGREE"
+        n["au_n_runs"] = str(len(r["run_diffs"]))
+        for a in ("A1", "A2"):
+            n[f"au_{a}_status"] = r["A_recomputed"][a]
+            n[f"{a}_split_half"] = r["A_split_half"][a]
+        for fam, short in (("ind_spans", "a1"), ("ind_spans_attnonly_sf", "a2")):
+            rs = [r["addendum"][f"{fam}_s{s}"] for s in range(5)]
+            n[f"{short}_textbook_k"] = str(sum(x["full"]["textbook_circuit"] for x in rs))
+            n[f"{short}_split_half_k"] = str(sum(x["split_half"]["textbook_circuit"] for x in rs))
+            for k in ("prev_score", "induction", "single_head_k_cut_drop", "copy_top1", "copy_loss",
+                      "single_head_q_cut_drop", "all_layer0_k_cut_drop", "all_layer0_q_cut_drop"):
+                n[f"{short}_{k}_seeds"] = _lst([x["full"][k] for x in rs])
+                n[f"{short}_{k}"] = _f(_mean([x["full"][k] for x in rs]), 2)
+                for s, x in enumerate(rs):
+                    n[f"{short}_s{s}_{k}"] = _f(x["full"][k], 2)
+    if not (A / "checks.json").exists():
+        return
+    c = json.loads((A / "checks.json").read_text(encoding="utf-8"))
+    x1 = c["X1"]
+    n["x1_frac_amb"] = f"{100 * x1['frac_E_ambiguous']:.0f}%"
+    for o in ("class", "ih"):
+        n[f"x1_{o}_G_E"], n[f"x1_{o}_G_amb"] = _f(x1["oracles"][o]["G_E"]), _f(x1["oracles"][o]["G_amb"])
+    for fam in ("main", "base_1layer", "abl_attnonly"):
+        rs = [x1["runs"][f"{fam}_s{s}"] for s in range(5)]
+        for k in ("G_E", "G_amb", "stat"):
+            n[f"x1_{fam}_{k}"] = _f(_mean([x[k] for x in rs]))
+            n[f"x1_{fam}_{k}_seeds"] = _lst([x[k] for x in rs], 3)
+    hc = x1["runs"]["handcrafted"]
+    n["x1_hc_G_E"], n["x1_hc_G_amb"], n["x1_hc_stat"] = _f(hc["G_E"]), _f(hc["G_amb"]), _f(hc["stat"])
+    n["x1_stat_diff_seeds"] = _lst(x1["main_minus_1layer_stat"], 3)
+    n["x1_stat_diff_k"] = str(sum(d >= 0.10 for d in x1["main_minus_1layer_stat"]))
+    n["x1_wording"] = "induction-style attention" if x1["wording_induction_style"] else "attention to class-appropriate earlier words"
+    n["x1_targets_outside"] = str(sum(x["targets_outside_candidates"] for x in x1["runs"].values()))
+    x2 = c["X2"]
+    for k in ("eig_raw", "eig_effective", "top5_raw", "top5_effective"):
+        n[f"x2_{k}_seeds"] = _lst([x2[f"main_s{s}"][k] for s in range(5)])
+        n[f"x2_hc_{k}"] = _f(x2["handcrafted"][k], 2)
+    n["x2_eff_k"] = str(sum(x2[f"main_s{s}"]["eig_effective"] >= 0.7 for s in range(5)))
+    x3 = c["X3"]
+    for k, v in x3["summary"].items():
+        if "drops" in v:
+            n[f"x3_{k}_seeds"] = _lst(v["drops"])
+            n[f"x3_{k}_min"] = _f(v["min"], 2)
+            n[f"x3_{k}_every"] = "yes" if v["every_seed_ge_0.5"] else "no"
+        else:
+            n[f"x3_{k}_n"] = str(v["n"])
+    x4 = c["X4"]
+    for fam, short in (("ind_spans", "a1"), ("ind_spans_attnonly_sf", "a2")):
+        n[f"x4_{short}_rho_seeds"] = _lst([x4[f"{fam}_s{s}"]["partial_spearman_mass_distance"] for s in range(5)])
+        n[f"x4_{short}_dup_max_seeds"] = _lst([max(h["duplicate"] for h in x4[f"{fam}_s{s}"]["layer0"].values()) for s in range(5)])
+        for s in range(5):
+            n[f"x4_{short}_s{s}_dup_max"] = _f(max(h["duplicate"] for h in x4[f"{fam}_s{s}"]["layer0"].values()), 2)
+        n[f"x4_{short}_off1_max_seeds"] = _lst([max(h["offset"][1] for h in x4[f"{fam}_s{s}"]["layer0"].values()) for s in range(5)])
+        n[f"x4_{short}_off0_max_seeds"] = _lst([max(h["offset"][0] for h in x4[f"{fam}_s{s}"]["layer0"].values()) for s in range(5)])
+        n[f"x4_{short}_rho_ci_seeds"] = "; ".join(f"[{lo:.2f}, {hi:.2f}]" for lo, hi in (x4[f"{fam}_s{s}"]["ci95"] for s in range(5)))
+        # Post hoc, chosen after seeing spans_distance_check.png: unweighted mean induction mass over distances 3-9
+        # and over distances >= 12 (two A2 seeds attend only inside a band of distances).
+        mm = [x4[f"{fam}_s{s}"]["mean_mass_by_distance"] for s in range(5)]
+        n[f"x4_{short}_mass_mid_seeds"] = _lst([_mean([m[k] for k in m if 3 <= int(k) <= 9]) for m in mm])
+        n[f"x4_{short}_mass_far_seeds"] = _lst([_mean([m[k] for k in m if int(k) >= 12]) for m in mm])
+    for fam, v in c["X5"]["by_family"].items():
+        for k in ("n", "H1", "H4a", "H4b", "H5", "textbook_on_grammar"):
+            n[f"x5_{fam}_{k}"] = str(v[k])
+        if v.get("G_minus_main_paired"):
+            n[f"x5_{fam}_dG_seeds"] = _lst(v["G_minus_main_paired"], 3)
+    for k in ("H1", "H4a", "H4b", "H5", "textbook_on_grammar"):
+        pr = c["X5"]["per_run"]
+        n[f"x5_textbook_runs" if k == "textbook_on_grammar" else f"x5_{k}_runs"] = ", ".join(
+            sorted(rid for rid, v in pr.items() if v[k] and rid.startswith("sens_"))) or "none"
+    n["x6_bayes_rand"], n["x6_bayes_shuffled"] = _f(c["X6"]["bayes_top1_rand"]), _f(c["X6"]["bayes_top1_shuffled"])
+    l0 = c["layer0_isgram"]
+    for fam in ("main", "abl_attnonly", "gram_attnonly_sf", "gram_wide"):
+        v = [x for rid, x in l0.items() if rid.rsplit("_s", 1)[0] == fam]
+        if v:
+            n[f"l0_isgram_{fam}"] = f"{min(v):.2f}–{max(v):.2f}"
+    v = list(l0.values())
+    n["l0_isgram_range"] = f"{min(v):.2f}–{max(v):.2f}"
+
+
+def collect_data_facts(n: dict[str, str]) -> None:
+    """Facts about the grammar and the test split (sentence counts per context, vocabulary), from code and data."""
+    import numpy as np
+
+    from tfviz import grammar as g
+
+    t = g.sentence_table()
+    n["n_sentence_types"] = f"{len(t.lengths):,}"
+    n["sent_len_mean"] = _f(float((t.lengths * t.probs).sum()), 1)
+    n["n_words"] = str(sum(len(g.CLASS_TOKENS[i]) for i, c in enumerate(g.CLASSES) if c not in ("BOS", "END")))
+    n["n_word_classes"] = str(sum(c not in ("BOS", "END") for c in g.CLASSES))
+    p = RESULTS / "data" / "test.npz"
+    if p.exists():
+        tok = np.load(p)["tokens"]
+        ends = (tok == g.END).sum(1)
+        started = ends + (tok[:, -1] != g.END)
+        n["sents_completed_mean"] = _f(float(ends.mean()), 1)
+        n["sents_started_mean"] = _f(float(started.mean()), 1)
+        n["sents_started_max"] = str(int(started.max()))
+
+
+def collect_run_counts(n: dict[str, str]) -> None:
+    """How many runs of each kind exist on disk (configs), so no run count is typed by hand."""
+    from collections import Counter
+
+    cnt: Counter = Counter()
+    for p in (RESULTS / "runs").glob("*/config.json"):
+        d = json.loads(p.read_text(encoding="utf-8"))
+        cnt[d["spec"]["group"] if "spec" in d else d.get("group", "?")] += 1
+    for k, v in cnt.items():
+        n[f"runs_{k}"] = str(v)
+    prereg = sum(cnt[k] for k in ("main", "baseline", "ablation", "control", "sensitivity"))
+    n["runs_prereg_trained"] = str(prereg)
+    n["runs_trained_total"] = str(prereg + cnt["addendum1"])
+    n["runs_trained_with_pilot"] = str(prereg + cnt["addendum1"] + cnt["pilot"])
 
 
 def _ci(s: dict, nd=3) -> str:
@@ -35,6 +189,14 @@ def collect() -> dict[str, str]:
         for m in ("E", "F", "S1", "A"):
             n[f"val_{o}_{m}"] = _f(ov["losses"][o][m]["mean"])
     n["E_per_seq"] = _f(ov["mask_positions_per_seq"]["E"], 2)
+    # previous-token score of uniform causal attention over a 24-token context (positions t = 1..23 attend to t + 1 keys)
+    n["uniform_prev"] = _f(sum(1.0 / (t + 1) for t in range(1, 24)) / 23, 2)
+    ot = ORACLES / "test.json"  # test-split oracles (IH lambda fitted on val): descriptive rows next to the test models
+    if ot.exists():
+        tv = json.loads(ot.read_text(encoding="utf-8"))
+        for o in ("bigram", "bayes", "ih"):
+            for m in ("E", "F", "S1", "A"):
+                n[f"test_{o}_{m}"] = _f(tv["losses"][o][m]["mean"])
     p = RESULTS / "pilot.json"
     if p.exists():
         pilot = json.loads(p.read_text(encoding="utf-8"))
@@ -101,6 +263,9 @@ def collect() -> dict[str, str]:
             for m in ("E", "A", "F", "S1"):
                 n[f"{rid}_loss_{m}"] = _f(s["losses"][m]["mean"])
         n["n_runs_evaluated"] = str(ev["n_runs_evaluated"])
+        for row in ev.get("induction_control") or []:  # addendum-1 decisions (analyze.induction_control_summary)
+            if "hypothesis" in row:
+                n[f"{row['hypothesis']}_status"] = row["status"]
         # Seed counts that separate induction *behaviour* from the textbook *wiring* (main runs).
         mains = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((ROOT / "results" / "runs").glob("main_s*/eval_test.json"))]
         if mains:
@@ -133,6 +298,9 @@ def collect() -> dict[str, str]:
         ti = e.get("term_importance", {})
         for k, v in ti.items():
             n[f"run_{rid}_ti{k}_E"] = _f(v["E"])
+    collect_audit(n)
+    collect_data_facts(n)
+    collect_run_counts(n)
     return n
 
 
@@ -140,6 +308,11 @@ def collect() -> dict[str, str]:
 TEMPLATES = [
     (DOCS / "README.template.md", ROOT / "README.md"),
     (DOCS / "templates" / "experiments.template.md", ROOT / "reports" / "experiments" / "experiments.md"),
+    (DOCS / "templates" / "summary.template.md", ROOT / "reports" / "summary.md"),
+    (DOCS / "templates" / "review-3.template.md", ROOT / "reports" / "reviews" / "review-3.md"),
+    (DOCS / "templates" / "addendum-1-outcome.template.md", ROOT / "reports" / "preregistration-addendum-1-outcome.md"),
+    (DOCS / "templates" / "exp04-sensitivity.template.md", ROOT / "reports" / "experiments" / "04-sensitivity" / "experiment.md"),
+    (DOCS / "templates" / "exp05-addendum1.template.md", ROOT / "reports" / "experiments" / "05-addendum1" / "experiment.md"),
 ]
 
 

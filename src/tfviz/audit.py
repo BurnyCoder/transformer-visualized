@@ -346,14 +346,23 @@ def recompute_span_run(run_id: str, b, select=slice(None), score=slice(None)) ->
     h0, h1 = int(np.argmax(pr)), int(np.argmax(ind))
     s_prev = float(prev_score(tr.patterns[0][score])[h0])
     s_ind = float(isgram(tr.patterns[1][score], tok[score], cm[score])[h1])
-    cut = forward(net, tok[score], qk_delta={(1, h1, "k"): -tr.head_out[0][score][:, :, h0]})
-    after = float(isgram(cut.patterns[1], tok[score], cm[score])[h1])
-    drop = 1 - after / s_ind if s_ind > 0 else None
+    def cut_drop(side: str, removed) -> float | None:
+        """Relative drop of the induction head's mass when `removed` is subtracted from its query or key input only."""
+        cut = forward(net, tok[score], qk_delta={(1, h1, side): -removed})
+        after = float(isgram(cut.patterns[1], tok[score], cm[score])[h1])
+        return 1 - after / s_ind if s_ind > 0 else None
+
+    single = tr.head_out[0][score][:, :, h0]  # the selected layer-0 head's write
+    all0 = tr.head_out[0][score].sum(2) + (tr.mlp_out[0][score] if net.has_mlp else 0.0)  # every layer-0 write (+ MLP0)
+    drop = cut_drop("k", single)
     nl = nll(tr.logits[score], tok[score])
     top1 = (tr.logits[score][:, :-1].argmax(-1) == tok[score][:, 1:])
     return {"prev_head": h0, "induction_head": h1, "prev_score": s_prev, "induction": s_ind, "single_head_k_cut_drop": drop,
             "textbook_circuit": bool(s_prev >= 0.4 and s_ind >= 0.4 and drop is not None and drop >= 0.5),
-            "copy_loss": float(nl[cm[score]].mean()), "copy_top1": float(top1[cm[score]].mean())}
+            "copy_loss": float(nl[cm[score]].mean()), "copy_top1": float(top1[cm[score]].mean()),
+            # exploratory query-side cuts promised by addendum 1, and the all-layer-0 cuts on both sides
+            "single_head_q_cut_drop": cut_drop("q", single),
+            "all_layer0_k_cut_drop": cut_drop("k", all0), "all_layer0_q_cut_drop": cut_drop("q", all0)}
 
 
 def seed_rule(passes: list[bool]) -> str:
@@ -458,9 +467,12 @@ def phase_recompute() -> dict:
             rid = f"{fam}_s{s}"
             runs[rid] = recompute_grammar_run(rid, val_ref, test_ref)
             stored = _stored(rid)
-            d = json_diff(runs[rid], stored)
-            diffs[rid] = {"max_abs": d["max_abs"], "worst": d["worst"][:3], "heads_equal": runs[rid]["heads"] == stored["heads"]}
-            log.info("recomputed %s: G %.4f (stored %.4f), max |diff| %.2e", rid, runs[rid]["G"], stored["G"], d["max_abs"])
+            point = lambda r: {k: v for k, v in r.items() if k != "G_ci95"}  # noqa: E731  bootstrap CIs differ by design
+            d = json_diff(point(runs[rid]), point(stored))
+            ci = json_diff({"c": runs[rid]["G_ci95"]}, {"c": stored["G_ci95"]})  # own bootstrap: B = 2,000, other seed
+            diffs[rid] = {"max_abs_point": d["max_abs"], "worst_point": d["worst"][:3], "max_abs_ci_endpoint": ci["max_abs"],
+                          "heads_equal": runs[rid]["heads"] == stored["heads"]}
+            log.info("recomputed %s: G %.6f (stored %.6f), max |point diff| %.2e", rid, runs[rid]["G"], stored["G"], d["max_abs"])
     rep["runs"], rep["run_diffs"] = runs, diffs
     rep["hypotheses_recomputed"] = redecide(runs, fz["G_ih"])
     stored_h = {h["id"]: h["status"] for h in json.loads((RESULTS / "hypotheses.json").read_text(encoding="utf-8"))}
@@ -484,3 +496,46 @@ def phase_recompute() -> dict:
     _write_json(AUDIT / "recompute.json", rep)
     log.info("hypotheses agree: %s; A recomputed %s, split-half %s", rep["hypotheses_agree"], rep["A_recomputed"], rep["A_split_half"])
     return rep
+
+
+def phase_audit(force: bool = False, **_) -> dict:
+    """`tfviz audit`: CPU drift check, independent recomputation and the pre-specified checks X1-X6 (CPU only)."""
+    import os
+
+    os.environ["TFVIZ_DEVICE"] = "cpu"  # the audit never uses the GPU
+    from tfviz.audit_checks import phase_checks
+
+    out = {"cpu_drift": cpu_drift_check()["pass"], "recompute": phase_recompute()["hypotheses_agree"]}
+    bootstrap_impl_check()
+    phase_checks()
+    return out
+
+
+def bootstrap_impl_check() -> dict:
+    """Old (rng.multinomial, before commit 40c465c) vs current (rng.integers + bincount) cluster bootstrap of G_IH on val.
+
+    Both draw the multinomial resampling weights of the same nonparametric cluster bootstrap, but from different random
+    streams, so intervals agree only up to Monte-Carlo error; this measures how closely.
+    """
+    import numpy as np
+
+    from tfviz import metrics as mt
+    from tfviz.paths import ORACLES
+    from tfviz.pipeline import _write_json
+
+    a = np.load(ORACLES / "val_arrays.npz")
+    E = a["mask_E"]
+    sums = {k: mt.per_sequence_sums(a[f"nll_{k}"], E) for k in ("ih", "bigram", "bayes")}
+    stat = lambda d: (d["bigram"] - d["ih"]) / (d["bigram"] - d["bayes"])  # noqa: E731  G of the IH oracle
+    names = list(sums)
+    S, C = np.stack([sums[k][0] for k in names]), np.stack([sums[k][1] for k in names])
+    n, rng, vals = S.shape[1], np.random.default_rng(0), []
+    for start in range(0, mt.BOOTSTRAP_B, 250):  # the pre-40c465c implementation, reproduced
+        w = rng.multinomial(n, np.full(n, 1.0 / n), size=min(250, mt.BOOTSTRAP_B - start)).astype(np.float64)
+        means = ((w @ S.T) / (w @ C.T)).T
+        vals.extend(np.asarray(stat({k: means[i] for i, k in enumerate(names)})).ravel())
+    old = [float(x) for x in np.percentile(vals, [2.5, 97.5])]
+    _, lo, hi = mt.cluster_bootstrap(sums, stat)
+    out = {"old_multinomial_ci95": old, "current_bincount_ci95": [lo, hi], "max_abs_endpoint_diff": max(abs(old[0] - lo), abs(old[1] - hi))}
+    _write_json(AUDIT / "bootstrap_check.json", out)
+    return out

@@ -18,6 +18,7 @@ from tfviz import data, oracles
 from tfviz import evaluate as ev
 from tfviz import handcrafted as hc
 from tfviz import runner
+from tfviz.analyze import trained_on_grammar
 from tfviz.model import build_model, logprobs, model_from_weights, save_weights
 from tfviz.paths import ORACLES, RUNS
 from tfviz.pipeline import _write_json, load_split, oracle_arrays, summarize_oracles
@@ -130,6 +131,8 @@ def phase_evaluate(force: bool = False, runs: str | None = None, group: str | No
         if runs is not None and mid not in runs.split(","):
             continue
         if group is not None and not mid.startswith(group):
+            continue
+        if not trained_on_grammar(mid):  # random-span runs (addendum 1) are measured by induction_check.py instead
             continue
         d = RUNS / mid
         if (d / "eval_test.json").exists() and not force:
