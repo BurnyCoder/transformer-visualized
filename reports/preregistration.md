@@ -221,4 +221,25 @@ once per model, and no decision depends on test.
 
 ## 9. Deviations
 
-(None yet.)
+Appended after registration; nothing above this section was changed. No deviation changes a hypothesis, threshold,
+data split, metric or decision rule.
+
+- **2026-12-02, pilot relaunch.** The first pilot launch crashed (CUDA out of memory with 4 parallel workers) before any
+  run finished. It was relaunched with the same specification and 2 workers.
+- **2026-12-02, bootstrap implementation.** Changed from multinomial draws to index draws with `bincount`, for speed.
+  Both implement the same nonparametric cluster bootstrap, but with different random draws, so intervals are not
+  identical; the largest endpoint difference on the IH oracle's validation G is in
+  `results/audit/bootstrap_check.json` and [reviews/review-3.md](reviews/review-3.md). H2 uses the frozen point value, which the change does not affect.
+- **2026-12-02, exploratory input cuts.** The query/key input-cut analysis was added after the main results were seen
+  and is reported as exploratory.
+- **2026-12-02, addendum 1.** A control experiment was registered before training
+  ([preregistration-addendum-1.md](preregistration-addendum-1.md), tag `prereg-addendum-1`); its outcome is in
+  [preregistration-addendum-1-outcome.md](preregistration-addendum-1-outcome.md).
+- **2026-12-04, CPU evaluation.** The background evaluation chain stopped after training. Ten sensitivity runs
+  (`sens_lrlow_s2`, `sens_prep025_s0–2`, `sens_prep075_s0–2`, `sens_shortformer_s0–2`) were evaluated on the CPU
+  instead of the GPU. A CPU re-evaluation of `main_s0` stayed within the tolerance pre-set for it
+  (`results/audit/cpu_drift.json`; the difference is reported in [reviews/review-3.md](reviews/review-3.md)).
+- **2026-12-04, post-hoc audit checks.** Checks X1–X6 were pre-specified in [audit/prespec.md](audit/prespec.md) before
+  they were computed. They change only the wording of claims (results in [reviews/review-3.md](reviews/review-3.md)).
+- **2026-12-05, reproducibility statement.** §8 says `uv run tfviz all` regenerates every result; at registration the
+  `paper` phase was not part of `all`. It now is.

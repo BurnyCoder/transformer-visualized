@@ -50,3 +50,17 @@ running.
 Accept after the addendum results are reported with the frozen interpretation rule, and the sensitivity runs are
 completed. Then a final fact-check of citations (including the new literature-addendum sources, some of which were read
 only as abstracts and are marked so).
+
+## Erratum (added 2026-12-05 by the independent audit, [review 3](review-3.md))
+
+The text above is kept as written. Corrections:
+- **"Induction-style attention emerges, but mostly not through the textbook wiring."** IS_gram, the score behind
+  "induction-style attention", does not separate induction from attention to class-appropriate earlier words in this
+  grammar (check X1). The wording is now "attention to class-appropriate earlier words".
+- **Weakness 4** refers to "addendum A3". The addendum defines only A1 and A2; the circuit check of the attention-only
+  grammar models is one of its exploratory measurements, reported in the paper's Appendix F.
+- **Weakness 2** lists narrow heads as a confound. The wide-head runs (`gram_wide`) do not form the textbook circuit on
+  the grammar either, so width alone does not explain the grammar result.
+- **The decision "accept after the addendum results are reported"**: they are now reported (A1 supported, A2
+  falsified), together with the sensitivity runs, in the paper, README and
+  [preregistration-addendum-1-outcome.md](../preregistration-addendum-1-outcome.md).

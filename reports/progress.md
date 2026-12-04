@@ -2,6 +2,31 @@
 
 Newest entry first. Each entry covers status, what is done, what is in progress, what comes next, and what remains.
 
+## 2026-12-05 — independent audit (CPU only); every run analysed and reported
+
+**Status.** All training is finished, and every run is now evaluated, analysed and reported. Numbers are in the
+generated [summary.md](summary.md) and [reviews/review-3.md](reviews/review-3.md); this entry gives none by hand.
+
+**Done in this step.**
+- Finished the ten sensitivity evaluations that had stopped, on the CPU, after a pre-set CPU-vs-GPU drift check passed.
+- Addendum 1 decided by its frozen rule: A1 supported (the main architecture forms the textbook circuit on random
+  spans), A2 falsified (attention-only + shortformer does not). Outcome and an erratum:
+  [preregistration-addendum-1-outcome.md](preregistration-addendum-1-outcome.md).
+- Independent float64 recomputation of every decision from the saved weights: all decisions agree.
+- Pre-specified post-hoc checks X1–X6 ([audit/prespec.md](audit/prespec.md)). The most important result: IS_gram, the
+  preregistered induction score on the grammar, cannot separate induction from attention to class-appropriate earlier
+  words, so claims of "induction-style attention" were reworded. Other checks corrected the input-cut summary and the
+  out-of-distribution wording, and showed that the textbook circuit appears in a few sensitivity runs.
+- Citation audit: every source checked against its claim; link check by `scripts/check_links.py`.
+- Paper, README, summary, experiments and learnings corrected; new experiment notes
+  [04-sensitivity](experiments/04-sensitivity/experiment.md) and [05-addendum1](experiments/05-addendum1/experiment.md).
+
+**In progress.** Web-app text fixes and regenerated bundle; final verification; pull requests; Hugging Face upload.
+
+**What remains after this.** The open problems listed in review 3: a discriminating induction metric on the grammar,
+path patching of the MLP0 route, separating attention-only from shortformer, more seeds in the sensitivity grid, and a
+user study. None of them is scheduled. About 95% of the planned work is done; no runs are in progress.
+
 ## 2026-12-02 09:55 — all preregistered hypotheses decided; control experiment registered
 
 **Status.**

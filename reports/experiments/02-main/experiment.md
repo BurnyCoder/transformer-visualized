@@ -21,17 +21,27 @@
   - In no seed is the largest K-composition pair the prev → induction pair together with a ≥ 50% wire-cut effect.
   - Removing a single layer-0 head from the induction head's keys has almost no effect.
   - The induction head's copying score reaches 0.7 in only 2 of 5 seeds.
-- **MLPs are essential.** Mean-ablating MLP0 or MLP1 raises the loss on copy positions far more than ablating any single
-  head. In the path expansion, paths through MLP0 and MLP1 carry most of the logits.
+- **MLPs are essential.** Mean-ablating MLP0 or MLP1 raises the loss on copy positions more than ablating any single
+  head, in every seed. In the path expansion, truncating to paths of order ≤ 2 leaves much of the loss unexplained, so
+  longer paths (for example MLP0 → layer-1 head → MLP1) carry much of the computation; truncation is not monotone in path
+  order for three seeds (paper, Appendix C). Mean-ablating MLP0 also removes the grammar lookup, so this does not isolate
+  a copying role.
 
 **Exploratory (post hoc; `results/exploratory.json`).**
 - Layer-0 heads mostly attend to the current token and to sentence-initial determiners.
-- Layer-1 heads put a varying share of attention on "the word after an earlier copy of the current word".
+- Layer-1 heads put a varying share of attention on "the word after an earlier copy of the current word" (IS_gram). The
+  independent audit showed that this score cannot separate induction from attention to earlier words of the class that
+  comes next ([review 3](../../reviews/review-3.md), check X1).
 - Grammar is learned in the first ~200 steps. In-context gain reaches half its final value by step 500, before any
   previous-token head (when one forms at all).
-- An extended wire-cut test (all layer-0 writes and MLP0 removed from the layer-1 query or key input) distinguishes
-  Q-composition from distributed K-composition. See [learnings.md](learnings.md).
+- An extended input-cut test removes all layer-0 writes, with or without MLP0's output, from the layer-1 query or key
+  input. Its results vary by seed and by ablation baseline (zero vs mean replacement), so it does not settle Q- vs
+  K-composition; a total-effect key cut points to previous-word information reaching the keys through MLP0 (paper,
+  Appendix C; audit check X3).
 
-**Interpretation.** The task was solved, but not by the circuit the visualization's textbook story describes. The
-hand-crafted model shows that circuit exactly; the trained model shows that gradient descent at this scale, with MLPs and
-learned positions, prefers a more distributed solution. The web app presents both and labels which is which.
+**Interpretation.** The task was solved, but mostly not by the circuit the visualization's textbook story describes. The
+hand-crafted model shows that circuit exactly. Trained on this grammar at the pilot's learning rate, the same
+architecture mostly finds another solution, which we have not identified; trained on repeated random spans it forms the
+textbook circuit ([05-addendum1](../05-addendum1/experiment.md)), and at a higher learning rate or with shortformer
+positions it sometimes forms it on the grammar ([04-sensitivity](../04-sensitivity/experiment.md)). The web app presents
+the hand-crafted and trained models side by side and labels which is which.

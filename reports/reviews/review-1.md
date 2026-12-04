@@ -84,3 +84,17 @@ and untrained models) and the five main seeds. Baselines, controls, ablations an
 Accept, after: (a) completing the controls, baselines, ablation and sensitivity runs; (b) wording H4/H5 precisely
 (single-pair textbook circuit); (c) running the exploratory input cuts on all seeds; (d) a final fact-check of all
 citations and numbers.
+
+## Erratum (added 2026-12-05 by the independent audit, [review 3](review-3.md))
+
+The text above is kept as written. Four of its statements were later found to be wrong or incomplete:
+- **Item 1** speaks of "a distributed induction mechanism" and item 4 of the prefix-match analysis. The audit showed that
+  IS_gram, the induction score behind both, cannot separate induction from attention to class-appropriate earlier
+  words in this grammar (check X1), so the trained heads are not shown to be induction heads at all.
+- **Item 4** quotes a chance precision of about 0.97. The output file of that analysis was not kept, so the number
+  cannot be regenerated; the paper now reports the analysis qualitatively.
+- **Item 8** accepted "copying is gated by grammar". The Bayes-optimal reader for the training data copies shuffled
+  sentences almost perfectly, while the models do not (check X6), so the results now say the models copy only
+  grammatical continuations, more strictly than optimal.
+- **Item 6** asked for the lr × 3 sensitivity run to be checked. It was: the textbook circuit appears in one of its
+  three seeds (check X5).

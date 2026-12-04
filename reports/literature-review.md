@@ -34,7 +34,7 @@
 
 ## 1. Elhage, Nanda, Olsson et al. (2021), "A Mathematical Framework for Transformer Circuits"
 
-**What it is.** Anthropic, published Dec 22, 2021, in the Transformer Circuits Thread. There are 25 authors, from Nelson Elhage, Neel Nanda and Catherine Olsson (core research) to Chris Olah (correspondence) ([citation](https://transformer-circuits.pub/2021/framework/index.html#citation)). It reverse-engineers zero-, one- and two-layer *attention-only* transformers and introduces the vocabulary that the rest of this review, and the project's UI, uses. Below, "Framework" links mean `https://transformer-circuits.pub/2021/framework/index.html#<anchor>`. All anchors below were checked against the page's HTML.
+**What it is.** Anthropic, published Dec 22, 2021, in the Transformer Circuits Thread. There are 25 authors, from Nelson Elhage, Neel Nanda and Catherine Olsson (core research) to Chris Olah (correspondence) ([citation](https://transformer-circuits.pub/2021/framework/index.html#citation)). It reverse-engineers zero-, one- and two-layer *attention-only* transformers and introduces the vocabulary that the rest of this review, and the project's UI, uses. Below, "Framework" links mean the page URL followed by `#` and the anchor name. All anchors below were checked against the page's HTML.
 
 ### 1.1 Simplifications ([#model-simplifications](https://transformer-circuits.pub/2021/framework/index.html#model-simplifications))
 - **No MLPs.** The paper studies attention-only models because the authors "had much less success in understanding MLP layers so far". The 2023 retrospective calls MLPs "The biggest weakness of this paper" ([#comment-summary](https://transformer-circuits.pub/2021/framework/index.html#comment-summary)).
@@ -448,7 +448,7 @@ Conclusion: the virtual heads matter little in that model.
 4. **Falsifiable predictions taken from the literature, to be preregistered:**
    - (a) a matched 1-layer control does not form an induction head (Olsson; motivated by Sanford et al. but not implied at $n=24$);
    - (b) the bigram/grammar component is learned before the induction head (Bietti);
-   - (c) within the induction circuit, the layer-1 output/copy and match are learned before the layer-0 previous-token attention (Bietti Thm 3, Edelman, Reddy, Musat Thm 2: four independent sources predicting the same top-down order);
+   - (c) within the induction circuit, the layer-1 output/copy and match are learned before the layer-0 previous-token attention (Bietti Thm 3, Edelman Lemma 3.1, Reddy, Musat Thm 2: four sources, three of them results in simplified or minimal models; in Reddy's full network the previous-token and target-label measures appear together at the transition, and Musat's Appendix B.1 lists the rates in a different order);
    - (d) induction emergence shows a plateau followed by a sharp transition, shortened by within-context repetition (Olsson, Zucchet, Reddy).
 5. **Implementation pitfalls the sources expose:**
    - frozen zero biases are needed in TransformerLens (§12);
@@ -518,7 +518,8 @@ Added 2026-12-02, after the main results, to design the control experiment in
   ([solutions.py](https://raw.githubusercontent.com/callummcdougall/ARENA_3.0/main/chapter1_transformer_interp/exercises/part2_intro_to_mech_interp/solutions.py)):
   - Model: attention-only, no LayerNorm, no biases, shortformer positions (which ARENA says make induction heads form
     "2-3 times earlier"), d_model 768, n_ctx 2048.
-  - Previous-token information is spread over heads 0.7, 0.4 and 0.11; the induction heads are 1.4 and 1.10.
+  - ARENA names 0.7 as the previous-token head and notes that 0.4 also uses previous-token information (ablating it
+    lowers the induction score by about 0.2); the induction heads are 1.4 and 1.10.
 - **Repeated random tokens** are an *evaluation* in ARENA, not training data. The closest training example found is an
   unreviewed repository ([toy-induction-lockout](https://github.com/NitzanBrain/toy-induction-lockout)): 2-layer
   attention-only, d 64, vocabulary 64, random segment + copy. The 2-layer model formed induction; the 1-layer did not.
@@ -526,25 +527,37 @@ Added 2026-12-02, after the main results, to design the control experiment in
   covered above.
   - Edelman: a simpler (unigram) solution is "a distractor which delays learning".
   - Singh: previous-token and induction heads are many-to-many and redundant, so single-head ablations barely hurt.
-  - Zucchet: in-context repetition speeds emergence about 4×.
+  - Zucchet: in-context repetition speeds emergence about 4× in their linear-regression task (Fig. 5; 2× for
+    cross-sample repetition), and qualitatively also for associative recall (Fig. 16).
 
 **Factors that change whether the circuit forms, as opposed to an alternative solution**
 
 - **Shortcuts in the data.** Kawata et al. 2025 ([arXiv 2512.18634](https://arxiv.org/abs/2512.18634v1)) *(abstract)*:
-  a 1-layer model on a trigger-copy task learns a positional shortcut when trigger distances vary little, and an
-  induction head when they vary a lot.
-  - *Our inference:* in our class-bigram grammar the previous word's class follows from the current word's class, so
-    keys need previous-word information only to choose among 2–5 words. This fits our 1-layer model's high G.
-- **Context length.** In 2-layer GPT-2 pretraining, contexts of ≤ 16 tokens fully suppressed induction heads
-  ([arXiv 2511.16893](https://arxiv.org/html/2511.16893)). Our context is 24.
+  in a simplified 1-layer model on a trigger-copy task, the solution depends on a "max-sum" ratio of trigger-to-trigger
+  distances: a low ratio gives an induction head, a high ratio a positional shortcut.
+  - *Our inference:* in our grammar the class of the *next* word follows from the current word's class, so a head can
+    narrow its candidates to earlier words of that class without any previous-word information, and needs it only to
+    choose among them. This fits our 1-layer model's high G; the audit's class-lookup check (X1) tests it. (An earlier
+    version said the previous word's class follows from the current word's class; that is wrong for this grammar,
+    e.g. ANIMAL can follow DET_S or ADJ.)
+- **Context length.** Aoyama, Wilcox & Schneider ([arXiv 2511.16893](https://arxiv.org/html/2511.16893)) pretrain a
+  50M-parameter 2-layer GPT-2 on natural text; with contexts of 4, 8 or 16 tokens no induction heads formed, at a fixed
+  batch size of 16. Our context is 24. (A reader comment on the Olsson et al. page reports induction learned on
+  synthetic data with context length 4, so this is setting-specific.)
 - **MLPs.** Small models with MLPs still formed induction heads (Olsson). An MLP can act as a feature selector between
   the two attention layers, giving a "generalized induction head" (Chen et al. 2024,
   [NeurIPS](https://proceedings.neurips.cc/paper_files/paper/2024/hash/7aae9e3ec211249e05bd07271a6b1441-Abstract.html))
   *(abstract)*.
 - **Width** *(our inference)*.
-  - W_QK has rank ≤ d_head = 8, too little to match 26 token identities exactly.
-  - The 32-dimensional stream must hold token, position and previous-token features (≈ 76 features), so they overlap
-    and interfere.
+  - A rank-≤ 8 W_QK cannot make all 26×26 scores exactly c·δ_ij (that needs rank ≥ 25, since softmax ignores a
+    per-row offset). But attention only needs each token's self-score to beat its cross-scores by a margin, which is
+    possible in 2 dimensions with a small margin and in 6 dimensions with margin 4 (our hand-crafted head uses 6-bit
+    even-parity codes). Low rank lowers the achievable margin and adds interference; it does not rule out matching.
+  - The 32-dimensional stream must hold token, position and previous-token information. With one-hot features that
+    would be ≈ 76 dimensions; with distributed codes it fits (the hand-crafted model uses 6 + 4 + 6 dimensions), at the
+    cost of interference.
+  - The audit later found that wide heads (d_head 32, `gram_wide`) do not form the textbook circuit on the grammar
+    either, so width alone does not explain the grammar result.
 - **Other implementations of in-context copying:**
   - n-gram heads (Akyürek et al. 2024, [arXiv 2401.12973](https://arxiv.org/abs/2401.12973));
   - concept induction heads (Feucht et al. 2025, [arXiv 2504.03022](https://arxiv.org/abs/2504.03022));
