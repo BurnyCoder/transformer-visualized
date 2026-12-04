@@ -1,0 +1,21 @@
+2026-12-02 10:55:08.880 | INFO    | tfviz.train | sens_lrlow_s1 step 1000/20000 train=1.1103 val_A=1.1006 val_E=0.6495 G=0.543 | 17s elapsed, ETA 329s
+2026-12-02 10:55:25.048 | INFO    | tfviz.train | sens_lrlow_s1 step 2000/20000 train=1.0320 val_A=1.0456 val_E=0.4409 G=0.719 | 33s elapsed, ETA 301s
+2026-12-02 10:55:40.645 | INFO    | tfviz.train | sens_lrlow_s1 step 3000/20000 train=1.0122 val_A=1.0242 val_E=0.4041 G=0.750 | 49s elapsed, ETA 278s
+2026-12-02 10:55:56.845 | INFO    | tfviz.train | sens_lrlow_s1 step 4000/20000 train=0.9914 val_A=1.0027 val_E=0.3358 G=0.808 | 65s elapsed, ETA 261s
+2026-12-02 10:56:13.088 | INFO    | tfviz.train | sens_lrlow_s1 step 5000/20000 train=0.9784 val_A=0.9932 val_E=0.2845 G=0.851 | 82s elapsed, ETA 245s
+2026-12-02 10:56:29.138 | INFO    | tfviz.train | sens_lrlow_s1 step 6000/20000 train=0.9689 val_A=0.9839 val_E=0.2859 G=0.850 | 98s elapsed, ETA 228s
+2026-12-02 10:56:45.089 | INFO    | tfviz.train | sens_lrlow_s1 step 7000/20000 train=0.9630 val_A=0.9774 val_E=0.2765 G=0.858 | 114s elapsed, ETA 211s
+2026-12-02 10:57:01.121 | INFO    | tfviz.train | sens_lrlow_s1 step 8000/20000 train=0.9552 val_A=0.9744 val_E=0.2572 G=0.874 | 130s elapsed, ETA 194s
+2026-12-02 10:57:17.018 | INFO    | tfviz.train | sens_lrlow_s1 step 9000/20000 train=0.9516 val_A=0.9690 val_E=0.2584 G=0.873 | 145s elapsed, ETA 178s
+2026-12-02 10:57:33.200 | INFO    | tfviz.train | sens_lrlow_s1 step 10000/20000 train=0.9492 val_A=0.9650 val_E=0.2437 G=0.885 | 162s elapsed, ETA 162s
+2026-12-02 10:57:49.046 | INFO    | tfviz.train | sens_lrlow_s1 step 11000/20000 train=0.9459 val_A=0.9611 val_E=0.2298 G=0.897 | 177s elapsed, ETA 145s
+2026-12-02 10:58:05.159 | INFO    | tfviz.train | sens_lrlow_s1 step 12000/20000 train=0.9459 val_A=0.9595 val_E=0.2275 G=0.899 | 194s elapsed, ETA 129s
+2026-12-02 10:58:20.927 | INFO    | tfviz.train | sens_lrlow_s1 step 13000/20000 train=0.9426 val_A=0.9577 val_E=0.2379 G=0.890 | 209s elapsed, ETA 113s
+2026-12-02 10:58:37.122 | INFO    | tfviz.train | sens_lrlow_s1 step 14000/20000 train=0.9411 val_A=0.9555 val_E=0.2166 G=0.908 | 226s elapsed, ETA 97s
+2026-12-02 10:58:52.959 | INFO    | tfviz.train | sens_lrlow_s1 step 15000/20000 train=0.9372 val_A=0.9543 val_E=0.2250 G=0.901 | 241s elapsed, ETA 80s
+2026-12-02 10:59:08.698 | INFO    | tfviz.train | sens_lrlow_s1 step 16000/20000 train=0.9363 val_A=0.9532 val_E=0.2272 G=0.899 | 257s elapsed, ETA 64s
+2026-12-02 10:59:24.592 | INFO    | tfviz.train | sens_lrlow_s1 step 17000/20000 train=0.9386 val_A=0.9522 val_E=0.2164 G=0.908 | 273s elapsed, ETA 48s
+2026-12-02 10:59:40.166 | INFO    | tfviz.train | sens_lrlow_s1 step 18000/20000 train=0.9359 val_A=0.9513 val_E=0.2108 G=0.913 | 289s elapsed, ETA 32s
+2026-12-02 10:59:55.988 | INFO    | tfviz.train | sens_lrlow_s1 step 19000/20000 train=0.9369 val_A=0.9507 val_E=0.2154 G=0.909 | 304s elapsed, ETA 16s
+2026-12-02 11:00:11.936 | INFO    | tfviz.train | sens_lrlow_s1 step 20000/20000 train=0.9355 val_A=0.9505 val_E=0.2063 G=0.917 | 320s elapsed, ETA 0s
+2026-12-02 11:00:11.943 | INFO    | tfviz.train | sens_lrlow_s1 done in 320s: val_A=0.9505 G=0.917

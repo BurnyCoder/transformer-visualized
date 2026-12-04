@@ -1,0 +1,21 @@
+2026-12-02 10:16:43.410 | INFO    | tfviz.train | ind_spans_attnonly_sf_s4 step 1000/20000 train=3.0032 val_A=4.3491 val_E=3.8605 G=-2.162 | 13s elapsed, ETA 252s
+2026-12-02 10:16:56.213 | INFO    | tfviz.train | ind_spans_attnonly_sf_s4 step 2000/20000 train=2.9864 val_A=4.5646 val_E=3.9368 G=-2.226 | 26s elapsed, ETA 235s
+2026-12-02 10:17:08.641 | INFO    | tfviz.train | ind_spans_attnonly_sf_s4 step 3000/20000 train=2.9815 val_A=4.8500 val_E=4.1524 G=-2.408 | 38s elapsed, ETA 218s
+2026-12-02 10:17:21.254 | INFO    | tfviz.train | ind_spans_attnonly_sf_s4 step 4000/20000 train=2.9790 val_A=4.8628 val_E=4.1667 G=-2.420 | 51s elapsed, ETA 204s
+2026-12-02 10:17:34.013 | INFO    | tfviz.train | ind_spans_attnonly_sf_s4 step 5000/20000 train=2.9790 val_A=4.9040 val_E=4.2295 G=-2.473 | 64s elapsed, ETA 192s
+2026-12-02 10:17:46.354 | INFO    | tfviz.train | ind_spans_attnonly_sf_s4 step 6000/20000 train=2.9682 val_A=4.9266 val_E=4.4307 G=-2.642 | 76s elapsed, ETA 178s
+2026-12-02 10:17:58.991 | INFO    | tfviz.train | ind_spans_attnonly_sf_s4 step 7000/20000 train=2.9517 val_A=5.2542 val_E=4.8997 G=-3.037 | 89s elapsed, ETA 165s
+2026-12-02 10:18:11.649 | INFO    | tfviz.train | ind_spans_attnonly_sf_s4 step 8000/20000 train=2.9014 val_A=4.8033 val_E=4.3994 G=-2.616 | 102s elapsed, ETA 152s
+2026-12-02 10:18:24.437 | INFO    | tfviz.train | ind_spans_attnonly_sf_s4 step 9000/20000 train=2.8302 val_A=4.8416 val_E=4.3502 G=-2.574 | 114s elapsed, ETA 140s
+2026-12-02 10:18:37.067 | INFO    | tfviz.train | ind_spans_attnonly_sf_s4 step 10000/20000 train=2.7732 val_A=5.1132 val_E=4.4147 G=-2.629 | 127s elapsed, ETA 127s
+2026-12-02 10:18:49.740 | INFO    | tfviz.train | ind_spans_attnonly_sf_s4 step 11000/20000 train=2.7424 val_A=5.3032 val_E=4.4802 G=-2.684 | 140s elapsed, ETA 114s
+2026-12-02 10:19:02.455 | INFO    | tfviz.train | ind_spans_attnonly_sf_s4 step 12000/20000 train=2.7248 val_A=5.4555 val_E=4.6377 G=-2.816 | 152s elapsed, ETA 102s
+2026-12-02 10:19:14.891 | INFO    | tfviz.train | ind_spans_attnonly_sf_s4 step 13000/20000 train=2.7133 val_A=5.4553 val_E=4.6318 G=-2.811 | 165s elapsed, ETA 89s
+2026-12-02 10:19:27.941 | INFO    | tfviz.train | ind_spans_attnonly_sf_s4 step 14000/20000 train=2.7090 val_A=5.5655 val_E=4.7768 G=-2.934 | 178s elapsed, ETA 76s
+2026-12-02 10:19:40.565 | INFO    | tfviz.train | ind_spans_attnonly_sf_s4 step 15000/20000 train=2.7000 val_A=5.5815 val_E=4.7795 G=-2.936 | 190s elapsed, ETA 63s
+2026-12-02 10:19:53.684 | INFO    | tfviz.train | ind_spans_attnonly_sf_s4 step 16000/20000 train=2.6890 val_A=5.5797 val_E=4.7720 G=-2.930 | 204s elapsed, ETA 51s
+2026-12-02 10:20:06.317 | INFO    | tfviz.train | ind_spans_attnonly_sf_s4 step 17000/20000 train=2.6839 val_A=5.6270 val_E=4.8252 G=-2.974 | 216s elapsed, ETA 38s
+2026-12-02 10:20:18.734 | INFO    | tfviz.train | ind_spans_attnonly_sf_s4 step 18000/20000 train=2.6710 val_A=5.6402 val_E=4.8495 G=-2.995 | 229s elapsed, ETA 25s
+2026-12-02 10:20:31.573 | INFO    | tfviz.train | ind_spans_attnonly_sf_s4 step 19000/20000 train=2.6655 val_A=5.6461 val_E=4.8528 G=-2.998 | 241s elapsed, ETA 13s
+2026-12-02 10:20:44.105 | INFO    | tfviz.train | ind_spans_attnonly_sf_s4 step 20000/20000 train=2.6665 val_A=5.6692 val_E=4.8821 G=-3.022 | 254s elapsed, ETA 0s
+2026-12-02 10:20:44.115 | INFO    | tfviz.train | ind_spans_attnonly_sf_s4 done in 254s: val_A=5.6692 G=-3.022

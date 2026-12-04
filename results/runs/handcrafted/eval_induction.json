@@ -1,0 +1,63 @@
+{
+  "composition_K": [
+    [
+      0.36988359895621115,
+      0.0
+    ],
+    [
+      null,
+      null
+    ]
+  ],
+  "copy_top1": 0.13938786523783825,
+  "copying_score": [
+    [
+      null,
+      null
+    ],
+    [
+      1.0,
+      null
+    ]
+  ],
+  "cuts": {
+    "L1H0": {
+      "base": 0.6901359638154263,
+      "k_cut_L0H0": 1.417462944253994e-07,
+      "k_cut_L0H1": 0.6901359638154263,
+      "k_cut_all_layer0": 1.417462944253994e-07,
+      "q_cut_all_layer0": 0.6901359638154263
+    },
+    "L1H1": {
+      "base": 6.401323885754901e-05,
+      "k_cut_L0H0": 6.401323885754901e-05,
+      "k_cut_L0H1": 6.401323885754901e-05,
+      "k_cut_all_layer0": 6.401323885754901e-05,
+      "q_cut_all_layer0": 6.401323885754901e-05
+    }
+  },
+  "duplicate_token_L0": [
+    0.0038768378610743353,
+    3.0182942604923206e-05
+  ],
+  "induction_last_layer": [
+    0.6901359638154263,
+    6.401323885754901e-05
+  ],
+  "prev_token_L0": [
+    0.9828098183092864,
+    0.043519687575494376
+  ],
+  "prev_token_L0_sum": 1.0263295058847808,
+  "verdict": {
+    "all_layer0_k_cut_drop": 0.9999997946110595,
+    "distributed_circuit": true,
+    "induction": 0.6901359638154263,
+    "induction_head": 0,
+    "prev_head": 0,
+    "prev_score": 0.9828098183092864,
+    "prev_score_sum": 1.0263295058847808,
+    "single_head_k_cut_drop": 0.9999997946110595,
+    "textbook_circuit": true
+  }
+}

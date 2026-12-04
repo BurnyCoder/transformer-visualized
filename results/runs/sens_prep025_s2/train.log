@@ -1,0 +1,21 @@
+2026-12-02 11:27:25.605 | INFO    | tfviz.train | sens_prep025_s2 step 1000/20000 train=1.1852 val_A=1.0864 val_E=0.7199 G=0.484 | 17s elapsed, ETA 331s
+2026-12-02 11:27:41.875 | INFO    | tfviz.train | sens_prep025_s2 step 2000/20000 train=1.1577 val_A=1.0332 val_E=0.4803 G=0.686 | 34s elapsed, ETA 303s
+2026-12-02 11:27:57.833 | INFO    | tfviz.train | sens_prep025_s2 step 3000/20000 train=1.1444 val_A=1.0045 val_E=0.3475 G=0.798 | 50s elapsed, ETA 281s
+2026-12-02 11:28:13.992 | INFO    | tfviz.train | sens_prep025_s2 step 4000/20000 train=1.1345 val_A=0.9879 val_E=0.2917 G=0.845 | 66s elapsed, ETA 263s
+2026-12-02 11:28:29.862 | INFO    | tfviz.train | sens_prep025_s2 step 5000/20000 train=1.1283 val_A=0.9819 val_E=0.2723 G=0.861 | 82s elapsed, ETA 245s
+2026-12-02 11:28:46.072 | INFO    | tfviz.train | sens_prep025_s2 step 6000/20000 train=1.1237 val_A=0.9732 val_E=0.2352 G=0.893 | 98s elapsed, ETA 228s
+2026-12-02 11:29:01.924 | INFO    | tfviz.train | sens_prep025_s2 step 7000/20000 train=1.1199 val_A=0.9681 val_E=0.2149 G=0.910 | 114s elapsed, ETA 211s
+2026-12-02 11:29:17.748 | INFO    | tfviz.train | sens_prep025_s2 step 8000/20000 train=1.1172 val_A=0.9648 val_E=0.2053 G=0.918 | 130s elapsed, ETA 194s
+2026-12-02 11:29:33.800 | INFO    | tfviz.train | sens_prep025_s2 step 9000/20000 train=1.1142 val_A=0.9630 val_E=0.1996 G=0.923 | 146s elapsed, ETA 178s
+2026-12-02 11:29:49.836 | INFO    | tfviz.train | sens_prep025_s2 step 10000/20000 train=1.1147 val_A=0.9593 val_E=0.1894 G=0.931 | 162s elapsed, ETA 162s
+2026-12-02 11:30:05.771 | INFO    | tfviz.train | sens_prep025_s2 step 11000/20000 train=1.1116 val_A=0.9575 val_E=0.1895 G=0.931 | 178s elapsed, ETA 145s
+2026-12-02 11:30:21.904 | INFO    | tfviz.train | sens_prep025_s2 step 12000/20000 train=1.1109 val_A=0.9575 val_E=0.1929 G=0.928 | 194s elapsed, ETA 129s
+2026-12-02 11:30:37.718 | INFO    | tfviz.train | sens_prep025_s2 step 13000/20000 train=1.1100 val_A=0.9587 val_E=0.2007 G=0.922 | 210s elapsed, ETA 113s
+2026-12-02 11:30:54.096 | INFO    | tfviz.train | sens_prep025_s2 step 14000/20000 train=1.1116 val_A=0.9560 val_E=0.1870 G=0.933 | 226s elapsed, ETA 97s
+2026-12-02 11:31:10.036 | INFO    | tfviz.train | sens_prep025_s2 step 15000/20000 train=1.1110 val_A=0.9550 val_E=0.1824 G=0.937 | 242s elapsed, ETA 81s
+2026-12-02 11:31:26.104 | INFO    | tfviz.train | sens_prep025_s2 step 16000/20000 train=1.1094 val_A=0.9537 val_E=0.1825 G=0.937 | 258s elapsed, ETA 64s
+2026-12-02 11:31:42.154 | INFO    | tfviz.train | sens_prep025_s2 step 17000/20000 train=1.1105 val_A=0.9551 val_E=0.1834 G=0.936 | 274s elapsed, ETA 48s
+2026-12-02 11:31:58.270 | INFO    | tfviz.train | sens_prep025_s2 step 18000/20000 train=1.1100 val_A=0.9539 val_E=0.1779 G=0.941 | 290s elapsed, ETA 32s
+2026-12-02 11:32:14.236 | INFO    | tfviz.train | sens_prep025_s2 step 19000/20000 train=1.1098 val_A=0.9538 val_E=0.1845 G=0.935 | 306s elapsed, ETA 16s
+2026-12-02 11:32:30.097 | INFO    | tfviz.train | sens_prep025_s2 step 20000/20000 train=1.1100 val_A=0.9530 val_E=0.1793 G=0.940 | 322s elapsed, ETA 0s
+2026-12-02 11:32:30.103 | INFO    | tfviz.train | sens_prep025_s2 done in 322s: val_A=0.9530 G=0.940

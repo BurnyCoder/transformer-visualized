@@ -1,0 +1,21 @@
+2026-12-02 10:25:46.684 | INFO    | tfviz.train | gram_wide_s1 step 1000/20000 train=0.9795 val_A=0.9876 val_E=0.2929 G=0.844 | 14s elapsed, ETA 271s
+2026-12-02 10:25:59.540 | INFO    | tfviz.train | gram_wide_s1 step 2000/20000 train=0.9290 val_A=0.9428 val_E=0.1720 G=0.946 | 27s elapsed, ETA 244s
+2026-12-02 10:26:12.892 | INFO    | tfviz.train | gram_wide_s1 step 3000/20000 train=0.9125 val_A=0.9255 val_E=0.1251 G=0.985 | 40s elapsed, ETA 229s
+2026-12-02 10:26:26.037 | INFO    | tfviz.train | gram_wide_s1 step 4000/20000 train=0.9109 val_A=0.9243 val_E=0.1233 G=0.987 | 54s elapsed, ETA 214s
+2026-12-02 10:26:38.874 | INFO    | tfviz.train | gram_wide_s1 step 5000/20000 train=0.9093 val_A=0.9218 val_E=0.1161 G=0.993 | 66s elapsed, ETA 199s
+2026-12-02 10:26:51.846 | INFO    | tfviz.train | gram_wide_s1 step 6000/20000 train=0.9082 val_A=0.9218 val_E=0.1181 G=0.991 | 79s elapsed, ETA 185s
+2026-12-02 10:27:04.729 | INFO    | tfviz.train | gram_wide_s1 step 7000/20000 train=0.9083 val_A=0.9209 val_E=0.1177 G=0.991 | 92s elapsed, ETA 171s
+2026-12-02 10:27:17.813 | INFO    | tfviz.train | gram_wide_s1 step 8000/20000 train=0.9051 val_A=0.9200 val_E=0.1142 G=0.994 | 105s elapsed, ETA 158s
+2026-12-02 10:27:30.888 | INFO    | tfviz.train | gram_wide_s1 step 9000/20000 train=0.9045 val_A=0.9191 val_E=0.1130 G=0.996 | 118s elapsed, ETA 145s
+2026-12-02 10:27:43.828 | INFO    | tfviz.train | gram_wide_s1 step 10000/20000 train=0.9051 val_A=0.9191 val_E=0.1134 G=0.995 | 131s elapsed, ETA 131s
+2026-12-02 10:27:56.647 | INFO    | tfviz.train | gram_wide_s1 step 11000/20000 train=0.9040 val_A=0.9193 val_E=0.1125 G=0.996 | 144s elapsed, ETA 118s
+2026-12-02 10:28:09.755 | INFO    | tfviz.train | gram_wide_s1 step 12000/20000 train=0.9061 val_A=0.9181 val_E=0.1124 G=0.996 | 157s elapsed, ETA 105s
+2026-12-02 10:28:22.593 | INFO    | tfviz.train | gram_wide_s1 step 13000/20000 train=0.9041 val_A=0.9179 val_E=0.1108 G=0.997 | 170s elapsed, ETA 92s
+2026-12-02 10:28:35.773 | INFO    | tfviz.train | gram_wide_s1 step 14000/20000 train=0.9038 val_A=0.9184 val_E=0.1109 G=0.997 | 183s elapsed, ETA 79s
+2026-12-02 10:28:48.426 | INFO    | tfviz.train | gram_wide_s1 step 15000/20000 train=0.9010 val_A=0.9180 val_E=0.1108 G=0.997 | 196s elapsed, ETA 65s
+2026-12-02 10:29:01.618 | INFO    | tfviz.train | gram_wide_s1 step 16000/20000 train=0.9007 val_A=0.9169 val_E=0.1088 G=0.999 | 209s elapsed, ETA 52s
+2026-12-02 10:29:14.619 | INFO    | tfviz.train | gram_wide_s1 step 17000/20000 train=0.9037 val_A=0.9173 val_E=0.1095 G=0.998 | 222s elapsed, ETA 39s
+2026-12-02 10:29:28.058 | INFO    | tfviz.train | gram_wide_s1 step 18000/20000 train=0.9016 val_A=0.9166 val_E=0.1087 G=0.999 | 236s elapsed, ETA 26s
+2026-12-02 10:29:40.543 | INFO    | tfviz.train | gram_wide_s1 step 19000/20000 train=0.9030 val_A=0.9168 val_E=0.1094 G=0.999 | 248s elapsed, ETA 13s
+2026-12-02 10:29:53.759 | INFO    | tfviz.train | gram_wide_s1 step 20000/20000 train=0.9016 val_A=0.9169 val_E=0.1103 G=0.998 | 261s elapsed, ETA 0s
+2026-12-02 10:29:53.775 | INFO    | tfviz.train | gram_wide_s1 done in 261s: val_A=0.9169 G=0.998
