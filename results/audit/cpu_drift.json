@@ -1,0 +1,117 @@
+{
+  "heads_cpu": {
+    "induction": [
+      1,
+      1
+    ],
+    "prev": [
+      0,
+      1
+    ]
+  },
+  "pass": true,
+  "run": "main_s0",
+  "selection_margins": {
+    "induction": 0.14837184528323438,
+    "prev": 0.04852611268055733
+  },
+  "test": {
+    "max_abs": 1.0585690679576487e-07,
+    "n_shared": 207,
+    "only_a": 0,
+    "only_b": 0,
+    "worst": [
+      [
+        "ablations.MLP1:mean.E",
+        1.0585690679576487e-07
+      ],
+      [
+        "ablations.MLP1:mean.G",
+        8.868615775092792e-08
+      ],
+      [
+        "ablations.MLP1:mean.F",
+        7.49002593281034e-08
+      ],
+      [
+        "ablations.MLP1:mean.A",
+        6.728970003422319e-08
+      ],
+      [
+        "term_importance.2.E",
+        6.103543004343237e-08
+      ],
+      [
+        "ablations.MLP0:mean.E",
+        5.833148764011753e-08
+      ],
+      [
+        "ablations.MLP0:mean.G",
+        4.8869702173881535e-08
+      ],
+      [
+        "ablations.MLP0:mean.F",
+        3.2706924724124065e-08
+      ],
+      [
+        "ablations.L0H1:zero.E",
+        2.442299606997267e-08
+      ],
+      [
+        "term_importance.2.S1",
+        2.4350629068692342e-08
+      ]
+    ]
+  },
+  "test_heads_equal": true,
+  "tol": 0.0001,
+  "val": {
+    "max_abs": 1.077269806692982e-07,
+    "n_shared": 207,
+    "only_a": 0,
+    "only_b": 0,
+    "worst": [
+      [
+        "ablations.MLP1:mean.E",
+        1.077269806692982e-07
+      ],
+      [
+        "ablations.MLP1:mean.G",
+        9.023065894453453e-08
+      ],
+      [
+        "ablations.MLP1:mean.F",
+        7.545599034486372e-08
+      ],
+      [
+        "term_importance.2.E",
+        7.268341106758669e-08
+      ],
+      [
+        "ablations.MLP1:mean.A",
+        6.74827225211061e-08
+      ],
+      [
+        "ablations.MLP0:mean.E",
+        6.351020864769907e-08
+      ],
+      [
+        "ablations.MLP0:mean.G",
+        5.319529006175827e-08
+      ],
+      [
+        "term_importance.3.E",
+        3.742472787227058e-08
+      ],
+      [
+        "ablations.MLP0:mean.F",
+        3.6614589582484314e-08
+      ],
+      [
+        "path_drop.MLP0->MLP1",
+        3.083792887714765e-08
+      ]
+    ]
+  },
+  "val_heads_equal": true
+}
