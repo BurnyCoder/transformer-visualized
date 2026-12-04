@@ -13,6 +13,7 @@ from tfviz.paths import REPORTS
 lr = float(sys.argv[1]) if len(sys.argv) > 1 else 1e-3
 pos = sys.argv[2] if len(sys.argv) > 2 else "standard"
 m = c.build_run_matrix(lr, pos)
+add = c.addendum1_specs(lr, pos)  # control experiment, preregistration addendum 1 (registered before training)
 t = c.TrainCfg()
 lines = [
     "# Planned runs",
@@ -24,15 +25,19 @@ lines = [
     f"steps then cosine to {t.min_lr_frac:.0%}, grad clip {t.grad_clip}, batch {t.batch_size}, {t.steps:,} steps, fresh data "
     "each step, no LayerNorm, zero frozen biases. Evaluation: val (selection) and test (confirmatory), plus OOD probes.",
     "",
-    "| run id | group | seed | layers | d_model | heads x d_head | d_mlp | MLP | attention | positions | p_rep (train) | lr |",
-    "|---|---|---|---|---|---|---|---|---|---|---|---|",
+    "| run id | group | seed | layers | d_model | heads x d_head | d_mlp | MLP | attention | positions | data | p_rep (train) | lr |",
+    "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
 ]
-for r in m.values():
+
+
+def row(r) -> str:
     a = r.arch
-    lines.append(
-        f"| `{r.run_id}` | {r.group} | {r.seed} | {a.n_layers} | {a.d_model} | {a.n_heads} x {a.d_head} | "
-        f"{'-' if a.attn_only else a.d_mlp} | {'no' if a.attn_only else 'yes'} | {'W_O frozen at 0' if a.mlp_only else 'yes'} | "
-        f"{a.positional_embedding_type} | {r.data.p_rep} | {r.train.lr:g} |")
+    return (f"| `{r.run_id}` | {r.group} | {r.seed} | {a.n_layers} | {a.d_model} | {a.n_heads} x {a.d_head} | "
+            f"{'-' if a.attn_only else a.d_mlp} | {'no' if a.attn_only else 'yes'} | {'W_O frozen at 0' if a.mlp_only else 'yes'} | "
+            f"{a.positional_embedding_type} | {r.data.kind.replace('_', ' ')} | {r.data.p_rep} | {r.train.lr:g} |")
+
+
+lines += [row(r) for r in m.values()]
 lines += [
     "",
     "Not trained (evaluated only):",
@@ -46,6 +51,18 @@ lines += [
     "shortformer only if needed (`pilot_<pos>_lr<lr>_s<seed>`).",
     "",
     f"Total trained confirmatory runs: {len(m)}.",
+    "",
+    "## Control experiment (preregistration addendum 1, registered 2026-12-02 before any of these runs was trained)",
+    "",
+    "Random-span runs are evaluated on held-out random spans by `src/tfviz/induction_check.py` (A1 = `ind_spans`, "
+    "A2 = `ind_spans_attnonly_sf`); the grammar runs also by the usual pipeline. See "
+    "[preregistration-addendum-1.md](preregistration-addendum-1.md).",
+    "",
+    lines[6],
+    lines[7],
+    *[row(r) for r in add.values()],
+    "",
+    f"Addendum runs: {len(add)}. All trained runs: {len(m) + len(add)} (plus 9 pilot runs).",
 ]
 (REPORTS / "planned-runs.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 print(f"wrote {REPORTS / 'planned-runs.md'} ({len(m)} runs)")

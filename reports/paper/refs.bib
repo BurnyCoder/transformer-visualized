@@ -8,9 +8,10 @@
 
 @article{olsson2022,
   title = {In-context Learning and Induction Heads},
-  author = {Olsson, Catherine and Elhage, Nelson and Nanda, Neel and Joseph, Nicholas and DasSarma, Nova and Henighan, Tom and others},
+  author = {Olsson, Catherine and Elhage, Nelson and Nanda, Neel and Joseph, Nicholas and DasSarma, Nova and Henighan, Tom and Mann, Ben and Askell, Amanda and Bai, Yuntao and Chen, Anna and Conerly, Tom and Drain, Dawn and Ganguli, Deep and Hatfield-Dodds, Zac and Hernandez, Danny and Johnston, Scott and Jones, Andy and Kernion, Jackson and Lovitt, Liane and Ndousse, Kamal and Amodei, Dario and Brown, Tom and Clark, Jack and Kaplan, Jared and McCandlish, Sam and Olah, Chris},
   journal = {Transformer Circuits Thread},
   year = {2022},
+  note = {arXiv:2209.11895},
   url = {https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html}
 }
 
@@ -24,9 +25,10 @@
 
 @inproceedings{edelman2024,
   title = {The Evolution of Statistical Induction Heads: In-Context Learning Markov Chains},
-  author = {Edelman, Benjamin L. and Edelman, Ezra and Goel, Surbhi and Malach, Eran and Tsilivis, Nikolaos},
+  author = {Edelman, Ezra and Tsilivis, Nikolaos and Edelman, Benjamin L. and Malach, Eran and Goel, Surbhi},
   booktitle = {Advances in Neural Information Processing Systems},
   year = {2024},
+  doi = {10.52202/079017-2050},
   url = {https://arxiv.org/abs/2402.11004}
 }
 
@@ -34,8 +36,11 @@
   title = {What needs to go right for an induction head? A mechanistic study of in-context learning circuits and their formation},
   author = {Singh, Aaditya K. and Moskovitz, Ted and Hill, Felix and Chan, Stephanie C. Y. and Saxe, Andrew M.},
   booktitle = {Proceedings of the 41st International Conference on Machine Learning},
+  series = {PMLR},
+  volume = {235},
+  pages = {45637--45662},
   year = {2024},
-  url = {https://arxiv.org/abs/2404.07129}
+  url = {https://proceedings.mlr.press/v235/singh24c.html}
 }
 
 @inproceedings{reddy2023,
@@ -70,9 +75,137 @@
   url = {https://arxiv.org/abs/2511.01033}
 }
 
+@inproceedings{kawata2025,
+  title = {From Shortcut to Induction Head: How Data Diversity Shapes Algorithm Selection in Transformers},
+  author = {Kawata, Ryotaro and Song, Yujin and Bietti, Alberto and Nishikawa, Naoki and Suzuki, Taiji and Vaiter, Samuel and Wu, Denny},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year = {2025},
+  url = {https://arxiv.org/abs/2512.18634}
+}
+
+@inproceedings{aoyama2026,
+  title = {Predicting the Emergence of Induction Heads in Language Model Pretraining},
+  author = {Aoyama, Tatsuya and Wilcox, Ethan Gotlieb and Schneider, Nathan},
+  booktitle = {Proceedings of the 43rd International Conference on Machine Learning},
+  series = {PMLR},
+  volume = {306},
+  pages = {3164--3193},
+  year = {2026},
+  url = {https://arxiv.org/abs/2511.16893}
+}
+
+@inproceedings{wang2023,
+  title = {Interpretability in the Wild: a Circuit for Indirect Object Identification in {GPT}-2 small},
+  author = {Wang, Kevin and Variengien, Alexandre and Conmy, Arthur and Shlegeris, Buck and Steinhardt, Jacob},
+  booktitle = {International Conference on Learning Representations},
+  year = {2023},
+  url = {https://arxiv.org/abs/2211.00593}
+}
+
+@article{mcdougall2023,
+  title = {Copy Suppression: Comprehensively Understanding an Attention Head},
+  author = {McDougall, Callum and Conmy, Arthur and Rushing, Cody and McGrath, Thomas and Nanda, Neel},
+  journal = {arXiv preprint arXiv:2310.04625},
+  year = {2023},
+  url = {https://arxiv.org/abs/2310.04625}
+}
+
+@inproceedings{press2021,
+  title = {Shortformer: Better Language Modeling using Shorter Inputs},
+  author = {Press, Ofir and Smith, Noah A. and Lewis, Mike},
+  booktitle = {Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics (ACL-IJCNLP)},
+  pages = {5493--5505},
+  year = {2021},
+  doi = {10.18653/v1/2021.acl-long.427},
+  url = {https://arxiv.org/abs/2012.15832}
+}
+
+@inproceedings{vaswani2017,
+  title = {Attention Is All You Need},
+  author = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and Uszkoreit, Jakob and Jones, Llion and Gomez, Aidan N. and Kaiser, Lukasz and Polosukhin, Illia},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year = {2017},
+  url = {https://arxiv.org/abs/1706.03762}
+}
+
+@inproceedings{xiao2024,
+  title = {Efficient Streaming Language Models with Attention Sinks},
+  author = {Xiao, Guangxuan and Tian, Yuandong and Chen, Beidi and Han, Song and Lewis, Mike},
+  booktitle = {International Conference on Learning Representations},
+  year = {2024},
+  url = {https://arxiv.org/abs/2309.17453}
+}
+
+@article{pope2022,
+  title = {Efficiently Scaling Transformer Inference},
+  author = {Pope, Reiner and Douglas, Sholto and Chowdhery, Aakanksha and Devlin, Jacob and Bradbury, James and Levskaya, Anselm and Heek, Jonathan and Xiao, Kefan and Agrawal, Shivani and Dean, Jeff},
+  journal = {arXiv preprint arXiv:2211.05102},
+  year = {2022},
+  url = {https://arxiv.org/abs/2211.05102}
+}
+
+@misc{nostalgebraist2020,
+  title = {interpreting {GPT}: the logit lens},
+  author = {nostalgebraist},
+  howpublished = {LessWrong},
+  year = {2020},
+  url = {https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens}
+}
+
+@article{field2007,
+  title = {Bootstrapping Clustered Data},
+  author = {Field, Christopher A. and Welsh, Alan H.},
+  journal = {Journal of the Royal Statistical Society: Series B (Statistical Methodology)},
+  volume = {69},
+  number = {3},
+  pages = {369--390},
+  year = {2007},
+  doi = {10.1111/j.1467-9868.2007.00593.x}
+}
+
+@book{cover2006,
+  title = {Elements of Information Theory},
+  author = {Cover, Thomas M. and Thomas, Joy A.},
+  edition = {2},
+  publisher = {Wiley},
+  year = {2006}
+}
+
+@article{nelder1965,
+  title = {A Simplex Method for Function Minimization},
+  author = {Nelder, John A. and Mead, Roger},
+  journal = {The Computer Journal},
+  volume = {7},
+  number = {4},
+  pages = {308--313},
+  year = {1965},
+  doi = {10.1093/comjnl/7.4.308}
+}
+
+@inproceedings{loshchilov2017,
+  title = {{SGDR}: Stochastic Gradient Descent with Warm Restarts},
+  author = {Loshchilov, Ilya and Hutter, Frank},
+  booktitle = {International Conference on Learning Representations},
+  year = {2017},
+  url = {https://arxiv.org/abs/1608.03983}
+}
+
+@inproceedings{pascanu2013,
+  title = {On the difficulty of training recurrent neural networks},
+  author = {Pascanu, Razvan and Mikolov, Tomas and Bengio, Yoshua},
+  booktitle = {Proceedings of the 30th International Conference on Machine Learning},
+  series = {PMLR},
+  volume = {28},
+  number = {3},
+  pages = {1310--1318},
+  year = {2013},
+  url = {https://proceedings.mlr.press/v28/pascanu13.html}
+}
+
 @misc{arena,
-  title = {{ARENA} 3.0, Chapter 1.2: Intro to Mechanistic Interpretability},
-  author = {McDougall, Callum and {ARENA}},
+  title = {Chapter 1.2, Intro to Mechanistic Interpretability: Finding Induction Heads},
+  author = {{ARENA}},
+  howpublished = {ARENA (Alignment Research Engineer Accelerator) course materials, accessed 2026-12-05},
   year = {2024},
   url = {https://learn.arena.education/chapter1_transformer_interp/02_intro_mech_interp/2-finding-induction-heads/}
 }
@@ -87,8 +220,9 @@
 @inproceedings{cho2024,
   title = {Transformer Explainer: Learning {LLM} Transformers with Interactive Visual Explanation and Experimentation},
   author = {Cho, Aeree and Kim, Grace C. and Karpekov, Alexander and Lee, Seongmin and Helbling, Alec and Hoover, Benjamin and Wang, Zijie J. and Kahng, Minsuk and Chau, Duen Horng},
-  booktitle = {Proceedings of the CHI Conference on Human Factors in Computing Systems},
+  booktitle = {Proceedings of the 2026 CHI Conference on Human Factors in Computing Systems},
   year = {2026},
+  doi = {10.1145/3772318.3791725},
   url = {https://arxiv.org/abs/2408.04619}
 }
 
@@ -117,13 +251,15 @@
   title = {A Multiscale Visualization of Attention in the Transformer Model},
   author = {Vig, Jesse},
   booktitle = {Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics: System Demonstrations},
+  pages = {37--42},
   year = {2019},
+  doi = {10.18653/v1/P19-3007},
   url = {https://arxiv.org/abs/1906.05714}
 }
 
 @article{headvis,
   title = {{HeadVis}: An Interactive Tool For Investigating Attention Heads},
-  author = {Luger and Kamath and Finkbeiner and Goel and Jermyn and Zimmerman and Batson and Conerly},
+  author = {Luger, R. and Kamath, Harish and Finkbeiner, Doug and Goel, Purvi and Jermyn, Adam and Zimmerman, Sam and Batson, Joshua and Conerly, Tom},
   journal = {Transformer Circuits Thread},
   year = {2026},
   url = {https://transformer-circuits.pub/2026/headvis/index.html}
