@@ -107,9 +107,10 @@ def collect() -> dict[str, str]:
             n["main_n_isgram_ge"] = str(sum(max(e["scores"]["induction_gram"][-1]) >= 0.4 for e in mains))
             n["main_n_prev_ge"] = str(sum(max(e["scores"]["prev_token"][0]) >= 0.4 for e in mains))
             n["main_n_seeds"] = str(len(mains))
-    # Per-run numbers (for the experiment reports): G, losses, head scores, interventions.
-    for p in sorted((ROOT / "results" / "runs").glob("*/eval_test.json")):
-        rid, e = p.parent.name, json.loads(p.read_text(encoding="utf-8"))
+    # Per-run numbers (for the experiment reports): G, losses, head scores, interventions (grammar-trained runs only).
+    from tfviz.analyze import load_evals
+
+    for rid, e in load_evals("test").items():
         n[f"run_{rid}_G"] = _ci(e["G"])
         for m in ("E", "A", "F", "S1"):
             n[f"run_{rid}_loss_{m}"] = _f(e["losses"][m]["mean"])

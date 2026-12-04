@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 
 import numpy as np
 
@@ -138,6 +139,9 @@ def phase_evaluate(force: bool = False, runs: str | None = None, group: str | No
         for split, b in (("val", val), ("test", test)):
             res = ev.evaluate_model(model, b.tokens, oa[split], heads, ood, means_tokens=val.tokens[:2000])
             _write_json(d / f"eval_{split}.json", res)
+        # Sidecar recording where the evaluation ran (CPU and GPU evals agree to ~1e-7: results/audit/cpu_drift.json).
+        _write_json(d / "eval_meta.json", {"device": str(next(model.parameters()).device),
+                                           "evaluated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
         log.info("evaluated %s: test G=%.3f", mid, res["G"]["mean"])
 
 

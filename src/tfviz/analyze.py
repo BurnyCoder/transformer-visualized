@@ -25,11 +25,21 @@ from tfviz.paths import ORACLES, PREREG_YAML, RESULTS, RUNS, SUMMARY
 log = logging.getLogger("tfviz.analyze")
 
 
+def trained_on_grammar(run_id: str) -> bool:
+    """False for runs trained on another task (random spans, addendum 1): their grammar evals must not be pooled."""
+    p = RUNS / run_id / "config.json"
+    if not p.exists():
+        return True
+    cfg = json.loads(p.read_text(encoding="utf-8"))
+    return cfg.get("spec", cfg).get("data", {}).get("kind", "grammar") == "grammar"  # "kind" is omitted for grammar
+
+
 def load_evals(split: str = "test") -> dict[str, dict]:
-    """{run_id: eval dict} for every run with an evaluation on `split`."""
+    """{run_id: eval dict} for every grammar-trained run with an evaluation on `split`."""
     out = {}
     for p in sorted(RUNS.glob(f"*/eval_{split}.json")):
-        out[p.parent.name] = json.loads(p.read_text(encoding="utf-8"))
+        if trained_on_grammar(p.parent.name):  # guard: random-span runs are evaluated by induction_check.py only
+            out[p.parent.name] = json.loads(p.read_text(encoding="utf-8"))
     return out
 
 
