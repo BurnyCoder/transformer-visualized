@@ -19,7 +19,8 @@
 - **The textbook circuit is mostly absent (H1, H4, H5 falsified).**
   - Only one seed has a layer-0 head with a previous-token score ≥ 0.4.
   - In no seed is the largest K-composition pair the prev → induction pair together with a ≥ 50% wire-cut effect.
-  - Removing a single layer-0 head from the induction head's keys has almost no effect.
+  - Removing a single layer-0 head from the induction head's keys has a small effect (relative drop of IS_gram below
+    0.3 in every seed and about 0.1 or less in four; H4(b) margins in review 4, Y2).
   - The induction head's copying score reaches 0.7 in only 2 of 5 seeds.
 - **MLPs are essential.** Mean-ablating MLP0 or MLP1 raises the loss on copy positions more than ablating any single
   head, in every seed. In the path expansion, truncating to paths of order ≤ 2 leaves much of the loss unexplained, so

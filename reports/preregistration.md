@@ -243,3 +243,9 @@ data split, metric or decision rule.
   they were computed. They change only the wording of claims (results in [reviews/review-3.md](reviews/review-3.md)).
 - **2026-12-05, reproducibility statement.** §8 says `uv run tfviz all` regenerates every result; at registration the
   `paper` phase was not part of `all`. It now is.
+- **2026-12-05, second independent audit (CPU only).** Checks Y0–Y8 and an independent recomputation were
+  pre-specified in [audit/prespec-2.md](audit/prespec-2.md) before they were computed. Every stored number behind a
+  decision was reproduced within the pre-set tolerances and no decision changed. Three implementation changes:
+  `analyze.decide` now applies §5's rule that a run with non-finite loss counts as not passing (no run is affected:
+  every run is finite); the (current word, position) reference predictor was regenerated with the committed code and is
+  also reported on test; several claims were reworded (results in [reviews/review-4.md](reviews/review-4.md)).

@@ -21,4 +21,6 @@
 
 **Why it matters.** The hand-crafted model is a ground truth for the analysis tools. Every score
 (prev-token, IS_gram, copying, composition, wire cut, ablation, path terms) gives the intended answer on a model whose
-mechanism is known by construction, so the same tools can be trusted on the trained model.
+mechanism is known by construction, so the tools detect that mechanism when it is present. This is a positive
+control only: it does not show that a score is specific to the mechanism (IS_gram also rises for attention to
+class-appropriate earlier words; review 3, F1).
