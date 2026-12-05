@@ -456,5 +456,5 @@
  "runs/sens_shortformer_s2/final.safetensors": "ee47fd9c7e758b390b3ce6a79a76d81cf4f05435dd50b059e797bdeda1e3a021",
  "runs/sens_shortformer_s2/metrics.jsonl": "0fd87b403046f7a070bf5fc4da67ff2b8e85f76af82c6a69437ac8f33799ece2",
  "runs/sens_shortformer_s2/train.log": "f146856803dd6a60482e7f68cf1347f2403d5ba18a238a78594d808e4ccc72d9",
- "summary/evidence.json": "62fb599c22b3b619b46c03863ade1e11eacf1610547fc6ed70f6dd166c56dd7c"
+ "summary/evidence.json": "7e1b69322705d3ea531bfc512e48513ea44ede9dddc0b9729b534201ff4cbfd8"
 }
