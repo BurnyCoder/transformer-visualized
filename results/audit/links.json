@@ -1,11 +1,11 @@
 {
- "checked_at": "2026-12-04T23:34:08+00:00",
- "n_urls": 166,
- "ok": 164,
- "refused": 2,
+ "checked_at": "2026-12-05T10:09:37+00:00",
+ "n_urls": 177,
+ "ok": 174,
+ "refused": 3,
  "broken": 0,
- "anchors_checked": 50,
- "anchors_found": 50,
+ "anchors_checked": 51,
+ "anchors_found": 51,
  "items": [
   {
    "url": "http://attentionviz.com",
@@ -43,7 +43,10 @@
   {
    "url": "https://arxiv.org/abs/1706.03762",
    "files": [
-    "reports/paper/refs.bib"
+    "docs/glossary.md",
+    "reports/paper/refs.bib",
+    "src/tfviz/audit_forward.py",
+    "src/tfviz/glossary.py"
    ],
    "status": 200,
    "class": "ok"
@@ -52,6 +55,7 @@
    "url": "https://arxiv.org/abs/1711.05101",
    "files": [
     "docs/templates/experiments.template.md",
+    "reports/experiments/experiments.md",
     "reports/paper/refs.bib",
     "src/tfviz/config.py"
    ],
@@ -70,8 +74,11 @@
   {
    "url": "https://arxiv.org/abs/2012.15832",
    "files": [
+    "docs/glossary.md",
     "reports/paper/refs.bib",
-    "src/tfviz/audit_forward.py"
+    "src/tfviz/audit_forward.py",
+    "src/tfviz/audit_indep.py",
+    "src/tfviz/glossary.py"
    ],
    "status": 200,
    "class": "ok"
@@ -87,7 +94,8 @@
   {
    "url": "https://arxiv.org/abs/2205.05055",
    "files": [
-    "docs/templates/experiments.template.md"
+    "docs/templates/experiments.template.md",
+    "reports/experiments/experiments.md"
    ],
    "status": 200,
    "class": "ok"
@@ -95,8 +103,11 @@
   {
    "url": "https://arxiv.org/abs/2211.00593",
    "files": [
+    "docs/glossary.md",
+    "reports/experiments/learnings.md",
     "reports/paper/refs.bib",
-    "src/tfviz/ablations.py"
+    "src/tfviz/ablations.py",
+    "src/tfviz/glossary.py"
    ],
    "status": 200,
    "class": "ok"
@@ -104,6 +115,25 @@
   {
    "url": "https://arxiv.org/abs/2211.05102",
    "files": [
+    "docs/glossary.md",
+    "reports/paper/refs.bib",
+    "src/tfviz/glossary.py"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2212.14052",
+   "files": [
+    "src/tfviz/data.py"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2304.05969",
+   "files": [
+    "reports/experiments/learnings.md",
     "reports/paper/refs.bib"
    ],
    "status": 200,
@@ -130,9 +160,19 @@
    "class": "ok"
   },
   {
+   "url": "https://arxiv.org/abs/2309.14322",
+   "files": [
+    "reports/experiments/00-pilot/learnings.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
    "url": "https://arxiv.org/abs/2309.17453",
    "files": [
-    "reports/paper/refs.bib"
+    "docs/glossary.md",
+    "reports/paper/refs.bib",
+    "src/tfviz/glossary.py"
    ],
    "status": 200,
    "class": "ok"
@@ -166,6 +206,8 @@
    "url": "https://arxiv.org/abs/2402.11004",
    "files": [
     "docs/templates/experiments.template.md",
+    "reports/experiments/experiments.md",
+    "reports/experiments/learnings.md",
     "reports/literature-review.md",
     "reports/paper/refs.bib"
    ],
@@ -191,7 +233,9 @@
   {
    "url": "https://arxiv.org/abs/2404.07129",
    "files": [
+    "README.md",
     "docs/README.template.md",
+    "reports/experiments/learnings.md",
     "reports/literature-review.md"
    ],
    "status": 200,
@@ -201,6 +245,7 @@
    "url": "https://arxiv.org/abs/2408.04619",
    "files": [
     "reports/paper/refs.bib",
+    "reports/plan.md",
     "reports/state-of-the-art-review.md"
    ],
    "status": 200,
@@ -209,6 +254,7 @@
   {
    "url": "https://arxiv.org/abs/2408.14332",
    "files": [
+    "reports/experiments/03-baselines-controls-ablations/learnings.md",
     "reports/literature-review.md",
     "reports/paper/refs.bib"
    ],
@@ -227,6 +273,7 @@
    "url": "https://arxiv.org/abs/2505.17863",
    "files": [
     "docs/templates/experiments.template.md",
+    "reports/experiments/experiments.md",
     "reports/literature-review.md",
     "reports/paper/refs.bib",
     "src/tfviz/data.py"
@@ -262,6 +309,7 @@
   {
    "url": "https://arxiv.org/abs/2511.16893",
    "files": [
+    "reports/experiments/learnings.md",
     "reports/paper/refs.bib"
    ],
    "status": 200,
@@ -270,6 +318,9 @@
   {
    "url": "https://arxiv.org/abs/2512.18634",
    "files": [
+    "docs/templates/exp05-addendum1.template.md",
+    "reports/experiments/05-addendum1/experiment.md",
+    "reports/experiments/learnings.md",
     "reports/paper/refs.bib"
    ],
    "status": 200,
@@ -378,8 +429,27 @@
    "class": "ok"
   },
   {
+   "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.fisher_exact.html",
+   "files": [
+    "reports/paper/refs.bib"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://doi.org/10.1002/047174882X",
+   "files": [
+    "README.md",
+    "docs/README.template.md",
+    "docs/model-math.md"
+   ],
+   "status": 403,
+   "class": "refused"
+  },
+  {
    "url": "https://doi.org/10.1111/j.1467-9868.2007.00593.x",
    "files": [
+    "src/tfviz/audit_indep.py",
     "src/tfviz/metrics.py"
    ],
    "status": 403,
@@ -454,10 +524,28 @@
    "files": [
     "README.md",
     "docs/README.template.md",
+    "docs/templates/summary.template.md",
     "reports/paper/conclusion.typ",
     "reports/paper/main.typ",
+    "reports/summary.md",
     "src/tfviz/hf.py",
     "web/src/App.svelte"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/BurnyCoder/transformer-visualized/pull/10",
+   "files": [
+    "reports/progress.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/BurnyCoder/transformer-visualized/pull/9",
+   "files": [
+    "reports/progress.md"
    ],
    "status": 200,
    "class": "ok"
@@ -508,8 +596,10 @@
    "files": [
     "README.md",
     "docs/README.template.md",
+    "docs/templates/summary.template.md",
     "reports/literature-review.md",
-    "reports/paper/refs.bib"
+    "reports/paper/refs.bib",
+    "reports/summary.md"
    ],
    "status": 200,
    "class": "ok"
@@ -518,6 +608,23 @@
    "url": "https://github.com/TransformerLensOrg/TransformerLens/blob/v3.9.0/transformer_lens/HookedTransformer.py",
    "files": [
     "src/tfviz/model.py"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/TransformerLensOrg/TransformerLens/blob/v4.0.0/transformer_lens/model_bridge/sources/native/model.py",
+   "files": [
+    "reports/experiments/learnings.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/TransformerLensOrg/TransformerLens/pull/1759",
+   "files": [
+    "README.md",
+    "docs/README.template.md"
    ],
    "status": 200,
    "class": "ok"
@@ -617,6 +724,7 @@
    "url": "https://github.com/karpathy/nanoGPT",
    "files": [
     "docs/templates/experiments.template.md",
+    "reports/experiments/experiments.md",
     "src/tfviz/config.py"
    ],
    "status": 200,
@@ -655,7 +763,16 @@
    "class": "ok"
   },
   {
-   "url": "https://huggingface.co/collections/BurnyCoder",
+   "url": "https://huggingface.co/BurnyCoder/transformer-visualized-models",
+   "files": [
+    "README.md",
+    "docs/README.template.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://huggingface.co/datasets/BurnyCoder/transformer-visualized-data",
    "files": [
     "README.md",
     "docs/README.template.md"
@@ -714,10 +831,17 @@
   {
    "url": "https://learn.arena.education/chapter1_transformer_interp/02_intro_mech_interp/2-finding-induction-heads/",
    "files": [
+    "README.md",
     "docs/README.template.md",
+    "docs/glossary.md",
+    "docs/templates/addendum-1-outcome.template.md",
+    "reports/experiments/02-main/learnings.md",
+    "reports/experiments/learnings.md",
     "reports/literature-review.md",
     "reports/paper/refs.bib",
+    "reports/preregistration-addendum-1-outcome.md",
     "src/tfviz/data.py",
+    "src/tfviz/glossary.py",
     "src/tfviz/metrics.py"
    ],
    "status": 200,
@@ -833,6 +957,15 @@
    "class": "ok"
   },
   {
+   "url": "https://proceedings.mlr.press/v80/balestriero18b.html",
+   "files": [
+    "docs/model-math.md",
+    "reports/paper/refs.bib"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
    "url": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/7aae9e3ec211249e05bd07271a6b1441-Abstract.html",
    "files": [
     "reports/literature-review.md"
@@ -867,7 +1000,7 @@
    "class": "ok"
   },
   {
-   "url": "https://raw.githubusercontent.com/callummcdougall/ARENA_3.0/main/chapter1_transformer_interp/exercises/part2_intro_to_mech_interp/solutions.py",
+   "url": "https://raw.githubusercontent.com/ARENA-education/ARENA_materials/main/chapter1_transformer_interp/exercises/part2_intro_to_mech_interp/solutions.py",
    "files": [
     "reports/literature-review.md"
    ],
@@ -889,11 +1022,14 @@
     "README.md",
     "docs/README.template.md",
     "docs/model-math.md",
+    "docs/templates/summary.template.md",
     "reports/paper/refs.bib",
     "reports/plan.md",
     "reports/preregistration.md",
     "reports/state-of-the-art-review.md",
+    "reports/summary.md",
     "src/tfviz/audit_forward.py",
+    "src/tfviz/audit_indep.py",
     "src/tfviz/circuits.py",
     "src/tfviz/glossary.py",
     "src/tfviz/handcrafted.py",
@@ -905,17 +1041,10 @@
    "class": "ok"
   },
   {
-   "url": "https://transformer-circuits.pub/2021/framework/index.html#",
-   "files": [
-    "reports/literature-review.md"
-   ],
-   "status": 200,
-   "class": "ok"
-  },
-  {
    "url": "https://transformer-circuits.pub/2021/framework/index.html#analyzing-a-two-layer-model",
    "files": [
-    "reports/literature-review.md"
+    "reports/literature-review.md",
+    "src/tfviz/circuits.py"
    ],
    "status": 200,
    "class": "ok",
@@ -1008,8 +1137,10 @@
   {
    "url": "https://transformer-circuits.pub/2021/framework/index.html#induction-heads",
    "files": [
+    "README.md",
     "docs/README.template.md",
     "docs/glossary.md",
+    "reports/experiments/02-main/learnings.md",
     "reports/literature-review.md",
     "src/tfviz/data.py"
    ],
@@ -1020,6 +1151,7 @@
   {
    "url": "https://transformer-circuits.pub/2021/framework/index.html#interpretation-as-skip-trigrams",
    "files": [
+    "reports/experiments/03-baselines-controls-ablations/learnings.md",
     "reports/literature-review.md"
    ],
    "status": 200,
@@ -1049,6 +1181,7 @@
    "files": [
     "docs/glossary.md",
     "docs/templates/experiments.template.md",
+    "reports/experiments/experiments.md",
     "reports/literature-review.md",
     "reports/state-of-the-art-review.md",
     "src/tfviz/config.py",
@@ -1211,6 +1344,15 @@
    "anchor_found": true
   },
   {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#working-with-low-rank-matrices",
+   "files": [
+    "docs/model-math.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
    "url": "https://transformer-circuits.pub/2021/framework/index.html#zero-layer-transformers",
    "files": [
     "reports/literature-review.md"
@@ -1222,9 +1364,17 @@
   {
    "url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html",
    "files": [
+    "README.md",
     "docs/README.template.md",
+    "docs/templates/addendum-1-outcome.template.md",
+    "docs/templates/exp05-addendum1.template.md",
+    "docs/templates/summary.template.md",
+    "reports/experiments/02-main/learnings.md",
+    "reports/experiments/05-addendum1/experiment.md",
     "reports/literature-review.md",
     "reports/paper/refs.bib",
+    "reports/preregistration-addendum-1-outcome.md",
+    "reports/summary.md",
     "src/tfviz/grammar.py",
     "src/tfviz/train.py"
    ],
@@ -1297,6 +1447,7 @@
   {
    "url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html#head-activation-evaluators",
    "files": [
+    "README.md",
     "docs/README.template.md",
     "reports/literature-review.md"
    ],
@@ -1432,7 +1583,9 @@
   {
    "url": "https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens",
    "files": [
-    "reports/paper/refs.bib"
+    "docs/glossary.md",
+    "reports/paper/refs.bib",
+    "src/tfviz/glossary.py"
    ],
    "status": 200,
    "class": "ok"

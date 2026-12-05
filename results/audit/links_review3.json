@@ -1,0 +1,1475 @@
+{
+ "checked_at": "2026-12-04T23:34:08+00:00",
+ "n_urls": 166,
+ "ok": 164,
+ "refused": 2,
+ "broken": 0,
+ "anchors_checked": 50,
+ "anchors_found": 50,
+ "items": [
+  {
+   "url": "http://attentionviz.com",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://TransformerLensOrg.github.io/TransformerLens/content/migrating_to_v4.html",
+   "files": [
+    "pyproject.toml",
+    "reports/experiments/learnings.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://animatedllm.github.io",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/1608.03983",
+   "files": [
+    "reports/paper/refs.bib"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/1706.03762",
+   "files": [
+    "reports/paper/refs.bib"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/1711.05101",
+   "files": [
+    "docs/templates/experiments.template.md",
+    "reports/paper/refs.bib",
+    "src/tfviz/config.py"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/1906.05714",
+   "files": [
+    "reports/paper/refs.bib",
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2012.15832",
+   "files": [
+    "reports/paper/refs.bib",
+    "src/tfviz/audit_forward.py"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2103.14625",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2205.05055",
+   "files": [
+    "docs/templates/experiments.template.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2211.00593",
+   "files": [
+    "reports/paper/refs.bib",
+    "src/tfviz/ablations.py"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2211.05102",
+   "files": [
+    "reports/paper/refs.bib"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2305.03210",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2306.00802",
+   "files": [
+    "README.md",
+    "docs/README.template.md",
+    "reports/literature-review.md",
+    "reports/paper/refs.bib",
+    "src/tfviz/grammar.py"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2309.17453",
+   "files": [
+    "reports/paper/refs.bib"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2310.04625",
+   "files": [
+    "reports/paper/refs.bib"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2312.03002",
+   "files": [
+    "reports/literature-review.md",
+    "reports/paper/refs.bib"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2401.12973",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2402.11004",
+   "files": [
+    "docs/templates/experiments.template.md",
+    "reports/literature-review.md",
+    "reports/paper/refs.bib"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2403.00824",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2404.07004",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2404.07129",
+   "files": [
+    "docs/README.template.md",
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2408.04619",
+   "files": [
+    "reports/paper/refs.bib",
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2408.14332",
+   "files": [
+    "reports/literature-review.md",
+    "reports/paper/refs.bib"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2504.03022",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2505.17863",
+   "files": [
+    "docs/templates/experiments.template.md",
+    "reports/literature-review.md",
+    "reports/paper/refs.bib",
+    "src/tfviz/data.py"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2510.25013",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2511.01033",
+   "files": [
+    "reports/literature-review.md",
+    "reports/paper/refs.bib"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2511.05743",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2511.16893",
+   "files": [
+    "reports/paper/refs.bib"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2512.18634",
+   "files": [
+    "reports/paper/refs.bib"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2512.18634v1",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2601.04213",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/abs/2611.28487",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/html/2511.16893",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://arxiv.org/pdf/2209.11895",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://bbycroft.net/llm",
+   "files": [
+    "reports/paper/refs.bib",
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://bhosmer.github.io/mm/",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://burnycoder.github.io/transformer-visualized/",
+   "files": [
+    "README.md",
+    "docs/README.template.md",
+    "reports/paper/main.typ",
+    "reports/progress.md",
+    "src/tfviz/hf.py"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://docs.astral.sh/uv/",
+   "files": [
+    "README.md",
+    "docs/README.template.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://docs.astral.sh/uv/concepts/projects/init/",
+   "files": [
+    "pyproject.toml"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://docs.astral.sh/uv/guides/integration/pytorch/",
+   "files": [
+    "pyproject.toml"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://docs.python.org/3/library/logging.html",
+   "files": [
+    "src/tfviz/logging_setup.py"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://doi.org/10.1111/j.1467-9868.2007.00593.x",
+   "files": [
+    "src/tfviz/metrics.py"
+   ],
+   "status": 403,
+   "class": "refused"
+  },
+  {
+   "url": "https://doi.org/10.1145/3772318.3791725",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 403,
+   "class": "refused"
+  },
+  {
+   "url": "https://doi.org/10.18653/v1/2026.acl-srw.4",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://download.pytorch.org/whl/cpu",
+   "files": [
+    "pyproject.toml"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://download.pytorch.org/whl/cu130",
+   "files": [
+    "pyproject.toml"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/3b1b/manim",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/3b1b/videos",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/ARENA-education/ARENA_materials",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/ARENA-education/ARENA_materials/blob/main/chapter1_transformer_interp/exercises/part2_intro_to_mech_interp/tests.py",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/BurnyCoder/transformer-visualized",
+   "files": [
+    "README.md",
+    "docs/README.template.md",
+    "reports/paper/conclusion.typ",
+    "reports/paper/main.typ",
+    "src/tfviz/hf.py",
+    "web/src/App.svelte"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/EzraEdelman/Evolution-of-Statistical-Induction-Heads",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/NicolasZucchet/The-emergence-of-sparse-attention",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/NitzanBrain/toy-induction-lockout",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/R0bk/Transpector",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/TransformerLensOrg/CircuitsVis",
+   "files": [
+    "reports/paper/refs.bib",
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/TransformerLensOrg/TransformerLens",
+   "files": [
+    "README.md",
+    "docs/README.template.md",
+    "reports/literature-review.md",
+    "reports/paper/refs.bib"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/TransformerLensOrg/TransformerLens/blob/v3.9.0/transformer_lens/HookedTransformer.py",
+   "files": [
+    "src/tfviz/model.py"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/aadityasingh/icl-dynamics",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/albietz/transformer-birth",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/anthropics/PySvelte",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/anthropics/headvis",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/bbycroft/llm-viz",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/bhosmer/mm",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/catherinesyeh/attention-viz",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/facebookresearch/llm-transparency-tool",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/hijohnnylin/neuronpedia",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/isaacbitran/unfolded",
+   "files": [
+    "README.md",
+    "docs/README.template.md",
+    "reports/paper/refs.bib",
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/jessevig/bertviz",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/karpathy/nanoGPT",
+   "files": [
+    "docs/templates/experiments.template.md",
+    "src/tfviz/config.py"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/kasnerz/animated-llm",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/poloclub/dodrio",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/poloclub/transformer-explainer",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://github.com/ttsugriy/mechinterp-first-principles",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://huggingface.co/collections/BurnyCoder",
+   "files": [
+    "README.md",
+    "docs/README.template.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://huggingface.co/docs/huggingface_hub/guides/collections",
+   "files": [
+    "src/tfviz/hf.py"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://huggingface.co/docs/huggingface_hub/guides/upload",
+   "files": [
+    "src/tfviz/hf.py"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://huggingface.co/openai-community/gpt2/blob/main/config.json",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://jalammar.github.io/illustrated-gpt2/",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://jalammar.github.io/illustrated-transformer/",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://katex.org/docs/api",
+   "files": [
+    "web/src/components/ui/Tex.svelte"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://learn.arena.education/chapter1_transformer_interp/02_intro_mech_interp/2-finding-induction-heads/",
+   "files": [
+    "docs/README.template.md",
+    "reports/literature-review.md",
+    "reports/paper/refs.bib",
+    "src/tfviz/data.py",
+    "src/tfviz/metrics.py"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://learn.arena.education/chapter1_transformer_interp/02_intro_mech_interp/2-finding-induction-heads/#exercise-make-an-induction-head-detector",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://learn.arena.education/chapter1_transformer_interp/02_intro_mech_interp/2-finding-induction-heads/#introducing-our-toy-attention-only-model",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://learn.arena.education/chapter1_transformer_interp/02_intro_mech_interp/3-transformerlens-hooks/#exercise-calculate-induction-scores-with-hooks",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://learn.arena.education/chapter1_transformer_interp/02_intro_mech_interp/4-reverse-engineering-induction-circuits/",
+   "files": [
+    "src/tfviz/circuits.py"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://learn.arena.education/chapter1_transformer_interp/02_intro_mech_interp/4-reverse-engineering-induction-circuits/#composition-scores",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://learn.arena.education/chapter1_transformer_interp/02_intro_mech_interp/4-reverse-engineering-induction-circuits/#exercise-setting-a-baseline",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://neurips.cc/virtual/2025/oral/116475",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://numpy.org/doc/stable/reference/random/bit_generators/generated/numpy.random.SeedSequence.html",
+   "files": [
+    "src/tfviz/data.py"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://playwright.dev/docs/test-configuration",
+   "files": [
+    "web/playwright.config.ts"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://poloclub.github.io/dodrio/",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://poloclub.github.io/transformer-explainer/",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://proceedings.mlr.press/v235/singh24c.html",
+   "files": [
+    "reports/paper/refs.bib"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://proceedings.mlr.press/v28/pascanu13.html",
+   "files": [
+    "reports/paper/refs.bib"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/7aae9e3ec211249e05bd07271a6b1441-Abstract.html",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://pypi.org/project/transformer-lens/3.9.0/",
+   "files": [
+    "pyproject.toml",
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://pypi.org/project/typst/",
+   "files": [
+    "pyproject.toml",
+    "src/tfviz/paper.py"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://pytorch.org/blog/inside-the-matrix/",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://raw.githubusercontent.com/callummcdougall/ARENA_3.0/main/chapter1_transformer_interp/exercises/part2_intro_to_mech_interp/solutions.py",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://svelte.dev/docs/svelte/imperative-component-api#mount",
+   "files": [
+    "web/src/main.ts"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html",
+   "files": [
+    "README.md",
+    "docs/README.template.md",
+    "docs/model-math.md",
+    "reports/paper/refs.bib",
+    "reports/plan.md",
+    "reports/preregistration.md",
+    "reports/state-of-the-art-review.md",
+    "src/tfviz/audit_forward.py",
+    "src/tfviz/circuits.py",
+    "src/tfviz/glossary.py",
+    "src/tfviz/handcrafted.py",
+    "web/src/App.svelte",
+    "web/src/lib/model/forward.ts",
+    "web/src/lib/steps.ts"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#analyzing-a-two-layer-model",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#architecture-attn-as-movement",
+   "files": [
+    "docs/glossary.md",
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#architecture-attn-independent",
+   "files": [
+    "docs/glossary.md",
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#checking-the-mechanistic-theory",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#citation",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#comment-errata",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#comment-summary",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#copying-matrix",
+   "files": [
+    "docs/glossary.md",
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#handling-layer-normalization",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#how-induction-heads-work",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#induction-heads",
+   "files": [
+    "docs/README.template.md",
+    "docs/glossary.md",
+    "reports/literature-review.md",
+    "src/tfviz/data.py"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#interpretation-as-skip-trigrams",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#mlp-layers",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#model-details",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#model-simplifications",
+   "files": [
+    "docs/glossary.md",
+    "docs/templates/experiments.template.md",
+    "reports/literature-review.md",
+    "reports/state-of-the-art-review.md",
+    "src/tfviz/config.py",
+    "src/tfviz/handcrafted_meta.py",
+    "src/tfviz/model.py"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#notation-tensor-product",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#observations-about-attention-heads",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#onel-path-expansion",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#ov-and-qk-independence",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#path-expansion-of-attention-scores-qk-circuit",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#path-expansion-of-logits",
+   "files": [
+    "docs/glossary.md",
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#path-expansion-of-mlp-layer-in-one-layer-model",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#primarily-positional-attention-heads",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#residual-comms",
+   "files": [
+    "docs/glossary.md",
+    "reports/literature-review.md",
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#splitting-attention-head-terms-into-circuits",
+   "files": [
+    "docs/glossary.md",
+    "reports/literature-review.md",
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#subspaces-and-residual-stream-bandwidth",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#term-importance-analysis",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#three-kinds-of-composition",
+   "files": [
+    "docs/glossary.md",
+    "reports/literature-review.md",
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#variable-definitions",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#virtual-attention-heads",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#virtual-weights",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2021/framework/index.html#zero-layer-transformers",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html",
+   "files": [
+    "docs/README.template.md",
+    "reports/literature-review.md",
+    "reports/paper/refs.bib",
+    "src/tfviz/grammar.py",
+    "src/tfviz/train.py"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html#argument-ablations",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html#argument-architectural-requirements",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html#argument-extrapolation",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html#argument-induction-head-mechanism",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html#argument-induction-heads-can-implement-abstract-behaviors",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html#argument-phase-change",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html#definition-of-induction-heads",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html#head-activation-evaluators",
+   "files": [
+    "docs/README.template.md",
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html#in-context-learning-key-concept",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html#key-concepts",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html#model-analysis-table",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://transformer-circuits.pub/2026/headvis/index.html",
+   "files": [
+    "reports/paper/refs.bib",
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://transformerlensorg.github.io/TransformerLens/content/migrating_to_v4.html",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://transformerlensorg.github.io/TransformerLens/generated/demos/Main_Demo.html#Hooks:-Intervening-on-Activations",
+   "files": [
+    "src/tfviz/ablations.py"
+   ],
+   "status": 200,
+   "class": "ok",
+   "anchor_found": true
+  },
+  {
+   "url": "https://ttsugriy.github.io/mechinterp-first-principles/chapters/13-induction-heads.html",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://typst.app/docs/",
+   "files": [
+    "src/tfviz/paper.py"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://unfolded-gpt2.vercel.app",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://vite.dev/config/",
+   "files": [
+    "web/vite.config.ts"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://vitest.dev/config/",
+   "files": [
+    "web/vite.config.ts"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://viz.osteele.com/llm-visualizations/index.html",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://www.3blue1brown.com/lessons/attention",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://www.3blue1brown.com/lessons/gpt",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://www.3blue1brown.com/lessons/mlp",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens",
+   "files": [
+    "reports/paper/refs.bib"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://www.lesswrong.com/posts/TvrfY4c9eaGLeyDkE/induction-heads-illustrated",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://www.neuronpedia.org",
+   "files": [
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://www.perfectlynormal.co.uk/blog-induction-heads-illustrated",
+   "files": [
+    "reports/literature-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  },
+  {
+   "url": "https://zackproser.com/blog/the-attention-head",
+   "files": [
+    "README.md",
+    "docs/README.template.md",
+    "reports/state-of-the-art-review.md"
+   ],
+   "status": 200,
+   "class": "ok"
+  }
+ ]
+}
