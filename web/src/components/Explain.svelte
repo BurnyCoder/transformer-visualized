@@ -21,9 +21,10 @@
   <p class="detail">{s.detail}</p>
   {#if attnStep && app.modelId.startsWith("main") && ev && hs}
     <p class="note">
-      <b>About the trained model:</b> its best layer-0 previous-token score is {Math.max(...ev.scores.prev_token[0]).toFixed(2)}
+      <b>About the trained model:</b> its best layer-0 previous-token score is {Math.max(...ev.scores.prev_token[0]).toFixed(3)} (H1 threshold 0.4)
       and its layer-1 heads put {ev.scores.induction_gram[1].map((x: number) => x.toFixed(2)).join(" / ")} of their attention on
-      "the word after an earlier copy". The preregistered tests found that most trained seeds solve the task without the textbook
+      "the word after an earlier copy" (on this grammar that is also attention to grammatically possible next words, so it
+      does not by itself show induction). The preregistered tests found that most trained seeds solve the task without the textbook
       previous-token → induction circuit (see Evidence). Switch to the hand-crafted model to see that circuit cleanly.
     </p>
   {:else if attnStep && app.modelId === "handcrafted" && app.bundleModel.head_roles}

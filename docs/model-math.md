@@ -78,7 +78,7 @@ This gives $3\times2\times3\times2 = 36$ path terms, which sum exactly to the lo
 
 The Framework's expansion covers attention-only models. Freezing the MLP gates is our addition to that expansion, and it
 is labelled as such wherever it is shown. That a ReLU network with frozen gates is an exact local affine map is known
-([Balestriero & Baraniuk 2018](https://arxiv.org/abs/1805.06576)). The expansion is exact for one input but describes the
+([Balestriero & Baraniuk 2018, A Spline Theory of Deep Learning, ICML](https://proceedings.mlr.press/v80/balestriero18b.html), Theorem 1). The expansion is exact for one input but describes the
 network only locally, and truncating it is not monotone in path order for three main seeds (paper, Appendix C).
 
 ## 3. Data and the Bayes-optimal predictor
@@ -108,8 +108,10 @@ $$p^*(w) = w_{\text{fresh}}\,P(w\mid x_t) + \sum_j w_j\,\mathbb{1}[s_j[L+1]=w],\
 a duplicate case) and against Monte Carlo frequencies of the sampler.
 
 **Masks and the primary metric.** For any predictor $q$ and any set of positions chosen from the prefix,
-$\mathbb{E}[-\log q] \ge \mathbb{E}[-\log p^*]$ (Gibbs' inequality, applied per prefix). So the masks E/F/S1/A, which depend
-only on $\pi_t$, $H_t$ and $K_t$, cannot be gamed. The primary metric is
+$\mathbb{E}[-\log q] \ge \mathbb{E}[-\log p^*]$ (Gibbs' inequality, applied per prefix;
+[Cover & Thomas 2006](https://doi.org/10.1002/047174882X), Theorem 2.6.3). The masks E/F/S1/A depend only on $\pi_t$,
+$H_t$ and $K_t$, all functions of the prefix, so on each mask no predictor beats the Bayes-optimal one in expected loss:
+a model cannot raise $G$ above 1 in expectation by exploiting how positions are selected. The primary metric is
 
 $$G = \frac{L_E[\text{bigram}] - L_E[\text{model}]}{L_E[\text{bigram}] - L_E[\text{Bayes}]}.$$
 

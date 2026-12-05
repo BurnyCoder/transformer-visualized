@@ -22,7 +22,7 @@ TransformerLens model, and it is checked against PyTorch float64 caches by `web/
   - *fresh sentences:* grammar only.
   - *same start, new ending:* a false-positive copy.
   - *random words repeated:* out of distribution.
-- **Sentence box:** type words from the 26-word vocabulary. Unknown words are reported.
+- **Sentence box:** type words from the vocabulary (24 words and the full stop; with the start token, 26 tokens). Unknown words are reported.
 - **Append:** add a word. Words the grammar allows next come first.
 - **Generate next token / Fill to 24:** the model writes. It uses greedy decoding at temperature 0, otherwise it samples.
   Each new token is computed with a KV cache (see below).

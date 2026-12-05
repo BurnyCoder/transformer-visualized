@@ -2,7 +2,8 @@
   The residual stream drawn as a metro line: one thick trunk from the embedding (bottom) to the
   unembedding (top). Each head and MLP is a station on its own coloured branch that peels off the trunk
   (read) and rejoins it at a "+" (write by addition), echoing the architecture diagram of
-  Elhage et al. 2021. A dashed line from L0H0 to L1H0 marks K-composition. A travelling dot shows where
+  Elhage et al. 2021. A dashed line from L0H0 to L1H0 marks K-composition in the hand-crafted model (the trained
+  models do not show it: H4 falsified), and the K-wire whenever it is cut. A travelling dot shows where
   the current step is. Click a station to jump to its first step.
 -->
 <script lang="ts">
@@ -65,10 +66,10 @@
       <text x={X + 62} y={Y[ms] - 2} class="lab" class:onlab={active === ms}>MLP {l}</text>
     {/if}
   {/each}
-  <!-- K-composition: layer-1 head 0 keys read what layer-0 head 0 wrote -->
-  {#if nL >= 2}
+  <!-- K-composition: layer-1 head 0 keys read what layer-0 head 0 wrote (hand-crafted model; any model with the wire cut) -->
+  {#if nL >= 2 && (app.modelId === "handcrafted" || app.kwire !== null)}
     <path d="M 34 {Y.L0attn - 18} C 4 {Y.L0attn - 90}, 4 {Y.L1attn + 60}, 34 {Y.L1attn + 6}" class="kcomp" class:cut={app.kwire !== null} />
-    <text x="6" y={(Y.L0attn + Y.L1attn) / 2 + 30} class="klab" transform="rotate(-90 12 {(Y.L0attn + Y.L1attn) / 2 + 30})">K-composition</text>
+    <text x="6" y={(Y.L0attn + Y.L1attn) / 2 + 30} class="klab" transform="rotate(-90 12 {(Y.L0attn + Y.L1attn) / 2 + 30})">{app.modelId === "handcrafted" ? "K-composition" : "K-wire (cut)"}</text>
   {/if}
 
   <g class="stn" class:on={active === "embed"} role="button" tabindex="0" onclick={() => go("embed")} onkeydown={(e) => e.key === "Enter" && go("embed")}>
