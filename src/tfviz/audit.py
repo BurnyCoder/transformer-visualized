@@ -505,7 +505,12 @@ def phase_audit(force: bool = False, **_) -> dict:
     os.environ["TFVIZ_DEVICE"] = "cpu"  # the audit never uses the GPU
     from tfviz.audit_checks import phase_checks
 
-    out = {"cpu_drift": cpu_drift_check()["pass"], "recompute": phase_recompute()["hypotheses_agree"]}
+    if not cpu_drift_check()["pass"]:
+        # prespec: CPU evaluations that fail the drift check are not comparable with the GPU ones. Stop here, so no
+        # figure, number or paper pooling them is produced; they must be re-evaluated on the GPU or kept out.
+        raise RuntimeError("CPU drift check failed (results/audit/cpu_drift.json): CPU-evaluated runs are not "
+                           "comparable with GPU-evaluated ones; see reports/audit/prespec.md")
+    out = {"cpu_drift": True, "recompute": phase_recompute()["hypotheses_agree"]}
     bootstrap_impl_check()
     phase_checks()
     return out

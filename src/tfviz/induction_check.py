@@ -122,14 +122,20 @@ def phase_induction_check(force: bool = False, runs: str | None = None, **_) -> 
     ids = runs.split(",") if runs else sorted(
         p.parent.name for p in RUNS.glob("*/final.safetensors")
         if p.parent.name.startswith(("ind_spans", "gram_", "main_s", "handcrafted", "abl_attnonly")))
-    res = {"split": {"spawn_key": list(SPLIT_KEY), "n": len(b), "sha256": data.tokens_hash(b.tokens)}}
+    from tfviz.paths import RESULTS
+
+    split = {"spawn_key": list(SPLIT_KEY), "n": len(b), "sha256": data.tokens_hash(b.tokens)}
+    res = {"split": split}
+    agg = RESULTS / "induction_check.json"
+    if runs and agg.exists():  # a subset rerun updates the aggregate instead of replacing it
+        old = json.loads(agg.read_text(encoding="utf-8"))
+        if old.get("split") == split:  # keep earlier verdicts only if they were measured on the same held-out split
+            res = old
     for rid in ids:
         model = model_from_weights(_arch_of(rid), RUNS / rid / "final.safetensors")
         r = check_model(model, b)
         _write_json(RUNS / rid / "eval_induction.json", r)
         res[rid] = r.get("verdict", {})
         log.info("%s: %s", rid, json.dumps(res[rid]))
-    from tfviz.paths import RESULTS
-
-    _write_json(RESULTS / "induction_check.json", res)
+    _write_json(agg, res)
     return res
