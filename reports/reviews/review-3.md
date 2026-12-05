@@ -7,6 +7,10 @@ post-hoc checks whose definitions and wording rules were committed before they w
 figures and web text. **No GPU was used:** all model work is CPU inference on the trained weights, and nothing was
 retrained.
 
+*Erratum pointer (added 2026-12-05):* a later independent audit, [review 4](review-4.md), revised some of the
+wording this review introduced (the sensitivity and out-of-distribution statements, the label of `gram_wide`). The
+findings below are left as written.
+
 ## Scope and method
 
 1. **Freeze.** SHA-256 of every results file before the audit (`results/audit/manifest_before.json`); raw results of the
@@ -31,7 +35,8 @@ retrained.
 5. **Citation audit.** Every cited source was opened and checked against the claim it supports; links were checked by
    `scripts/check_links.py`: of 166 external URLs, 164 load, 2 refuse automated
    clients (DOI landing pages, both resolvable in Crossref) and 0 are broken; 50 of
-   50 page anchors are found after fixing one (`results/audit/links.json`).
+   50 page anchors are found after fixing one (`results/audit/links_review3.json`, the run reported
+   here; later runs are in `links.json`).
 
 ## Findings
 

@@ -18,7 +18,7 @@
     "MLP0"
    ],
    "short": "which word this is",
-   "why": "Each of the 25 words gets its own pattern of six ±1 values with an even number of −1s. Any two different words then agree in at most 4 of the 6 places, so their dot product is at most 2, while a word with itself gives 6. That gap is what lets later parts test 'same word?' (6) against 'different word' (≤ 2). <bos> gets all zeros, so copying it writes nothing."
+   "why": "Each of the 25 tokens other than <bos> (24 words and the full stop) gets its own pattern of six ±1 values with an even number of −1s. Any two different words then agree in at most 4 of the 6 places, so their dot product is at most 2, while a word with itself gives 6. That gap is what lets later parts test 'same word?' (6) against 'different word' (≤ 2). <bos> gets all zeros, so copying it writes nothing."
   },
   {
    "name": "position",

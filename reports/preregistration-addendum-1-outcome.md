@@ -26,8 +26,10 @@ attributed to data and/or architecture. Comparing the four cells tells which fac
 - In the attention-only + shortformer column, it forms neither on random spans (0/5) nor on the grammar
   (0/3). Because that column changes two factors
   together (no MLPs, positions only in queries and keys), the design cannot say which of them prevents the circuit.
-- Exploratory: `gram_wide` (d_head 32) forms the circuit in 0/3
-  seeds, so narrow heads do not explain the grammar result. The distributed-circuit verdict passes in
+- Exploratory: `gram_wide` (d_model 64, d_head 32, d_mlp 128: model and head width both doubled or more) forms the
+  circuit in 0/3 seeds, so narrow heads or a narrow model do not
+  explain the grammar result. Its higher G is matched by `sens_d64` with 8-wide heads (paired difference
+  0.002 [0.000, 0.004], review 4), so it comes from model width rather than head width. The distributed-circuit verdict passes in
   4/5 A1 seeds and 0/5 A2 seeds.
 
 Per-seed numbers, the query-side cuts, duplicate-token scores and the post-hoc distance analysis are in

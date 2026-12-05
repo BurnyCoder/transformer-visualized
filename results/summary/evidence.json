@@ -1658,7 +1658,7 @@
       "textbook": 0
     },
     {
-      "arch": "main with wide heads (d_head 32)",
+      "arch": "main, wider (d_model 64, d_head 32, d_mlp 128)",
       "data": "grammar",
       "distributed": 0,
       "family": "gram_wide",

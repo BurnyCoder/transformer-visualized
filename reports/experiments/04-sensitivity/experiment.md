@@ -42,10 +42,16 @@ Per-run criteria, counted over all 21 sensitivity runs:
 - G stays high across the grid. Lowering the learning rate or halving the width lowers it in every paired seed;
   raising the learning rate or doubling the width raises it slightly in every paired seed (table above).
 - The textbook circuit appears in 2 of 21 runs: one at
-  lr × 3 and one with shortformer positions. The main-seed dissociation therefore holds across most of the grid but is
-  not a property of the architecture: it depends on the configuration.
-- The pilot chose the largest learning rate in its grid ([00-pilot](../00-pilot/experiment.md)). The run at lr × 3
-  shows that the grid edge matters for the mechanism.
+  lr × 3 and one with shortformer positions. The main-seed dissociation therefore holds across most of the grid, but
+  not in every run. Whether it depends on the configuration is not resolved with 3 seeds per variant: lr × 3 gives
+  1/3 vs 0/5 main seeds (two-sided Fisher exact p = 0.375), shortformer
+  positions 1/3 (p = 0.375), all sensitivity runs together
+  2/21 (p = 1.000) (audit 4, Y1).
+- The pilot chose the largest learning rate in its grid ([00-pilot](../00-pilot/experiment.md)). G depends on the
+  learning rate (the paired same-seed differences have the same sign in every seed); one textbook circuit at lr × 3
+  is consistent with the grid edge mattering for the mechanism as well, but does not show it.
+- Seed ranges of G, which matter with 3 seeds: lr ÷ 3 0.860–0.923, lr × 3 0.987–0.999, d_model 16
+  0.867–0.919, d_model 64 0.994–0.997, shortformer 0.972–0.995, p_rep 0.25 0.945–0.966, p_rep 0.75 0.968–0.970.
 
 Figure: [../../paper/figures/sensitivity.png](../../paper/figures/sensitivity.png). Paper: Section "Sensitivity" and
 Appendix G.4.
