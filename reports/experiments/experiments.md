@@ -33,7 +33,7 @@ standard positions come from the preregistered pilot (experiment 00).
 | network | layers | heads × d_head | d_model | MLP | training data (p_rep) | G (95% CI over seeds) | L_E | L_A | best layer-0 prev-token | best last-layer IS_gram | seeds |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | main | 2 | 2 × 8 | 32 | 64 ReLU | 0.5 | 0.981 [0.971, 0.990] | 0.128 | 0.907 | 0.317 | 0.615 | 5 |
-| wide heads (addendum 1) | 2 | 2 × 32 | 64 | 128 ReLU | 0.5 | 0.998 [0.995, 1.002] | 0.107 | 0.898 | 0.232 | 0.667 | 3 |
+| wider: d_model 64, d_head 32 (addendum 1) | 2 | 2 × 32 | 64 | 128 ReLU | 0.5 | 0.998 [0.995, 1.002] | 0.107 | 0.898 | 0.232 | 0.667 | 3 |
 | attention-only | 2 | 2 × 8 | 32 | none | 0.5 | 0.899 [0.875, 0.922] | 0.226 | 0.948 | 0.164 | 0.240 | 5 |
 | attention-only + shortformer (addendum 1) | 2 | 2 × 8 | 32 | none | 0.5 | 0.879 [0.834, 0.925] | 0.249 | 0.954 | 0.122 | 0.168 | 3 |
 | 1-layer | 1 | 2 × 8 | 32 | 64 ReLU | 0.5 | 0.857 [0.836, 0.878] | 0.276 | 0.970 | 0.070 | 0.592 | 5 |
@@ -59,11 +59,11 @@ circuit), A2 `ind_spans_attnonly_sf` falsified (0/5); details in [05-addendum1](
 
 | seed | G (bootstrap CI) | L_E | L0 prev-token (H0 / H1) | L1 IS_gram (H0 / H1) | heads selected on val | copying score | gain removed by mean-ablating the induction head | K-wire-cut drop |
 |---|---|---|---|---|---|---|---|---|
-| 0 | 0.981 [0.980, 0.983] | 0.127 | 0.08 / 0.13 | 0.33 / 0.48 | prev L0H1, induction L1H1 | 0.56 | 0.641 [0.633, 0.649] | -0.02 |
-| 1 | 0.987 [0.986, 0.989] | 0.120 | 0.13 / 0.56 | 0.93 / 0.13 | prev L0H1, induction L1H0 | 0.72 | 0.986 [0.984, 0.988] | 0.29 |
-| 2 | 0.984 [0.982, 0.985] | 0.124 | 0.31 / 0.04 | 0.27 / 0.63 | prev L0H0, induction L1H1 | 0.53 | 0.812 [0.807, 0.817] | 0.10 |
-| 3 | 0.968 [0.966, 0.970] | 0.143 | 0.05 / 0.19 | 0.14 / 0.26 | prev L0H1, induction L1H1 | 0.51 | 0.320 [0.316, 0.325] | 0.06 |
-| 4 | 0.983 [0.982, 0.984] | 0.125 | 0.09 / 0.40 | 0.33 / 0.78 | prev L0H1, induction L1H1 | 0.80 | 0.680 [0.675, 0.686] | 0.10 |
+| 0 | 0.981 [0.980, 0.983] | 0.127 | 0.083 / 0.131 | 0.33 / 0.48 | prev L0H1, induction L1H1 | 0.56 | 0.641 [0.633, 0.649] | -0.02 |
+| 1 | 0.987 [0.986, 0.989] | 0.120 | 0.127 / 0.559 | 0.93 / 0.13 | prev L0H1, induction L1H0 | 0.72 | 0.986 [0.984, 0.988] | 0.29 |
+| 2 | 0.984 [0.982, 0.985] | 0.124 | 0.307 / 0.042 | 0.27 / 0.63 | prev L0H0, induction L1H1 | 0.53 | 0.812 [0.807, 0.817] | 0.10 |
+| 3 | 0.968 [0.966, 0.970] | 0.143 | 0.051 / 0.190 | 0.14 / 0.26 | prev L0H1, induction L1H1 | 0.51 | 0.320 [0.316, 0.325] | 0.06 |
+| 4 | 0.983 [0.982, 0.984] | 0.125 | 0.094 / 0.396 | 0.33 / 0.78 | prev L0H1, induction L1H1 | 0.80 | 0.680 [0.675, 0.686] | 0.10 |
 
 ## Preregistered hypotheses
 
@@ -89,7 +89,7 @@ circuit), A2 `ind_spans_attnonly_sf` falsified (0/5); details in [05-addendum1](
 | 02 | Main model, 5 seeds | see table | [02-main](02-main/experiment.md) |
 | 03 | Baselines (1-layer, MLP-only), controls (no repeats), ablation (attention-only) | see table | [03-baselines-controls-ablations](03-baselines-controls-ablations/experiment.md) |
 | 04 | Sensitivity (lr, d_model, positions, p_rep) | done: textbook circuit in 2/21 runs | [04-sensitivity](04-sensitivity/experiment.md) |
-| 05 | Addendum 1: random spans and wide heads (preregistered control) | done: A1 supported, A2 falsified | [05-addendum1](05-addendum1/experiment.md) |
+| 05 | Addendum 1: random spans and a wider grammar model (preregistered control) | done: A1 supported, A2 falsified | [05-addendum1](05-addendum1/experiment.md) |
 | – | Independent audit (CPU; recomputation and checks X1–X6) | done: decisions agree | [review 3](../reviews/review-3.md) |
 
 ## Why these hyperparameters

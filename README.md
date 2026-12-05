@@ -4,7 +4,7 @@
 **An animated, interactive look inside a tiny two-layer transformer, where every number on screen is real.**
 
 **[Open the live visualization](https://burnycoder.github.io/transformer-visualized/)** · paper: [reports/paper.pdf](reports/paper.pdf) ·
-summary: [reports/summary.md](reports/summary.md) · models and data on [Hugging Face](https://huggingface.co/collections/BurnyCoder) ·
+summary: [reports/summary.md](reports/summary.md) · [models](https://huggingface.co/BurnyCoder/transformer-visualized-models) and [data](https://huggingface.co/datasets/BurnyCoder/transformer-visualized-data) on Hugging Face ·
 protocol: [preregistration](reports/preregistration.md) (git tag `prereg-v1`) and [addendum 1](reports/preregistration-addendum-1.md) (tag `prereg-addendum-1`)
 
 You type a short sentence, and the page shows step by step:
@@ -46,11 +46,14 @@ The design follows Anthropic's [A Mathematical Framework for Transformer Circuit
    - Detail: this is above a "grammar + copy a word that followed an earlier occurrence of the current word" oracle
      (0.869 on test; 0.871 on validation, the frozen yardstick). The no-repeat control gets
      G = 0.000, so the gain is learned in-context copying, not memorised sentences.
-2. **The textbook induction circuit mostly does not form on the grammar, and our induction score could not have shown it
-   if it had.**
+2. **The textbook induction circuit mostly does not form on the grammar, and the preregistered induction score alone
+   cannot tell an induction head from a grammar lookup there.**
    - Plain words: the classic circuit needs a layer-0 head that notes the previous word and passes it straight to a
-     layer-1 head's keys. Such a head appears in only 1 of 5 seeds. The hand-crafted
-     model shows the textbook version exactly.
+     layer-1 head's keys. A previous-token head (score ≥ 0.4) appears in only 1 of 5
+     seeds, and in none of them does cutting the selected layer-0 head from the selected layer-1 head's keys halve that
+     head's attention (H4(b): 0 of 5). The hand-crafted model has the circuit by
+     construction, and the full criterion (previous-token head plus key cut) detects it there and in 4 of 5 random-span
+     models (finding 3).
    - In 4 of 5 seeds a layer-1 head puts ≥ 0.4 of its attention on "the word after an
      earlier copy of the current word". In this grammar that word is always also an earlier word of the class that comes
      next, so this score cannot tell an induction head from a head that looks up a grammatically fitting earlier word:
@@ -59,46 +62,67 @@ The design follows Anthropic's [A Mathematical Framework for Transformer Circuit
    - Where two or more grammatical candidates compete (30% of copy positions), the 2-layer models keep
      G = 0.956 while 1-layer models fall to 0.731 and a pure class lookup gets
      0.222. So the 2-layer network as a whole uses information that tells the candidates apart (which
-     earlier sentence is being copied), but its single selected head does not show this consistently.
+     earlier sentence is being copied), but its single selected head does not show this consistently. Paired over
+     seeds, the 2-layer minus 1-layer difference in G is 0.225 [0.176, 0.274] on these positions and
+     0.124 [0.096, 0.152] on all copy positions (mean [95% t-interval], 5 seeds;
+     [audit 4](reports/reviews/review-4.md)).
    - Detail: preregistered H1 (previous-token head *and* induction head), H4 (direct K-composition) and H5 (copying
      OV ≥ 0.7) are falsified, falsified and falsified, while H2 (gain) and H3 (a layer-1 head is causally
      necessary) are supported and supported.
 3. **The same architecture does form the textbook circuit on random words (preregistered addendum 1).**
    - Trained on repeated spans of random words, our architecture forms it in 4 of 5 seeds
      (A1 supported). An attention-only model with shortformer positions forms it in 0 of 5
-     (A2 falsified): it has no previous-token head and finds the copy mainly through its *queries*
-     (a query-side cut of one layer-0 head removes 0.64, 0.77, 0.70, 0.70, 0.68 of its induction attention).
-   - So the grammar result reflects the data, which can be fitted without the textbook circuit, not an inability of the
-     architecture. Repeated random tokens are the standard *evaluation* probe for induction heads
+     (A2 falsified): it has no previous-token head. Cutting one layer-0 head from its queries removes
+     0.64, 0.77, 0.70, 0.70, 0.68 of its induction attention, more than the same cut on its keys
+     (0.03, 0.05, 0.41, 0.05, 0.01) in every seed; removing *all* of layer 0 removes more from the keys than from
+     the queries in two seeds (keys 0.05, 0.06, 0.64, 0.72, 0.02, queries 0.63, 0.76, 0.42, 0.20, 0.70).
+   - Same architecture, same held-out random spans: 4/5 vs 0/5 seeds form the circuit when trained on random spans
+     vs on the grammar (Fisher exact p = 0.048; 5 seeds per arm, so the evidence is modest). This points to the
+     data, which can be fitted without the textbook circuit, rather than to an inability of the architecture.
+     Repeated random tokens are the standard *evaluation* probe for induction heads
      ([Olsson et al. 2022](https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html#head-activation-evaluators);
      [ARENA 1.2](https://learn.arena.education/chapter1_transformer_interp/02_intro_mech_interp/2-finding-induction-heads/));
      here we train on them.
-4. **The mechanism depends on the training configuration (sensitivity runs).**
-   - The textbook circuit appears in 2 of 21
-     sensitivity runs on the grammar (sens_lrhigh_s2, sens_shortformer_s1). The preregistered pilot picked the largest learning rate in
-     its grid; lr × 3 gives G = 0.993 and lr ÷ 3 gives 0.890.
+4. **The textbook circuit can form on the grammar in a few other configurations (sensitivity runs).**
+   - It appears in 2 of 21 sensitivity runs
+     (sens_lrhigh_s2, sens_shortformer_s1) vs 0 of 5 main runs. These counts are too small to show that the mechanism depends on the
+     configuration (Fisher exact p = 1.000 for all sensitivity runs vs main; p = 0.375 for lr × 3).
+   - G does change with the learning rate: the preregistered pilot picked the largest learning rate in its grid;
+     lr × 3 gives G = 0.993 and lr ÷ 3 gives 0.890 (main 0.981).
 5. **The MLPs do much of the work (exploratory).**
-   - Mean-ablating MLP0 or MLP1 hurts copying more than ablating any single head, in every seed.
-   - Removing layer-0 attention alone from the layer-1 keys barely changes their attention (drops
+   - Mean-ablating MLP0 or MLP1 raises the loss on copy positions more than ablating any single head, in every seed.
+     These ablations also remove the MLPs' grammar lookup, so this is not evidence of a copying-specific role.
+   - Removing layer-0 attention alone from the layer-1 keys changes their attention little in most seeds (relative drops
      0.01, 0.32, 0.13, 0.09, 0.10). Also removing MLP0's output removes more (0.43, 0.74, 0.73, 0.44, 0.81 per seed), but
      not "most of it in every seed". Whether keys or queries matter more depends on how the cut is done
      ([paper, Appendix C](reports/paper.pdf)). Path patching would be the confirming test.
 6. **Simple baselines are stronger than preregistered.**
    - A 1-layer model reaches G = 0.857: a rigid grammar lets one-layer "skip-trigram" copying recover much
      of the gain.
-   - A position-only predictor reaches G = 0.070 (validation), which is why the MLP-only baseline is not exactly 0.
-7. **No model copies arbitrary token sequences.**
+   - A predictor that knows only the current word and its position, estimated by counting on 500,000 fresh training
+     sequences, reaches G = 0.070 on test (0.070 on validation), the same as the MLP-only
+     baseline (0.070). This is consistent with the MLP-only model using position, which the preregistered
+     bound for H6b did not allow for.
+7. **Grammar-trained models do not copy arbitrary token sequences.**
    - Copy accuracy on repeated random words is 0.055 (main) and 0.146
-     (hand-crafted); the Bayes-optimal reader for the training data gets only 0.025 there, so this probe is
-     outside what training rewards.
-   - On copies of shuffled sentences the models reach 0.177, while the Bayes-optimal reader copies
-     them almost perfectly (0.997): the models copy only grammatical continuations, more strictly than
-     optimal.
-8. **An independent audit reproduces every decision** ([review 3](reports/reviews/review-3.md)).
+     (hand-crafted). Models trained on random spans do copy held-out spans (top-1 0.97, A1).
+     These inputs have probability 0 under the grammar-training distribution (all scored positions; audit 4), so no
+     Bayes-optimal answer exists there; the closed-form predictor falls back to the grammar and gets 0.025.
+   - On copies of shuffled sentences the models reach 0.177. Here too the shuffled first sentence
+     already has probability 0 (97.6% of scored positions). The closed form, which takes earlier sentences
+     as given and keeps its copy hypotheses, copies them almost perfectly (0.997). The models copy
+     only grammatical continuations reliably.
+8. **Two independent audits reproduce every decision** ([review 3](reports/reviews/review-3.md),
+   [review 4](reports/reviews/review-4.md)).
    - A separate float64 numpy forward pass recomputes G, head scores, cuts and copying scores from the saved weights
      for 20 decision runs: the largest difference is 8e-05, the same heads are selected in
      20/20 runs, and the H1–H7 and A1/A2 decisions agree. It ran on the CPU; CPU and GPU
      evaluations differ by at most 1.1e-07.
+   - Audit 4 wrote the grammar, the Bayes predictor and the forward pass again from the preregistration text
+     and recomputed all 58 evaluated grammar runs and 15 random-span verdicts: largest
+     difference 3.6e-06, same heads in 58 runs, decisions all identical. Its pre-specified
+     checks also confirm that the data generator matches the Bayes reference (passed) and that no decision flips
+     when every threshold moves by ±0.05.
 
 ## Results at a glance (test set, preregistered)
 
@@ -110,7 +134,8 @@ copying pays. 0 = what the grammar alone gives; 1 = what a perfect, Bayes-optima
 | Bayes-optimal reader (reference) | 1 | 0.105 | 0.896 | – |
 | grammar + 1-word copying (IH oracle, reference) | 0.869 | 0.261 | 0.972 | – |
 | **2-layer transformer (main)** | **0.981 [0.971, 0.990]** | 0.128 | 0.907 | 5 |
-| 2-layer with wide heads, d_head 32 (addendum 1) | 0.998 [0.995, 1.002] | 0.107 | 0.898 | 3 |
+| 2-layer, wider: d_model 64, d_head 32, MLP 128 (addendum 1) | 0.998 [0.995, 1.002] | 0.107 | 0.898 | 3 |
+| 2-layer, d_model 64, d_head 8, MLP 128 (sensitivity) | 0.996 [0.991, 1.000] | 0.110 | 0.899 | 3 |
 | attention-only 2-layer (ablation) | 0.899 [0.875, 0.922] | 0.226 | 0.948 | 5 |
 | attention-only + shortformer positions (addendum 1) | 0.879 [0.834, 0.925] | 0.249 | 0.954 | 3 |
 | 1-layer (baseline) | 0.857 [0.836, 0.878] | 0.276 | 0.970 | 5 |
@@ -120,7 +145,9 @@ copying pays. 0 = what the grammar alone gives; 1 = what a perfect, Bayes-optima
 | untrained (control) | -1.662 [-1.690, -1.634] | 3.282 | 3.286 | 5 |
 | grammar only (bigram oracle, reference) | 0 | 1.298 | 1.233 | – |
 
-How to read it: CIs over seeds are 95% t-intervals; the hand-crafted row uses a cluster bootstrap over test sequences.
+How to read it: CIs over seeds are 95% t-intervals; with 3 seeds they are wide and can extend past G = 1 (seed ranges:
+wider 0.996–0.999, d_model 64 0.994–0.997). The hand-crafted row uses a cluster bootstrap over test
+sequences.
 Oracle rows are computed on the test split; the validation values frozen before training (bigram 1.297,
 IH 0.258, Bayes 0.103 on copy positions) are what H2 uses. All numbers are generated from `results/` by
 `uv run tfviz numbers`.
@@ -142,7 +169,7 @@ supported if ≥ 4/5 seeds pass and falsified if ≤ 2/5; H2, H6a and H6b compar
 | A2 | attention-only + shortformer forms it on random spans | **falsified** | 0/5 seeds (split-half check: 0/5) |
 
 ![Gain fraction G by model family](reports/paper/figures/gain_by_group.png)
-![Training curves: the gain and the head scores rise together](reports/paper/figures/training_curves.png)
+![Training curves: G and the layer-1 IS_gram rise together; the previous-token score rises later and only in some seeds](reports/paper/figures/training_curves.png)
 ![Audit check X1: on ambiguous copy positions 2-layer models keep their gain, 1-layer models and the class-lookup oracle do not](reports/paper/figures/class_lookup_check.png)
 ![Addendum 1: induction attention vs distance on random spans; two attention-only shortformer seeds attend only at intermediate distances](reports/paper/figures/spans_distance_check.png)
 ![Sensitivity runs: G for each variant](reports/paper/figures/sensitivity.png)
@@ -156,11 +183,11 @@ supported if ≥ 4/5 seeds pass and falsified if ≤ 2/5; H2, H6a and H6b compar
 | **Simplifications** | No LayerNorm and all biases frozen at zero, following the Framework paper's analytical simplifications (its own trained models used LayerNorm). So $W_{QK}=W_Q^\top W_K$, $W_{OV}=W_O W_V$, direct logit attribution and path expansion are exact. |
 | **Data** | An exact word-level bigram grammar. Each later sentence is, with $p=0.5$, a copy of an earlier one; inspired by the global-bigram + in-context-trigger data of [Bietti et al. 2023](https://arxiv.org/abs/2306.00802). |
 | **References** | Exact bigram oracle, closed-form Bayes-optimal predictor (checked against brute force), 1-token induction oracle (uniform over all earlier occurrences of the current token) |
-| **Metric** | $G = (L_E[\text{bigram}] - L_E[\text{model}]) / (L_E[\text{bigram}] - L_E[\text{Bayes}])$ on mask E, which depends on the prefix only, so it cannot be gamed |
+| **Metric** | $G = (L_E[\text{bigram}] - L_E[\text{model}]) / (L_E[\text{bigram}] - L_E[\text{Bayes}])$ on mask E. E depends only on the visible prefix, so no predictor beats the Bayes predictor on it in expectation (Gibbs' inequality, [Cover & Thomas 2006](https://doi.org/10.1002/047174882X), Thm 2.6.3); G ≤ 1 in expectation |
 | **Training** | AdamW, lr 0.003 (preregistered pilot, standard positions), 20k steps of fresh data, seeds 0–4 |
-| **Library** | [TransformerLens](https://github.com/TransformerLensOrg/TransformerLens) 3.9.0 (`HookedTransformer`; 4.0 removed it) |
+| **Library** | [TransformerLens](https://github.com/TransformerLensOrg/TransformerLens) 3.9.0 (`HookedTransformer`; 4.0 removed it, [PR #1759](https://github.com/TransformerLensOrg/TransformerLens/pull/1759)) |
 | **Analyses** | Full QK/OV circuits, OV-eigenvalue copying score, Q/K/V composition scores against a random baseline, zero/mean ablations, a K-composition wire cut, query/key input cuts, and a 36-term path expansion with frozen attention patterns and ReLU gates |
-| **Audit** | Pre-specified post-hoc checks X1–X6 ([reports/audit/prespec.md](reports/audit/prespec.md)) and an independent numpy recomputation of every decision (`uv run tfviz audit`, CPU) |
+| **Audit** | Two independent audits, each with checks pre-specified before they were computed: X1–X6 ([prespec.md](reports/audit/prespec.md), `uv run tfviz audit`) and Y0–Y8 ([prespec-2.md](reports/audit/prespec-2.md), `uv run tfviz audit4`), each with an independent float64 recomputation of every decision (CPU) |
 
 ## What is new
 
@@ -174,7 +201,9 @@ The [state-of-the-art review](reports/state-of-the-art-review.md) assessed 21 vi
 None covers all five; the best cover three ([Unfolded](https://github.com/isaacbitran/unfolded) and
 [Zack Proser's essay](https://zackproser.com/blog/the-attention-head)). This project covers all five on one model, at a scale
 where each full QK/OV circuit is a 26×26 matrix. It pairs a **trained** model with a **hand-crafted ground-truth** model of
-identical shape, which we found in no reviewed tool. Every displayed tensor is verified against TransformerLens.
+identical shape, which we found in no reviewed tool. The TypeScript forward pass (logits and every hooked activation) is
+unit-tested against TransformerLens fixtures to 1e-8; composition scores are tested against the Python analysis to 1e-6,
+and the path expansion is checked to sum to the logits.
 
 ## Architecture
 
@@ -244,10 +273,12 @@ resumed:
 Phases that run only when named:
 - `uv run tfviz pilot`: once, before training (its result, `results/pilot.json`, is committed).
 - `uv run tfviz publish-hf`: uploads to Hugging Face.
+- `uv run tfviz audit4`: independent audit 4 (CPU): a second from-the-text recomputation of every decision and the
+  pre-specified checks Y0–Y8 ([prespec-2.md](reports/audit/prespec-2.md); results in `results/audit/audit4/`).
 
 ## Install and use
 
-Requirements: [uv](https://docs.astral.sh/uv/), Node 22+ (web app), optionally an NVIDIA GPU. CPU also works: the model has
+Requirements: [uv](https://docs.astral.sh/uv/), Node 22.12+ (web app; Vite 8 and Vitest 5 need it; CI uses Node 24), optionally an NVIDIA GPU. CPU also works: the model has
 about 15k parameters.
 
 ```bash
@@ -275,7 +306,7 @@ in total. Full table: [reports/planned-runs.md](reports/planned-runs.md). Experi
 | ablation | attention-only 2-layer; per-head zero/mean ablations; K-composition wire cut; path terms | 5 |
 | controls | trained without repeated sentences; untrained random init | 5 each |
 | sensitivity | lr ×1/3 and ×3, d_model 16 and 64, shortformer positions, p_rep 0.25 and 0.75 | 3 each |
-| addendum 1 | random spans × {main, attention-only + shortformer}; grammar × attention-only + shortformer; grammar × wide heads | 5, 5, 3, 3 |
+| addendum 1 | random spans × {main, attention-only + shortformer}; grammar × attention-only + shortformer; grammar × wider model (d_model 64, d_head 32, MLP 128) | 5, 5, 3, 3 |
 
 ## Repository layout
 
@@ -285,7 +316,8 @@ in total. Full table: [reports/planned-runs.md](reports/planned-runs.md). Experi
 | `src/tfviz/grammar.py`, `data.py`, `oracles.py`, `metrics.py` | data, reference predictors, statistics |
 | `src/tfviz/model.py`, `handcrafted.py`, `train.py`, `runner.py` | models, training, orchestration |
 | `src/tfviz/circuits.py`, `ablations.py`, `evaluate.py`, `analyze.py`, `explore.py`, `induction_check.py` | analyses and hypothesis decisions |
-| `src/tfviz/audit.py`, `audit_forward.py`, `audit_checks.py` | independent audit: numpy forward pass, recomputation, checks X1–X6 |
+| `src/tfviz/audit.py`, `audit_forward.py`, `audit_checks.py` | independent audit 3: numpy forward pass, recomputation, checks X1–X6 |
+| `src/tfviz/audit_indep.py`, `audit4_checks.py` | independent audit 4: grammar, Bayes predictor and float64 forward pass written again from the preregistration, recomputation, checks Y0–Y8 |
 | `src/tfviz/figures.py`, `numbers.py`, `export_web.py`, `hf.py`, `cli.py` | outputs, publishing, CLI |
 | `tests/` | pytest suite |
 | `web/` | Svelte 5 web app (`web/src/lib/model/` is the TypeScript transformer) with vitest and Playwright tests |
@@ -295,8 +327,8 @@ in total. Full table: [reports/planned-runs.md](reports/planned-runs.md). Experi
 
 ## Technologies
 
-Python 3.12, uv, PyTorch 2.14 (CUDA 13.0), TransformerLens 3.9.0, NumPy, SciPy, safetensors, TensorBoard, Matplotlib,
-Typst; Svelte 5, Vite 8, TypeScript 6, D3 (scales), KaTeX, Vitest, Playwright; GitHub Actions and Pages; Hugging Face Hub.
+Python 3.12, uv, PyTorch (2.14 with CUDA 13.0 on Windows, where all models were trained; 2.15 CPU wheels on Linux CI), TransformerLens 3.9.0, NumPy, SciPy, safetensors, TensorBoard, Matplotlib,
+Typst; Svelte 5, Vite 8, TypeScript 6, D3 modules (scale, shape, interpolate, scale-chromatic), KaTeX, Vitest, Playwright; GitHub Actions and Pages; Hugging Face Hub.
 
 ## To do
 
@@ -305,7 +337,7 @@ Typst; Svelte 5, Vite 8, TypeScript 6, D3 (scales), KaTeX, Vitest, Playwright; G
 - [x] Web app with verified TypeScript forward pass, KV cache, circuits, tour; GitHub Pages
 - [x] Pilot and the main seed-0 run
 - [x] Seeds 1–4, baselines, controls, ablations, sensitivity runs, preregistration addendum 1
-- [x] Independent audit (CPU) with pre-specified checks; reviews 1–3
+- [x] Two independent audits (CPU) with pre-specified checks; reviews 1–4
 - Next:
   - path patching of layer-0 attention → MLP0 → layer-1 keys in the trained models;
   - separate attention-only from shortformer positions on random spans (the addendum changes both together);

@@ -2,7 +2,7 @@
 
 **Project:** transformer-visualized · **Author:** Libor "Burny" Burian · **Date:** 2026-12-02 · **Sources accessed:** 2026-12-02
 
-**Scope.** This review covers the theory and prior results that the project reuses. The project is an animated, interactive view of a tiny 2-layer transformer (attention + MLP per layer, no LayerNorm, zero biases, `d_model=32`, 2 heads per layer, `d_head=8`, `d_mlp=64`, 26-word toy grammar, `n_ctx=24`). It includes a trained model (TransformerLens 3.9.0) and a hand-crafted model with a previous-token head, an induction head and a grammar MLP. For each source the review gives what it is, the math or claims we reuse, and how the project uses it. Existing visualizers are covered separately in [state-of-the-art-review.md](state-of-the-art-review.md).
+**Scope.** This review covers the theory and prior results that the project reuses. The project is an animated, interactive view of a tiny 2-layer transformer (attention + MLP per layer, no LayerNorm, zero biases, `d_model=32`, 2 heads per layer, `d_head=8`, `d_mlp=64`, 26-token toy grammar, `n_ctx=24`). It includes a trained model (TransformerLens 3.9.0) and a hand-crafted model with a previous-token head, an induction head and a grammar MLP. For each source the review gives what it is, the math or claims we reuse, and how the project uses it. Existing visualizers are covered separately in [state-of-the-art-review.md](state-of-the-art-review.md).
 
 **Notation warning (read first).**
 - The Framework paper uses column vectors: $W_E \in \mathbb{R}^{d_{model}\times n_{vocab}}$, $W_Q, W_K, W_V \in \mathbb{R}^{d_{head}\times d_{model}}$, $W_O \in \mathbb{R}^{d_{model}\times d_{head}}$, $W_U \in \mathbb{R}^{n_{vocab}\times d_{model}}$ ([Framework §Notation](https://transformer-circuits.pub/2021/framework/index.html#variable-definitions)).
@@ -465,7 +465,7 @@ Conclusion: the virtual heads matter little in that model.
 - Every source was opened on 2026-12-02, through WebFetch/WebSearch, raw HTML via `curl`, the GitHub API (`gh api`), PyPI JSON, and full-text arXiv HTML/PDF.
 - Seven research subagents first extracted each source with verbatim quotes.
 - I then independently re-checked these:
-  - all 11 arXiv IDs cited here: titles, first authors, submission dates and comments, from the abs-page metadata;
+  - all 11 arXiv IDs cited here as of 2026-12-02 (sections added later were checked by the audits, reviews 3–4): titles, first authors, submission dates and comments, from the abs-page metadata;
   - every GitHub license and redirect cited here;
   - the TransformerLens release dates, the migration-guide sentences, `attn_scale` / `initializer_range` / bias creation, and `detect_head`'s `to_tokens` and `n_ctx` assertions in the v3.9.0 source;
   - the ARENA `tests.py` baseline assertion and ARENA page anchors;
@@ -473,7 +473,7 @@ Conclusion: the virtual heads matter little in that model.
   - key Framework sentences: virtual weights, bias folding, LayerNorm merging, "10 out of 12 heads", "subtract off the empirical expected amount", the errata text, and model details;
   - Olsson's date, the ICL-score definition, "somewhat arbitrarily", "2.5 to 5 billion tokens", the one-layer sentence, and the "mainly correlational evidence" sentence;
   - Adhikari's §4.3.3 composition-ablation passage.
-- Every URL in both reports returned HTTP 200 (71 distinct URLs; the only exception is an ACM DOI page in the state-of-the-art review, which blocks automated clients).
+- On 2026-12-02 every URL in both reports returned HTTP 200 (71 distinct URLs at the time; the repo-wide link check `scripts/check_links.py` now covers all of them; the only exception is an ACM DOI page in the state-of-the-art review, which blocks automated clients).
 
 **Verified only indirectly or with caveats.**
 - **Framework equations that exist only as images:** the path expansions in §1.6 and §1.8, the term-importance numbers in §1.11 and the copying histogram. They were transcribed by a subagent that extracted and read the PNGs; I did not re-read the images myself.
@@ -515,7 +515,7 @@ Added 2026-12-02, after the main results, to design the control experiment in
     Q-composition), "isn't available to the models we study here, since they do not add positional information into
     the residual stream".
 - **ARENA ch. 1.2 `attn_only_2L_half`**
-  ([solutions.py](https://raw.githubusercontent.com/callummcdougall/ARENA_3.0/main/chapter1_transformer_interp/exercises/part2_intro_to_mech_interp/solutions.py)):
+  ([solutions.py](https://raw.githubusercontent.com/ARENA-education/ARENA_materials/main/chapter1_transformer_interp/exercises/part2_intro_to_mech_interp/solutions.py)):
   - Model: attention-only, no LayerNorm, no biases, shortformer positions (which ARENA says make induction heads form
     "2-3 times earlier"), d_model 768, n_ctx 2048.
   - ARENA names 0.7 as the previous-token head and notes that 0.4 also uses previous-token information (ablating it
@@ -556,8 +556,8 @@ Added 2026-12-02, after the main results, to design the control experiment in
   - The 32-dimensional stream must hold token, position and previous-token information. With one-hot features that
     would be ≈ 76 dimensions; with distributed codes it fits (the hand-crafted model uses 6 + 4 + 6 dimensions), at the
     cost of interference.
-  - The audit later found that wide heads (d_head 32, `gram_wide`) do not form the textbook circuit on the grammar
-    either, so width alone does not explain the grammar result.
+  - The audit later found that a wider model (d_model 64, d_head 32, d_mlp 128, `gram_wide`) does not form the
+    textbook circuit on the grammar either, so width alone does not explain the grammar result.
 - **Other implementations of in-context copying:**
   - n-gram heads (Akyürek et al. 2024, [arXiv 2401.12973](https://arxiv.org/abs/2401.12973));
   - concept induction heads (Feucht et al. 2025, [arXiv 2504.03022](https://arxiv.org/abs/2504.03022));
@@ -566,5 +566,5 @@ Added 2026-12-02, after the main results, to design the control experiment in
 
 **How this project uses it.** The control experiment trains our architecture, and the canonical attention-only +
 shortformer architecture, on repeated random spans with no grammar, in a 2×2 design with the grammar runs, plus a
-wide-head (d_head 32) variant. The circuit analysis now includes previous-token attention summed over heads,
+wider variant (d_model 64, d_head 32, d_mlp 128). The circuit analysis now includes previous-token attention summed over heads,
 duplicate-token attention (pointer arithmetic) and query-side cuts.

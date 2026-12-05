@@ -155,7 +155,7 @@ GLOSSARY = [
      "precise": "With attention patterns (and here also ReLU on/off gates) frozen, logits = W_U(1+M1)(1+A1)(1+M0)(1+A0)x0 "
                 "expands into 36 exactly additive terms. Two-head terms are virtual heads. Freezing the gates is our "
                 "extension of the paper's attention-only expansion; that frozen ReLU gates give the exact local affine "
-                "map is known (Balestriero & Baraniuk 2018, arXiv 1805.06576).", "link": f"{FW}#path-expansion-of-logits"},
+                "map is known (Balestriero & Baraniuk 2018, ICML, proceedings.mlr.press/v80/balestriero18b).", "link": f"{FW}#path-expansion-of-logits"},
     {"term": "direct logit attribution", "group": "circuits",
      "plain": "How much each part's write pushes up the score of a particular next word.",
      "precise": "For component c with write w_c at a position, its contribution to word v's logit is w_c · W_U[:, v]. "
@@ -169,7 +169,7 @@ GLOSSARY = [
      "plain": "Switching a part off to see what breaks. 'Zero' removes its output; 'mean' replaces it with its average "
               "output, keeping typical values but removing input-specific information.",
      "precise": "Replace a head's z (or an MLP's output) by 0 or by its per-position mean over 2,000 validation sequences. "
-                "Mean ablation as in Wang et al. 2022 (IOI).", "link": "https://arxiv.org/abs/2211.00593"},
+                "Mean ablation as in Wang et al. 2023 (IOI, ICLR 2023).", "link": "https://arxiv.org/abs/2211.00593"},
     {"term": "K-composition wire cut", "group": "experiments",
      "plain": "Removing one layer-0 head's write only from what one layer-1 head's keys see, to test whether the "
               "layer-1 head relies on it.",
@@ -191,13 +191,15 @@ GLOSSARY = [
      "precise": "Exact posterior over 'fresh' vs 'copy of earlier sentence j' given the visible prefix. It defines G = 1. "
                 "π is its belief that the current sentence is a copy."},
     {"term": "IH oracle", "group": "evaluation",
-     "plain": "Grammar plus 'copy whatever followed the last occurrence of this word'.",
+     "plain": "Grammar plus 'copy what followed an earlier occurrence of this word', each earlier occurrence equally likely.",
      "precise": "λ_class · uniform over followers of earlier occurrences of x_t + (1 − λ) · bigram, with λ fitted on validation data."},
     {"term": "masks E, F, S1, A", "group": "evaluation",
      "plain": "Groups of positions used for scoring. E: copying clearly pays. F: copying would be a mistake. S1: the first "
               "sentence (grammar only). A: everything.",
-     "precise": "E: π_t ≥ 0.9 and the grammar is not deterministic. F: at least one finished sentence and π_t ≤ 0.1. "
-                "S1: no finished sentence yet. All depend only on the prefix, so they cannot be gamed."},
+     "precise": "E: π_t ≥ 0.9. F: at least one finished sentence and π_t ≤ 0.1. S1: no finished sentence yet. E, F and "
+                "S1 also require the grammar's next-word distribution to be non-deterministic (H_t > 0). All depend only "
+                "on the prefix, so on each mask no predictor beats the Bayes-optimal one in expected loss (Gibbs' "
+                "inequality)."},
     {"term": "gain fraction G", "group": "evaluation",
      "plain": "The share of the possible improvement from copying that a model achieves: 0 = grammar alone, 1 = perfect "
               "reader. It can be negative for a model worse than the grammar.",
@@ -219,8 +221,8 @@ GLOSSARY = [
      "plain": "The same network with random starting weights, before any learning. It shows what training changed.",
      "precise": "TransformerLens default initialisation, seeds 0–4."},
     {"term": "training step and checkpoint", "group": "experiments",
-     "plain": "One update of the weights on a batch of 256 sentences. A checkpoint is a saved copy of the weights during training.",
-     "precise": "20,000 steps per run; 16 of about 40 log-spaced checkpoints are on the page (training-step slider)."},
+     "plain": "One update of the weights on a batch of 256 training sequences (24 tokens each). A checkpoint is a saved copy of the weights during training.",
+     "precise": "20,000 steps per run; 16 of the 38 log-spaced checkpoints are on the page (training-step slider)."},
 ]
 
 

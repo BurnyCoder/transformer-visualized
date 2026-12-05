@@ -33,14 +33,15 @@ def masked_mean(nll: np.ndarray, mask: np.ndarray) -> float:
 
 def cluster_bootstrap(
     sums: dict[str, tuple[np.ndarray, np.ndarray]],
-    statistic: Callable[[dict[str, float]], float],
+    statistic: Callable[[dict], float | np.ndarray],
     B: int = BOOTSTRAP_B,
     seed: int = 0,
     chunk: int = 250,
 ) -> tuple[float, float, float]:
     """Point estimate and 95% percentile CI of `statistic` under resampling of sequences.
 
-    `statistic` must be elementwise arithmetic (it receives arrays of resampled means). `sums` maps a name to
+    `statistic` is called once on the full-sample means (floats) and then on arrays of resampled means, so it must
+    be elementwise arithmetic. `sums` maps a name to
     per-sequence (sum, count) arrays that share the same sequences, so joint
     statistics (e.g. G, which combines model, bigram and Bayes losses on identical sequences) keep
     their pairing. Resampling uses multinomial counts in chunks to bound memory.

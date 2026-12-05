@@ -124,7 +124,7 @@ export const STEPS: Step[] = [
   {
     id: "embed", kind: "embed", station: "embed",
     title: "Each token looks up a vector",
-    see: "On the stage: the whole embedding matrix W_E (26 words × 32 numbers) with the followed word's row outlined, and that row copied out as the word's vector.",
+    see: "On the stage: the whole embedding matrix W_E (26 tokens × 32 numbers) with the followed word's row outlined, and that row copied out as the word's vector.",
     intuition: "Every token id selects one row of the embedding matrix W_E: a list of 32 numbers that represents the word. Same word, same vector, wherever it appears.",
     math: String.raw`x_i^{\text{tok}} = W_E[t_i],\qquad W_E \in \mathbb{R}^{26\times 32}`,
     detail: "In the hand-crafted model dims 0–5 hold a 6-bit 'barcode' of the word. Dim 30 is 1 for every word: the model has no bias terms (like the paper, all biases are zero), and a dimension that is always 1 lets later weights add fixed amounts, exactly what a bias would do. Dim 31 is 5 only for <bos>, so heads can find the start token and use it as a resting place. All other dims start at 0 and are filled by later layers: see 'What the 32 numbers mean' below the explanation.",

@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import statistics
 
 from tfviz.paths import DOCS, ORACLES, RESULTS, ROOT, SUMMARY
 
@@ -37,11 +38,14 @@ def _lst(v, nd=2) -> str:
 def collect_audit(n: dict[str, str]) -> None:
     """Keys from the independent audit (results/audit/*.json, written by `tfviz audit`); prefix `au_`."""
     A = RESULTS / "audit"
-    if (A / "links.json").exists():  # written by scripts/check_links.py (external-link audit)
-        lk = json.loads((A / "links.json").read_text(encoding="utf-8"))
-        n["links_n"], n["links_ok"] = str(lk["n_urls"]), str(lk["ok"])
-        n["links_refused"], n["links_broken"] = str(lk["refused"]), str(lk["broken"])
-        n["anchors_n"], n["anchors_ok"] = str(lk["anchors_checked"]), str(lk["anchors_found"])
+    # links.json: the latest run of scripts/check_links.py; links_review3.json: the run review 3 reported (frozen copy)
+    for fname, pre in (("links.json", "links"), ("links_review3.json", "r3_links")):
+        if (A / fname).exists():
+            lk = json.loads((A / fname).read_text(encoding="utf-8"))
+            n[f"{pre}_n"], n[f"{pre}_ok"] = str(lk["n_urls"]), str(lk["ok"])
+            n[f"{pre}_refused"], n[f"{pre}_broken"] = str(lk["refused"]), str(lk["broken"])
+            n[f"{pre}_anchors_n"], n[f"{pre}_anchors_ok"] = str(lk["anchors_checked"]), str(lk["anchors_found"])
+    n["anchors_n"], n["anchors_ok"] = n.get("links_anchors_n", "pending"), n.get("links_anchors_ok", "pending")
     if (A / "cpu_drift.json").exists():
         d = json.loads((A / "cpu_drift.json").read_text(encoding="utf-8"))
         n["au_cpu_drift_max"] = f"{max(d['val']['max_abs'], d['test']['max_abs']):.1e}"
@@ -138,6 +142,96 @@ def collect_audit(n: dict[str, str]) -> None:
     n["l0_isgram_range"] = f"{min(v):.2f}–{max(v):.2f}"
 
 
+def collect_train_time(n: dict[str, str]) -> None:
+    """Wall-clock minutes per training run, parsed from each run's train.log line "<run> done in <s>s"."""
+    secs = [int(m.group(1)) for p in (RESULTS / "runs").glob("*/train.log")
+            if (m := re.search(r"done in (\d+)s", p.read_text(encoding="utf-8")))]
+    if secs:
+        n["train_minutes_median"] = f"{statistics.median(secs) / 60:.1f}"
+        n["train_minutes_range"] = f"{min(secs) / 60:.1f}–{max(secs) / 60:.1f}"
+        n["train_n_logs"] = str(len(secs))
+
+
+def _sci(x: float) -> str:
+    """Scientific notation with one decimal, e.g. 3.6e-06."""
+    return f"{x:.1e}"
+
+
+def collect_audit4(n: dict[str, str]) -> None:
+    """Keys from independent audit 4 (results/audit/audit4/*.json, `tfviz audit4`, prespec-2); prefix `a4_`."""
+    A4 = RESULTS / "audit" / "audit4"
+    before, after = RESULTS / "audit" / "manifest_before_audit4.json", RESULTS / "audit" / "manifest_after_audit4.json"
+    if before.exists() and after.exists():  # which stored results (outside results/audit) audit 4 changed
+        m0, m1 = (json.loads(f.read_text(encoding="utf-8")) for f in (before, after))
+        changed = sorted(k for k in m1 if m0.get(k) != m1[k])
+        n["a4_manifest_n"], n["a4_manifest_changed"] = str(len(m1)), ", ".join(f"`{k}`" for k in changed) or "none"
+    if (A4 / "recompute.json").exists():
+        r = json.loads((A4 / "recompute.json").read_text(encoding="utf-8"))
+        s = r["summary"]
+        n["a4_n_runs"], n["a4_runs_ok"], n["a4_heads_equal"] = str(s["n_runs"]), str(s["runs_within_tolerance"]), str(s["heads_equal"])
+        n["a4_max_point"], n["a4_max_ci"], n["a4_oracle_max"] = _sci(s["max_point_diff"]), _sci(s["max_ci_diff"]), _sci(s["oracle_max_diff"])
+        n["a4_span_runs"], n["a4_span_equal"], n["a4_span_max"] = str(s["span_runs"]), str(s["span_verdicts_equal"]), _sci(s["span_max_diff"])
+        n["a4_decisions"] = "all identical" if s["decisions_equal"] else "DIFFERENT"
+        n["a4_hashes"] = f"{sum(r['split_hashes_match_prereg'].values())}/{len(r['split_hashes_match_prereg'])}"
+    if not (A4 / "checks.json").exists():
+        return
+    c = json.loads((A4 / "checks.json").read_text(encoding="utf-8"))
+    n["a4_y0_n"], n["a4_y0_problems"] = str(c["Y0"]["n_runs_checked"]), str(len(c["Y0"]["problems"]) + len(c["Y0"]["missing"]))
+    fi = c["Y1"]["fisher"]
+    for key, k in (("1_A1_vs_main_textbook_on_grammar", "tb"), ("2_A1_vs_main_H1", "h1"), ("3_sens_lrhigh_vs_main", "lrhigh"),
+                   ("4_sens_shortformer_vs_main", "sf"), ("5_all_sensitivity_vs_main", "sens"), ("6_A1_vs_main_on_heldout_spans", "spans")):
+        n[f"a4_p_{k}"] = _f(fi[key]["p"], 3)
+        n[f"a4_count_{k}"] = f"{fi[key]['a']}/{fi[key]['n1']} vs {fi[key]['b']}/{fi[key]['n2']}"
+    for key, v in c["Y1"]["paired_G"].items():
+        n[f"a4_dG_{key}"] = f"{_f(v['mean'])} [{_f(v['ci95'][0])}, {_f(v['ci95'][1])}]"
+    n["a4_frac_E_amb"] = _f(c["Y1"]["frac_E_ambiguous"], 2)
+    y2 = c["Y2"]
+    n["a4_y2_flips"] = ", ".join(y2["threshold_sensitive"]) or "none"
+    for d in ("-0.05", "+0.00", "+0.05"):
+        for h, v in y2["shifted"][d].items():
+            n[f"a4_y2_{h}_{'m' if d.startswith('-') else 'p' if d != '+0.00' else '0'}"] = str(v["n_pass"])
+    for crit, vals in y2["margins"].items():
+        n[f"a4_margin_{crit}"] = ", ".join(f"{v:+.3f}" for v in vals.values())
+    y3 = c["Y3"]
+    n["a4_y3_n"], n["a4_y3_same"] = str(y3["n"]), str(min(y3["prev_same"], y3["induction_same"]))
+    n["a4_y3_main_margin"] = _f(y3["main_min_margin"])
+    y4 = c["Y4"]
+    for sp in ("test", "fresh"):
+        for m in ("E", "A"):
+            d = y4[sp][m]
+            n[f"a4_D_{sp}_{m}"] = f"{_f(d['D'], 4)} [{_f(d['ci95'][0], 4)}, {_f(d['ci95'][1], 4)}]"
+    fr = y4["frequencies"]
+    n["a4_copy_rate"] = f"{_f(fr['copy_rate'], 4)} [{_f(fr['copy_rate_ci95'][0], 4)}, {_f(fr['copy_rate_ci95'][1], 4)}]"
+    n["a4_n_slots"], n["a4_min_chi2_p"], n["a4_n_chi2"] = f"{fr['n_slots']:,}", _f(fr["min_chi2_p"], 3), str(len(fr["chi2_p"]))
+    n["a4_y4"] = "passed" if y4["pass"] else "FAILED"
+    for name, k in (("ood_rand", "rand"), ("ood_shuffled", "shuf")):
+        y5 = c["Y5"][name]
+        n[f"a4_zero_{k}"] = f"{100 * y5['share_zero_probability_prefix']:.1f}%"
+        n[f"a4_cf_top1_{k}"], n[f"a4_bigram_top1_{k}"] = _f(y5["closed_form_top1"]), _f(y5["bigram_row_top1"])
+    n["a4_y6_n"] = str(c["Y6"]["n_flags"])
+    n["a4_y6_list"] = "; ".join(f"{x['family']} {x['metric']}" for x in c["Y6"]["flags"])
+    y7 = c["Y7"]
+    n["a4_prev_nobos_seeds"] = _lst([v["without_bos_entry"] for v in y7["prev_without_bos"].values()], 3)
+    n["a4_prev_nobos_pass"], n["a4_prev_bos_pass"] = str(y7["n_main_prev_pass_without"]), str(y7["n_main_prev_pass_with"])
+    iso = y7["isrand"]
+    n["a4_isrand_main_narrow"] = _lst([iso[f"main_s{i}"]["narrow_max"] for i in range(5)], 3)
+    n["a4_isrand_main_broad"] = _lst([iso[f"main_s{i}"]["broad_max"] for i in range(5)], 3)
+    n["a4_isrand_hc_narrow"], n["a4_isrand_hc_broad"] = _f(iso["handcrafted"]["narrow_max"]), _f(iso["handcrafted"]["broad_max"])
+    # Seed min-max of every family metric (Y6: shown next to t-intervals with n = 3).
+    from tfviz.analyze import group_of, load_evals
+
+    get = {"G": lambda e: e["G"]["mean"], "isgram": lambda e: max(e["scores"]["induction_gram"][-1]),
+           "prev": lambda e: max(e["scores"]["prev_token"][0]), "isrand": lambda e: max(e["scores"]["induction_rand"][-1]),
+           "ood_rand_top1": lambda e: e["ood"]["rand_second_copy_top1"], "ood_shuffled_top1": lambda e: e["ood"]["shuffled_copy_top1"]}
+    fams: dict[str, list[dict]] = {}
+    for rid, e in load_evals("test").items():
+        fams.setdefault(group_of(rid), []).append(e)
+    for fam, es in fams.items():
+        for m, f in get.items():
+            v = [f(e) for e in es]
+            n[f"{fam}_{m}_range"] = f"{_f(min(v))}–{_f(max(v))}"
+
+
 def collect_data_facts(n: dict[str, str]) -> None:
     """Facts about the grammar and the test split (sentence counts per context, vocabulary), from code and data."""
     import numpy as np
@@ -230,7 +324,10 @@ def collect() -> dict[str, str]:
                 n[f"ic_{fam}_{k}"] = _f(sum(vals) / len(vals), 2) if vals else "—"
     pb = RESULTS / "exploratory_position_bigram.json"
     if pb.exists():
-        n["posbigram_G"] = _f(json.loads(pb.read_text(encoding="utf-8"))["G_val"])
+        pbj = json.loads(pb.read_text(encoding="utf-8"))
+        n["posbigram_G"] = _f(pbj["G_val"])
+        if "G_test" in pbj:  # written since audit 4 (Y8)
+            n["posbigram_G_test"] = _f(pbj["G_test"])
     ex_p = RESULTS / "exploratory.json"
     if ex_p.exists():
         ex = json.loads(ex_p.read_text(encoding="utf-8"))
@@ -279,7 +376,8 @@ def collect() -> dict[str, str]:
         n[f"run_{rid}_G"] = _ci(e["G"])
         for m in ("E", "A", "F", "S1"):
             n[f"run_{rid}_loss_{m}"] = _f(e["losses"][m]["mean"])
-        n[f"run_{rid}_prev"] = " / ".join(_f(x, 2) for x in e["scores"]["prev_token"][0])
+        # three decimals: printed next to the 0.4 threshold, 2 decimals would show main_s4's 0.3965 as "0.40" (audit 4, Y2)
+        n[f"run_{rid}_prev"] = " / ".join(_f(x, 3) for x in e["scores"]["prev_token"][0])
         n[f"run_{rid}_isgram"] = " / ".join(_f(x, 2) for x in e["scores"]["induction_gram"][-1])
         n[f"run_{rid}_isrand"] = " / ".join(_f(x, 2) for x in e["scores"]["induction_rand"][-1])
         n[f"run_{rid}_ood_rand"] = _f(e["ood"]["rand_second_copy_top1"])
@@ -299,6 +397,8 @@ def collect() -> dict[str, str]:
         for k, v in ti.items():
             n[f"run_{rid}_ti{k}_E"] = _f(v["E"])
     collect_audit(n)
+    collect_audit4(n)
+    collect_train_time(n)
     collect_data_facts(n)
     collect_run_counts(n)
     return n
@@ -310,6 +410,7 @@ TEMPLATES = [
     (DOCS / "templates" / "experiments.template.md", ROOT / "reports" / "experiments" / "experiments.md"),
     (DOCS / "templates" / "summary.template.md", ROOT / "reports" / "summary.md"),
     (DOCS / "templates" / "review-3.template.md", ROOT / "reports" / "reviews" / "review-3.md"),
+    (DOCS / "templates" / "review-4.template.md", ROOT / "reports" / "reviews" / "review-4.md"),
     (DOCS / "templates" / "addendum-1-outcome.template.md", ROOT / "reports" / "preregistration-addendum-1-outcome.md"),
     (DOCS / "templates" / "exp04-sensitivity.template.md", ROOT / "reports" / "experiments" / "04-sensitivity" / "experiment.md"),
     (DOCS / "templates" / "exp05-addendum1.template.md", ROOT / "reports" / "experiments" / "05-addendum1" / "experiment.md"),

@@ -77,7 +77,7 @@
   {:else if s.kind === "embed"}
     <TokenRow />
     <div class="cols2">
-      <Heatmap m={app.model.WE} rowLabels={VOCAB} maxCell={12} title="Embedding matrix W_E (26 words x 32 dims)" rowTitle="word" colTitle="dim" highlightRow={c.tokens[f]} />
+      <Heatmap m={app.model.WE} rowLabels={VOCAB} maxCell={12} title="Embedding matrix W_E (26 tokens x 32 dims)" rowTitle="word" colTitle="dim" highlightRow={c.tokens[f]} />
       <div class="stack">
         <Strip values={row(c.embed, f)} label="W_E['{VOCAB[c.tokens[f]]}']" sub="row {c.tokens[f]} of W_E" numbers cell={22} wrap={16} {bands} color={compVar("embed")} />
         <p class="note">The highlighted row of W_E is copied out: that is the whole embedding step.</p>

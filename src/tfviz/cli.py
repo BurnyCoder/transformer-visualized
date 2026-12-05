@@ -2,7 +2,7 @@
 
 Global context: this is the one wrapper that runs the project's clearly named phases in order.
 Each phase is a function in pipeline.py (or a module it imports) that reads/writes results/.
-`all` runs every phase in ORDER (data to paper); `pilot` and `publish-hf` run only when named.
+`all` runs every phase in ORDER (data to paper); `pilot`, `publish-hf` and `audit4` run only when named.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from tfviz.logging_setup import setup_logging
 # `audit` (independent recomputation and post-hoc checks, CPU) needs analyze's hypotheses.json; `paper` needs typst-py.
 ORDER: list[str] = ["env", "data", "oracles", "handcraft", "train", "evaluate", "induction-check", "analyze", "audit",
                     "explore", "figures", "numbers", "export-meta", "export-web", "paper"]
-EXPLICIT_ONLY: list[str] = ["pilot", "publish-hf"]
+EXPLICIT_ONLY: list[str] = ["pilot", "publish-hf", "audit4"]  # audit4: independent audit 4 (CPU; prespec-2)
 
 
 # Phase -> module holding `phase_<name>`. Only that module is imported, so torch-free phases (analyze,
@@ -26,7 +26,7 @@ PHASE_MODULE: dict[str, str] = {
     "env": "pipeline", "data": "pipeline", "oracles": "pipeline", "handcraft": "phases_models", "pilot": "phases_models",
     "train": "runner", "evaluate": "phases_models", "export-web": "phases_models", "analyze": "analyze",
     "figures": "figures", "numbers": "numbers", "publish-hf": "hf", "paper": "paper", "explore": "explore", "export-meta": "handcrafted_meta", "induction-check": "induction_check",
-    "audit": "audit",
+    "audit": "audit", "audit4": "audit4_checks",
 }
 
 

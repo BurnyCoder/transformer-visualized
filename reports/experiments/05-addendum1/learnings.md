@@ -1,4 +1,4 @@
-# Learnings · addendum 1 (random spans, wide heads)
+# Learnings · addendum 1 (random spans, wider grammar model)
 
 Numbers are in [experiment.md](experiment.md) (generated from `results/`).
 
@@ -11,8 +11,9 @@ Numbers are in [experiment.md](experiment.md) (generated from `results/`).
   [preregistration-addendum-1-outcome.md](../../preregistration-addendum-1-outcome.md). The decisions do not depend on
   the sentence.
 - **"Falsified" for the textbook circuit is not "no induction".** The attention-only + shortformer models (A2) find the
-  copy target without a previous-token head, mostly through their queries, and in two seeds only within a band of
-  distances. A circuit criterion that names one mechanism can be failed by a model that solves the task another way;
+  copy target without a previous-token head. The selected layer-0 head matters more through their queries than their
+  keys in every seed, but with all layer-0 writes removed the picture is mixed (audit 4 corrected an earlier "mostly
+  through their queries"). In two seeds the induction mass is high only within a band of distances. A circuit criterion that names one mechanism can be failed by a model that solves the task another way;
   the per-seed table shows which way.
 - **Varying two factors at once cost interpretability.** Attention-only and shortformer were changed together to match
   the best-known setting. The result (A2 falsified) cannot be attributed to either factor. A cleaner design varies one

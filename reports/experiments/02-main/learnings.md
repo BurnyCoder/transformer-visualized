@@ -8,7 +8,7 @@
   this size. The trained models reach
   near-Bayes in-context performance, but only one of five seeds has a layer-0 head above the preregistered previous-token
   threshold (another is just below it; the other three are clearly below). The wire cut of a single
-  layer-0 head barely changes layer-1 attention. Treat "the induction circuit" as one solution among several, not as
+  layer-0 head changes layer-1 attention little (relative drop about 0.1 or less in four seeds, 0.3 in one). Treat "the induction circuit" as one solution among several, not as
   what training must find. We first suspected MLPs and learned positions; addendum 1 later showed that the same
   architecture forms the circuit on repeated random spans ([05-addendum1](../05-addendum1/experiment.md)), so the data,
   not the architecture, made the difference. The sensitivity runs show that the training configuration matters too

@@ -134,10 +134,10 @@
     <TokenRow />
     <p class="note">With this sentence's attention patterns and ReLU on/off gates frozen, the logits are exactly the sum of {terms.length} paths from the embeddings to W_U.
       Paths through two heads are "virtual heads". Freezing the MLP gates is our extension of the paper's attention-only expansion. Untick paths to see what the rest predicts.
-      A path's <b>order</b> is how many components it passes through: order 0 is the direct path (embedding → unembedding, which can only learn grammar statistics), order 1 goes through one head or MLP, order 2 through two, and so on.</p>
+      A path's <b>order</b> is how many components it passes through: order 0 is the direct path (embedding → unembedding, which sees only the current word and, with standard positions, its position), order 1 goes through one head or MLP, order 2 through two, and so on.</p>
     <div class="ctrl">
       <button onclick={() => preset("all")}>all paths</button>
-      <button onclick={() => preset("direct")}>direct path only (bigram)</button>
+      <button onclick={() => preset("direct")}>direct path only</button>
       <button onclick={() => preset("first")}>direct + single components</button>
     </div>
     <div class="cols">

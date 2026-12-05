@@ -85,15 +85,16 @@ Experiment-specific learnings live in each experiment's subfolder; this file col
     size 16 ([Aoyama et al. 2026](https://arxiv.org/abs/2511.16893)).
   - They train on natural text, which lacks our grammar's class shortcuts; in synthetic settings simpler solutions
     delay or replace induction ([Edelman et al. 2024](https://arxiv.org/abs/2402.11004);
-    [Kawata et al. 2025](https://arxiv.org/abs/2512.18634)). They use d_head = 64 (whether width matters was our
-    inference).
+    [Kawata et al. 2025](https://arxiv.org/abs/2512.18634)). Their heads are 64 wide (768/12; whether width matters was our
+    inference, and a wider grammar model, d_model 64 and d_head 32, did not form the circuit either).
   - Previous-token information can be split across redundant heads, so single-head ablations can miss it
     ([Singh et al. 2024](https://arxiv.org/abs/2404.07129)).
   - We registered a 2×2 control *before* running it (preregistration addendum 1, tag `prereg-addendum-1`) instead of
     explaining the result after the fact.
 - **Preregistered thresholds can be miscalibrated even when the protocol is sound.**
-  - H6b assumed a position-blind context-free ceiling of 0. A position-aware count reaches G ≈ 0.07, which is exactly
-    the MLP-only model's score.
+  - H6b assumed a position-blind context-free ceiling of 0. A (current word, position) lookup table fitted on training sequences reaches G ≈ 0.07,
+    the MLP-only model's score to three decimals; that is consistent with, not proof of, the MLP-only model learning
+    such a table.
   - H6a assumed one layer cannot copy; with a rigid grammar, one layer gets most of the gain.
   - Both stay as decided (inconclusive and falsified), with the explanation reported next to them.
 
@@ -110,7 +111,7 @@ Experiment-specific learnings live in each experiment's subfolder; this file col
   "gated by grammar"), and only then computed the checks. Three of these sentences had to change.
 - **Ablation baselines change conclusions.** With zero-style cuts the key side mattered more in most seeds; with mean
   replacement, never (check X3). Report both, per seed, and prefer path patching for mechanistic claims
-  ([Wang et al. 2022](https://arxiv.org/abs/2211.00593)).
+  ([Wang et al. 2023](https://arxiv.org/abs/2211.00593); [Goldowsky-Dill et al. 2023](https://arxiv.org/abs/2304.05969)).
 - **Report every run, including sensitivity runs.** The sensitivity runs had been trained but not reported; they show
   the textbook circuit in a few runs, which bounds the main-seed dissociation (check X5).
 - **A reference predictor is needed before calling behaviour "gated".** The Bayes-optimal reader copies shuffled
@@ -121,3 +122,28 @@ Experiment-specific learnings live in each experiment's subfolder; this file col
   and removes a whole class of doubt (pipeline bugs).
 - **Mixed hardware needs a drift check.** Ten evaluations ran on the CPU after the GPU chain stopped; one re-evaluated
   run bounds the difference ([review 3](../reviews/review-3.md)).
+
+## Second independent audit (2026-12-05, CPU only)
+
+- **Put a p-value next to every seed-count contrast before reading it as an effect.** "The mechanism depends on the
+  learning rate" rested on one textbook circuit in three runs against none in five, which a two-sided Fisher exact
+  test does not distinguish from chance ([review 4](../reviews/review-4.md), Y1).
+  The only contrast with p < 0.05, A1 against the main runs, is narrow and confounded (data, metric and evaluation set
+  differ). Writing the wording rule first (`reports/audit/prespec-2.md`) made the downgrade mechanical instead of a
+  judgement call.
+- **"Bayes-optimal" needs a support check.** The out-of-distribution probes have probability 0 under the training
+  distribution, so the posterior is undefined there; the closed form silently falls back to the grammar row. Check
+  whether an input is in the support before calling a reference optimal on it.
+- **Label a variant by everything it changes.** "Wide heads" also doubled d_model and d_mlp, and a d_model 64
+  sensitivity run with narrow heads matched its gain. A paired comparison against the closest existing family separated
+  the two factors without new training.
+- **Print enough digits next to a threshold.** A previous-token score just below 0.4 printed as "0.40" beside "≥ 0.4".
+- **A positive control shows sensitivity, not specificity.** The hand-crafted model proves the tools find the textbook
+  circuit when it exists; it does not prove a score responds only to that circuit.
+- **Implement every preregistered rule, even ones that cannot fire.** The non-finite-loss rule was in the
+  preregistration but not in `analyze.decide`; it changes nothing here, but a future diverging run would have been
+  scored silently.
+- **Check citations against the publisher's page, not memory.** One paper title was wrong and two documents cited a
+  different paper by the same authors; one section number came from the wrong source. The 1/√d composition baseline,
+  which the Framework paper does not state, turned out to be ARENA's test assertion.
+

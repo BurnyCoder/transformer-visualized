@@ -29,7 +29,7 @@ GROUP_LABEL = {
     "ctrl_norep": "trained without repeats", "random": "untrained", "handcrafted": "hand-crafted",
     "sens_lrlow": "lr ÷3", "sens_lrhigh": "lr ×3", "sens_d16": "d_model 16", "sens_d64": "d_model 64", "sens_shortformer": "shortformer positions",
     "sens_standard": "standard positions", "sens_prep025": "p_rep 0.25 (train)", "sens_prep075": "p_rep 0.75 (train)",
-    "gram_attnonly_sf": "attention-only + shortformer", "gram_wide": "wide heads (d_head 32)",
+    "gram_attnonly_sf": "attention-only + shortformer", "gram_wide": "wider (d_model 64, d_head 32)",
 }
 UNIFORM_PREV = float(np.mean([1.0 / (t + 1) for t in range(1, 24)]))  # prev score of uniform causal attention, T = 24
 
@@ -111,12 +111,14 @@ def fig_groups(groups: list[dict], evals: dict) -> None:
     a1.axvline(0, color=INK2, lw=0.8)
     a1.set_xlabel("G on test, full range")
     top = [r for r in rows if r["G"]["mean"] >= 0.8]
-    a2.set_xlim(0.8, 1.03)
-    _dot_rows(a2, top, evals)
+    # the right edge follows the widest interval: with n = 3 seeds a t-interval of G can pass 1 (audit 4, Y6)
+    a2.set_xlim(0.8, max(1.03, max(r["G"]["ci95"][1] for r in top) + 0.01))
+    _dot_rows(a2, top, evals, show_n=True)
     a2.set_xlabel("G on test, zoom: x-axis starts at 0.8")
     for ax, t in ((a1, "(a) all families"), (a2, "(b) families with G >= 0.8")):
         ax.set_title(t, fontsize=9, loc="left")
-    fig.supxlabel("gain fraction G (0 = bigram oracle, 1 = Bayes-optimal); dots = seeds, bar = 95% t-interval", fontsize=8)
+    fig.supxlabel("gain fraction G (0 = bigram oracle, 1 = Bayes-optimal); dots = seeds, bar = 95% t-interval over seeds"
+                  " (n per family in panel b)", fontsize=8)
     _save(fig, "gain_by_group")
 
 
@@ -131,7 +133,7 @@ def fig_sensitivity(groups: list[dict], main: dict | None, evals: dict) -> None:
         return
     rows.sort(key=lambda r: r["G"]["mean"])
     fig, ax = plt.subplots(figsize=(6.6, 0.35 * len(rows) + 0.8))
-    ax.set_xlim(min(r["G"]["ci95"][0] for r in rows) - 0.01, 1.03)
+    ax.set_xlim(min(r["G"]["ci95"][0] for r in rows) - 0.01, max(1.03, max(r["G"]["ci95"][1] for r in rows) + 0.01))
     _dot_rows(ax, rows, evals, show_n=True)
     ax.set_xlabel("gain fraction G on test (dots = seeds; bar = 95% t-interval; x-axis does not start at 0)")
     _save(fig, "sensitivity")

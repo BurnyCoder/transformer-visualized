@@ -2,6 +2,33 @@
 
 Newest entry first. Each entry covers status, what is done, what is in progress, what comes next, and what remains.
 
+## 2026-12-05 — second independent audit (CPU only)
+
+**Status.** Done. No training ran and no GPU was used. Numbers are in [reviews/review-4.md](reviews/review-4.md);
+this entry gives none by hand.
+
+**Done in this step.**
+- Pre-specified the checks before computing them ([audit/prespec-2.md](audit/prespec-2.md)); froze a manifest of
+  every results file.
+- Recomputed every grammar run and every random-span verdict with new, independent code (a float64 forward pass from
+  the equations, a Bayes predictor from the generative process, the grammar transcribed from the preregistration). It
+  agrees with every stored value within the pre-set tolerances, and every decision is unchanged.
+- Checks Y0–Y8: run configurations conform; Fisher exact tests for every seed-count contrast the text reads as an
+  effect; threshold margins; head-selection stability; the data generator matches the Bayes reference; the OOD
+  probes are outside the training support; bounded-metric intervals; two definitional variants; provenance of the
+  (word, position) predictor.
+- Methods and citations checked against their primary sources. Wording corrected in the README, paper, summary,
+  experiment notes, reviews of the literature, docs, glossary, Hugging Face card and web app. The main corrections:
+  the addendum "points to" the data rather than proving it, the mechanism's dependence on the learning rate is
+  unresolved, the closed form is not "Bayes-optimal" on zero-probability inputs, and the wider model changes model
+  width as well as head width.
+- Implemented the preregistered non-finite-loss rule in `analyze.decide` (affects no run), with tests; figure axes no
+  longer clip intervals; seed counts labelled.
+
+**What remains after this.** The open problems in review 4: more seeds for the contrasts, a discriminating induction
+metric on the grammar, path patching of the MLP0 route, separating the addendum's two confounded factors, and a user
+study. None is scheduled. No runs are in progress.
+
 ## 2026-12-05 — independent audit (CPU only); every run analysed and reported
 
 **Status.** All training is finished, and every run is now evaluated, analysed and reported. Numbers are in the
@@ -41,7 +68,7 @@ user study. None of them is scheduled. About 95% of the planned work is done; no
 - Grammar shortcuts let a 1-layer model get most of the gain.
 - Following the user's suggestion, a literature check on standard induction-head training setups led to
   preregistration addendum 1 (tag `prereg-addendum-1`, pushed before any of its runs): a 2×2 control
-  {grammar, random spans} × {main, attention-only + shortformer}, plus a wide-head variant.
+  {grammar, random spans} × {main, attention-only + shortformer}, plus a wider variant (d_model 64, d_head 32).
 - The web app explains every dimension, control and term (Glossary tab).
 
 **Running now (background chain).**

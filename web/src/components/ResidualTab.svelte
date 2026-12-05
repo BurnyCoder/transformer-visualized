@@ -100,7 +100,7 @@
         </label>
         <button onclick={() => (app.ablate = [])} disabled={!app.ablate.length}>restore all</button>
       </div>
-      <p class="note"><b>Zero</b> ablation deletes a component's output. <b>Mean</b> ablation replaces it with its average output at that position (over 2,000 validation sentences): it keeps the typical "background" the rest of the model expects but removes everything specific to this sentence, so it is usually the fairer test.</p>
+      <p class="note"><b>Zero</b> ablation deletes a component's output. <b>Mean</b> ablation replaces it with its average output at that position (over the first 2,000 validation sequences): it keeps the typical "background" the rest of the model expects but removes everything specific to this sentence, so it is usually the fairer test.</p>
     </section>
 
     <section class="panel">

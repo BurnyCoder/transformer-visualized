@@ -239,6 +239,10 @@ logs/            timestamped pipeline logs, TensorBoard (gitignored)
 
 - **Training:** infinite fresh data, AdamW, warmup, gradient clipping. Every run is under 30 minutes, so a resume step isn't needed, but each run's outputs are cached by spec hash. Live monitoring via `uv run tensorboard --logdir logs/tb`.
 
+- **Audits.** Two independent audits re-derive every decision on the CPU with code that does not reuse the pipeline's
+  metric code, after pre-specifying their checks: review 3 (`reports/audit/prespec.md`, checks X1–X6) and review 4
+  (`reports/audit/prespec-2.md`, checks Y0–Y8). Their corrections change wording only; every decision is unchanged.
+
 ## 7. Execution order (each phase on its own branch → PR → merge → push)
 0. **Setup:** `uv init`, `git init`, `.gitignore`/`.gitattributes`/`.env.example`, folder skeleton, `gh repo create BurnyCoder/transformer-visualized --public` (public is required for free Pages).
 1. **Literature and SoTA review** (`reports/literature-review.md`, `state-of-the-art-review.md`), built from this session's research, then a fact-check pass checking every citation link.

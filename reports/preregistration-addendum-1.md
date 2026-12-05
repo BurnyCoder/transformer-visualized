@@ -80,3 +80,12 @@ A seed shows the **textbook circuit** if:
 - 2026-12-02: after the literature check, the design was extended from two families with 3 seeds each to the 2×2 above,
   plus `gram_wide`. 5 seeds for A1 and A2. Added the summed previous-token, duplicate-token and distributed-circuit
   measurements. None of these runs had been trained.
+
+## Deviations (appended after the outcome; nothing above was changed)
+
+- **2026-12-05, audit 4.** The interpretation rule above attributes the grammar result to data and/or architecture
+  when A1 is supported. Audit 4 ([reviews/review-4.md](reviews/review-4.md), check Y1) added two-sided Fisher exact
+  tests of the seed counts. The A1-vs-main contrast is significant at the 5% level only narrowly, and the two arms also
+  differ in metric and evaluation set, so the text now states the attribution as "points to the data", with counts,
+  p-values and these confounds. The `gram_wide` family changes model width and head width together (as the table above
+  states); downstream labels that called it "wide heads" were corrected. No decision changed.

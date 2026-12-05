@@ -7,7 +7,7 @@ generative process in data.py, so the model never sees the same training batch t
 held-out splits (different SeedSequence spawn keys) are never part of training. Every `eval_every`
 steps it logs validation metrics on the first 1,000 validation sequences (loss per mask, the gain
 fraction G, previous-token and induction scores per head) to `metrics.jsonl` (source of truth) and
-TensorBoard (live dashboard: `uv run tensorboard --logdir logs/tb`). About 40 log-spaced checkpoints
+TensorBoard (live dashboard: `uv run tensorboard --logdir logs/tb`). 40 requested log-spaced checkpoints (38 distinct steps after rounding)
 are saved for the training time-lapse in the web app (induction heads form abruptly; Olsson et al.
 2022, https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html).
 """

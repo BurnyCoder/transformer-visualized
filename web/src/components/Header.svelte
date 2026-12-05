@@ -14,7 +14,7 @@
 <header class="hdr">
   <div class="title">
     <h1>Transformer, visualized</h1>
-    <p>Two layers, 32 numbers wide, 26 words: follow every number from a sentence to the next-word guess, and see how attention heads, MLPs and the residual stream work together.</p>
+    <p>Two layers, 32 numbers wide, 26 tokens: follow every number from a sentence to the next-word guess, and see how attention heads, MLPs and the residual stream work together.</p>
   </div>
   <div class="controls">
     <div class="seg" role="radiogroup" aria-label="Model" data-tour="models">

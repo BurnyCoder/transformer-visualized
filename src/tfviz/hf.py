@@ -1,6 +1,6 @@
 """Publish models and data to the Hugging Face Hub, grouped in one collection.
 
-Global context: every trained run (final weights, ~40 checkpoints, config, metrics, evaluations), the
+Global context: every trained run (final weights, 38 checkpoints, config, metrics, evaluations), the
 hand-crafted model and the untrained controls go to one model repo under runs/<run_id>/; the registered
 data splits go to a dataset repo; both are added to the "transformer-visualized" collection. Uses the
 huggingface_hub HfApi (https://huggingface.co/docs/huggingface_hub/guides/upload,
@@ -46,7 +46,7 @@ transformer (live site: {SITE}; paper: {CODE}/blob/main/reports/paper.pdf). Ever
 sensitivity runs (`sens_*`) and the pilot runs (`pilot_*`).
 
 - `final.safetensors`: final weights (TransformerLens 3.9.0 `HookedTransformer` names; biases are zero and omitted)
-- `checkpoints/step_*.safetensors`: ~40 log-spaced training checkpoints
+- `checkpoints/step_*.safetensors`: 38 log-spaced training checkpoints (40 requested; steps that coincide after rounding are kept once)
 - `config.json`: architecture and training spec
 - `metrics.jsonl`: validation metrics logged during training
 - `eval_val.json` / `eval_test.json`: full evaluation on the grammar (losses with bootstrap CIs, G, head scores, circuits,
@@ -65,7 +65,8 @@ probability 0.5. The splits are in the companion dataset repo.
 {g('test_G_ih')}; hand-crafted {g('handcrafted_G')}. The hand-crafted model implements the textbook previous-token →
 induction circuit; the trained models mostly do not on the grammar (H1 {g('H1_status')}, H4 {g('H4_status')}), but
 the same architecture forms it on repeated random spans in {g('a1_textbook_k')}/5 seeds (addendum A1 {g('A1_status')}).
-An independent audit is in `reports/reviews/review-3.md` of the code repository.
+Two independent audits (CPU only) recomputed every decision from these weights: `reports/reviews/review-3.md` and
+`reports/reviews/review-4.md` of the code repository.
 
 **Load.**
 ```python

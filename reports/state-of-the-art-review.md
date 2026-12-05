@@ -386,7 +386,7 @@ Y = Yes, P = Partial, N = No (not found). **Y count** = number of axes rated Yes
 | 3Blue1Brown ch. 5–7 | video | P | P | P | P | N | 0 |
 | Zack Proser, The Attention Head | essay + widget | Y | P | Y | N | Y | **3** |
 | ttsugriy ch. 13 | book chapter | P | N | P | N | P | 0 |
-| **transformer-visualized (planned target, not yet built)** | in-browser tiny model | Y | Y | Y | Y | Y | 5 (goal) |
+| **transformer-visualized (ratings were design goals when this review was written; the page is now built, see README)** | in-browser tiny model | Y | Y | Y | Y | Y | 5 (goal) |
 
 ## The gap this project fills
 
@@ -398,7 +398,7 @@ Among the 21 tools and explainers reviewed:
 - **Per-head QK/OV (A2 = Yes) appears only in HeadVis,** and there only as feature-level attributions on large models. Its composition views are not released.
 - **No tool shows the residual stream as an additive channel together with per-head QK/OV circuits for the same forward pass.**
 
-The project's specific contribution follows from its design. These are claims about the plan, to be verified when it is built.
+The project's specific contribution follows from its design. These were written as claims about the plan; the built page implements them (README, Features).
 1. **Full circuits in full.** With 26 tokens, every full QK and OV circuit ($W_E^\top W_{QK}^h W_E$, $W_U W_{OV}^h W_E$) is a 26×26 matrix that fits on screen. For GPT-2's vocabulary of 50,257 tokens ([HF config](https://huggingface.co/openai-community/gpt2/blob/main/config.json)) each such matrix has about 2.5 billion entries. Our inference is that this is one reason GPT-2-based tools stop at attention patterns.
 2. **An exact additive residual stream.** With no LayerNorm, the stacked "embedding + head writes + MLP writes" view is an exact decomposition. Every tool rated A1 = Yes here (bbycroft's nano-gpt, Unfolded's GPT-2, LM-TT's GPT-2/OPT/Llama-2, Proser's GPT-2) visualizes a model with LayerNorm or RMSNorm. For such models the Framework notes that LayerNorm folds into adjacent weights only "up to a variable scaling" ([#model-simplifications](https://transformer-circuits.pub/2021/framework/index.html#model-simplifications)), so component writes are rescaled before they are read.
 3. **Composition as a first-class animated view.** Previous-token head → K-composition → induction head, with composition scores against a random baseline and path ablations, on the same screen as the forward pass.
@@ -429,7 +429,7 @@ The project's specific contribution follows from its design. These are claims ab
 - Every entry was opened on 2026-12-02 through WebFetch, `curl`, the GitHub API, PyPI and arXiv.
 - Three research subagents extracted each tool's facts with verbatim quotes from sites, papers and source code.
 - I then independently re-checked:
-  - all arXiv IDs here (2408.04619, 2601.04213, 2611.28487, 2404.07004, 2305.03210, 2103.14625, 1906.05714): titles, first authors, dates and comments, from the abs-page metadata, including the Transformer Explainer CHI 2026 / VIS 2024 Best Poster comment;
+  - the arXiv IDs 2408.04619, 2601.04213, 2611.28487, 2404.07004, 2305.03210, 2103.14625 and 1906.05714 (2403.00824, cited above, was not in this check): titles, first authors, dates and comments, from the abs-page metadata, including the Transformer Explainer CHI 2026 / VIS 2024 Best Poster comment;
   - the license, archive status and dates of all 17 GitHub repos cited, via `gh api repos/...` (for 3b1b/videos, where GitHub reports NOASSERTION, the `LICENSE.txt` is CC BY-NC-SA 4.0);
   - GPT-2's vocabulary size, from its Hugging Face `config.json`;
   - README/DESIGN quotes for Unfolded (KV cache, "every number on screen…", "a branch peels off", "glass trays"), Transformer Explainer ("live GPT-2 model right in your browser", CHI 2026 citation), bbycroft (minGPT, layouts without weights) and HeadVis ("not maintained");
@@ -443,7 +443,7 @@ The project's specific contribution follows from its design. These are claims ab
 - **Neuronpedia:** A1 and A5 are partly our inference. QK tracing is documented in the graph-server README, but its exposure on the public site was not confirmed.
 - **Study statistics** for Transformer Explainer (73.3/59.5/61.9%, p = 0.021, GLMM, Holm, 90 participants, more than 490,000 users) and PatchLens (−1.22 items, CI [−2.78, 0.34], Cliff's δ = −0.38, p = .009, 21/32 vs 1/29, 61 participants) were re-verified against the arXiv HTML full text.
 - **ACM DOI:** [10.1145/3772318.3791725](https://doi.org/10.1145/3772318.3791725) redirects (HTTP 302) to dl.acm.org, which returns 403 to automated clients, so the ACM page itself was not read. The CHI 2026 claim rests on the arXiv comment and the repo's BibTeX.
-- **Links:** all 71 distinct URLs across both reports returned HTTP 200 except the ACM page above. All in-page anchors (Framework, Olsson, ARENA) were matched against the pages' HTML `id`s.
+- **Links:** on 2026-12-02 all 71 distinct URLs then in both reports returned HTTP 200 except the ACM page above (now covered by `scripts/check_links.py`). All in-page anchors (Framework, Olsson, ARENA) were matched against the pages' HTML `id`s.
 - **3Blue1Brown:** the lesson texts, not the video transcripts, were checked for "residual stream" and KV-cache wording.
 
 **Left unverified or not found.**

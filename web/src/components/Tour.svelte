@@ -12,7 +12,7 @@
   interface Card { title: string; text: string; target: string; tab: Tab; step?: string; focus?: "last" | "repeat" | number; model?: string; preset?: number }
   const stepIdx = (id: string) => STEPS.findIndex((s) => s.id === id);
   const CARDS: Card[] = [
-    { title: "A transformer you can see inside", text: "This model reads a sentence made of 26 possible words and guesses the next word. It is small enough that every number in it fits on screen. Edit the sentence here at any time.", target: "composer", tab: "forward", step: "tokens", preset: 0, focus: "last" },
+    { title: "A transformer you can see inside", text: "This model reads a sentence made of 26 possible tokens (24 words, a full stop and a start token) and guesses the next one. It is small enough that every number in it fits on screen. Edit the sentence here at any time.", target: "composer", tab: "forward", step: "tokens", preset: 0, focus: "last" },
     { title: "The residual stream", text: "The thick line is the residual stream: one vector of 32 numbers per word. Each block reads from it and adds its result back at a '+'. Nothing else connects the parts.", target: "metro", tab: "forward", step: "pos" },
     { title: "Step through a forward pass", text: "Use these controls (or the arrow keys) to walk through all 22 steps. The stage always follows the highlighted word.", target: "player", tab: "forward", step: "embed" },
     { title: "Layer 0: look one word back", text: "In the hand-crafted model, head L0H0 attends to the previous word and writes 'the previous word was X' into the stream. The arcs show where the highlighted word is looking.", target: "stage", tab: "forward", step: "pattern0", focus: "repeat", model: "handcrafted" },

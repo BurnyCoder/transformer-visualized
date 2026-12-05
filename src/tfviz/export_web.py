@@ -39,7 +39,7 @@ UI_MODELS = [
     ("main_s0", "Trained (seed 0)", "Learned by gradient descent on the toy grammar with repeated sentences."),
     ("random_s0", "Untrained", "Random initial weights: a control that shows what training changed."),
 ]
-N_UI_CHECKPOINTS = 16  # subset of the ~40 saved checkpoints, to keep the single-file page small
+N_UI_CHECKPOINTS = 16  # subset of the 38 saved checkpoints, to keep the single-file page small
 
 # Curated example sentences for the UI presets (plus samples from the seeded `examples` split).
 PRESETS = [
