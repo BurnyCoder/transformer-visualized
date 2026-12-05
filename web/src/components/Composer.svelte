@@ -1,6 +1,6 @@
 <!--
   Sentence editor and generation controls.
-  Global context: the sentence drives every view. Type words (from the 26-word vocabulary), pick a
+  Global context: the sentence drives every view. Type words (from the 26-token vocabulary), pick a
   preset, append a suggested word (words the grammar allows next are listed first), or let the model
   write the next token itself (greedy or sampled with a temperature). Generation uses the KV cache.
 -->
