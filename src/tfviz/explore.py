@@ -186,7 +186,8 @@ def position_bigram_reference(n_train: int = 500_000, seed_key: tuple[int, ...] 
     A model that cannot move information between positions (the MLP-only baseline) can still use the position.
     Position correlates with the lengths of earlier sentences, which copies repeat, so P(next | token, position)
     can beat the position-blind bigram oracle slightly on copy positions. Counts come from fresh sequences drawn
-    with a separate SeedSequence spawn key (never val/test), with add-0.5 smoothing; G is evaluated on val.
+    with a separate SeedSequence spawn key (never val/test), with add-0.5 smoothing; G is evaluated on val and on test
+    (the MLP-only baseline it is compared with is reported on test; audit 4, Y8).
     """
     from tfviz import data
     from tfviz.pipeline import load_split
@@ -200,10 +201,13 @@ def position_bigram_reference(n_train: int = 500_000, seed_key: tuple[int, ...] 
             np.add.at(counts[t], (tok[:, t], tok[:, t + 1]), 1.0)
     counts[:, :, g.BOS] = 0.0  # BOS is never a target
     P = counts / counts.sum(-1, keepdims=True)
-    val = load_split("val")
-    arr = np.load(RESULTS / "oracles" / "val_arrays.npz")
-    x, y = val.tokens[:, :-1], val.tokens[:, 1:]
-    nll = -np.log(P[np.arange(T - 1)[None, :], x, y])
-    E = arr["mask_E"]
-    G = oracles.gain_fraction(arr["nll_bigram"][E].mean(), arr["nll_bayes"][E].mean(), nll[E].mean())
-    return {"G_val": float(G), "loss_E_val": float(nll[E].mean()), "n_train_sequences": n_train}
+    out = {"n_train_sequences": n_train}
+    for split in ("val", "test"):  # same counts, evaluated on both held-out splits
+        b = load_split(split)
+        arr = np.load(RESULTS / "oracles" / f"{split}_arrays.npz")
+        x, y = b.tokens[:, :-1], b.tokens[:, 1:]
+        nll = -np.log(P[np.arange(T - 1)[None, :], x, y])  # P(x_{t+1} | x_t, t) per prediction position
+        E = arr["mask_E"]
+        out[f"G_{split}"] = float(oracles.gain_fraction(arr["nll_bigram"][E].mean(), arr["nll_bayes"][E].mean(), nll[E].mean()))
+        out[f"loss_E_{split}"] = float(nll[E].mean())
+    return out

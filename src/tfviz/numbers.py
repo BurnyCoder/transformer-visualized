@@ -230,7 +230,10 @@ def collect() -> dict[str, str]:
                 n[f"ic_{fam}_{k}"] = _f(sum(vals) / len(vals), 2) if vals else "—"
     pb = RESULTS / "exploratory_position_bigram.json"
     if pb.exists():
-        n["posbigram_G"] = _f(json.loads(pb.read_text(encoding="utf-8"))["G_val"])
+        pbj = json.loads(pb.read_text(encoding="utf-8"))
+        n["posbigram_G"] = _f(pbj["G_val"])
+        if "G_test" in pbj:  # written since audit 4 (Y8)
+            n["posbigram_G_test"] = _f(pbj["G_test"])
     ex_p = RESULTS / "exploratory.json"
     if ex_p.exists():
         ex = json.loads(ex_p.read_text(encoding="utf-8"))
