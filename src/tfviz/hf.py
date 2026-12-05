@@ -54,7 +54,7 @@ sensitivity runs (`sens_*`) and the pilot runs (`pilot_*`).
 - `eval_induction.json`: textbook-circuit measurements on held-out repeated random spans (addendum 1)
 
 **Architecture.** 2 layers, 2 heads × 8 dims, ReLU MLP of width 64, d_model = 32, n_ctx = 24, vocabulary of 26
-words; no LayerNorm, zero biases (the analytical simplifications of *A Mathematical Framework for Transformer
+tokens (24 words, the full stop and `<bos>`); no LayerNorm, zero biases (the analytical simplifications of *A Mathematical Framework for Transformer
 Circuits*, built into the model). Other runs differ as recorded in their `config.json`.
 
 **Data.** A toy word grammar (exact bigram chain) in which each later sentence repeats an earlier one with
