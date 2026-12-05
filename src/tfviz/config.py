@@ -145,7 +145,7 @@ def pilot_specs(pos: str) -> dict[str, RunSpec]:
 def addendum1_specs(lr: float = 1e-3, pos: str = "standard") -> dict[str, RunSpec]:
     """Preregistration addendum 1: a 2x2 control {grammar, random spans} x {main architecture, attention-only with
     shortformer positions (the positional scheme of Olsson et al. 2022's small models and ARENA ch. 1.2's model)},
-    plus a wide-head variant on the grammar.
+    plus a wider variant on the grammar (d_model 64, d_head 32, d_mlp 128: model width and head width both change).
 
     The (grammar, main) cell is the main runs. random spans = data.sample_random_spans (repeated runs of distinct
     random words; our training task, built from the standard repeated-random-token evaluation probe).

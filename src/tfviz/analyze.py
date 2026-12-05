@@ -89,15 +89,30 @@ def _seed_rule(passes: list[bool], n_planned: int = 5) -> str:
     return "supported" if k >= 4 else "falsified" if k <= 2 else "inconclusive"
 
 
+def loss_finite(rid: str) -> bool:
+    """False if any logged training loss of the run is NaN or infinite (runs without a training log: True)."""
+    p = RUNS / rid / "metrics.jsonl"
+    if not p.exists():
+        return True
+    rows = (json.loads(line) for line in p.read_text(encoding="utf-8").splitlines() if line.strip())
+    return all(np.isfinite(v) for r in rows for k, v in r.items() if "loss" in k and isinstance(v, (int, float)))
+
+
 def decide(evals: dict[str, dict], prereg: dict) -> list[dict]:
-    """Evaluate H1-H7 on the test-split evaluations."""
+    """Evaluate H1-H7 on the test-split evaluations.
+
+    Per-seed rules follow preregistration section 5: "a run with non-finite loss counts as not passing; no replacement
+    seeds" (reports/preregistration.yaml, failed_runs). All 71 trained runs are finite (audit 4, Y0), so this guard
+    changes no current decision.
+    """
     G_ih = prereg["frozen_reference_values_val"]["G_ih"]
     fam = lambda g: {rid: e for rid, e in evals.items() if group_of(rid) == g}  # noqa: E731
+    fin = {rid: loss_finite(rid) for rid in evals}
     main = fam("main")
     out = []
 
     # H1 emergence
-    p1 = {rid: _max_prev(e) >= 0.4 and _max_last_isgram(e) >= 0.4 for rid, e in main.items()}
+    p1 = {rid: fin[rid] and _max_prev(e) >= 0.4 and _max_last_isgram(e) >= 0.4 for rid, e in main.items()}
     out.append({"id": "H1", "name": "a previous-token head and an induction head emerge", "status": _seed_rule(list(p1.values())),
                 "per_seed": p1, "summary": f"{sum(p1.values())}/{len(p1)} seeds: max L0 prev-token score >= 0.4 and max L1 IS_gram >= 0.4"})
 
@@ -116,7 +131,7 @@ def decide(evals: dict[str, dict], prereg: dict) -> list[dict]:
     # H3 causal necessity
     v3 = {rid: e["H3_gain_removed_by_mean_ablating_induction_head"]["mean"] for rid, e in main.items()}
     out.append({"id": "H3", "name": "mean-ablating the induction head removes >= 50% of the in-context gain",
-                "status": _seed_rule([v >= 0.5 for v in v3.values()]), "per_seed": v3,
+                "status": _seed_rule([fin[r] and v >= 0.5 for r, v in v3.items()]), "per_seed": v3,
                 "summary": f"gain removed per seed: {', '.join(f'{v:.2f}' for v in v3.values())}"})
 
     # H4 K-composition (a) largest K-comp pair is (prev head -> induction head) and (b) wire cut drop >= 50%
@@ -127,7 +142,7 @@ def decide(evals: dict[str, dict], prereg: dict) -> list[dict]:
         a_ok = bool(np.nanargmax(K) == hs["prev"][1] * K.shape[1] + hs["induction"][1])
         drop = e["kwire_cut"][f"L0H{hs['prev'][1]}->L1H{hs['induction'][1]}"]["relative_drop"]
         b_ok = drop is not None and drop >= 0.5
-        p4[rid] = a_ok and b_ok
+        p4[rid] = fin[rid] and a_ok and b_ok
         det4[rid] = {"largest_K_pair_is_prev_to_induction": a_ok, "wire_cut_relative_drop": drop}
     out.append({"id": "H4", "name": "the induction head reads the previous-token head through its keys (K-composition)",
                 "status": _seed_rule(list(p4.values())), "per_seed": p4, "details": det4,
@@ -139,7 +154,7 @@ def decide(evals: dict[str, dict], prereg: dict) -> list[dict]:
         li, hi = e["heads_selected_on_val"]["induction"]
         v5[rid] = e["circuits"]["copying_score"][li][hi]
     out.append({"id": "H5", "name": "the induction head's OV circuit copies (copying score >= 0.7)",
-                "status": _seed_rule([v is not None and v >= 0.7 for v in v5.values()]), "per_seed": v5,
+                "status": _seed_rule([fin[r] and v is not None and v >= 0.7 for r, v in v5.items()]), "per_seed": v5,
                 "summary": f"copying scores: {', '.join('—' if v is None else f'{v:.2f}' for v in v5.values())}"})
 
     # H6a two layers needed; H6b attention needed
@@ -159,7 +174,7 @@ def decide(evals: dict[str, dict], prereg: dict) -> list[dict]:
                 "summary": f"mean G MLP-only = {np.mean(gm):.3f}" if gm else "pending"})
 
     # H7 data control
-    p7 = {rid: _max_last_isgram(e) <= 0.2 and e["G"]["mean"] <= 0.1 for rid, e in fam("ctrl_norep").items()}
+    p7 = {rid: fin[rid] and _max_last_isgram(e) <= 0.2 and e["G"]["mean"] <= 0.1 for rid, e in fam("ctrl_norep").items()}
     out.append({"id": "H7", "name": "no induction without repeated sentences in training", "status": _seed_rule(list(p7.values())),
                 "per_seed": p7, "summary": f"{sum(p7.values())}/{len(p7)} seeds: max L1 IS_gram <= 0.2 and G <= 0.1"})
     return out
@@ -169,7 +184,7 @@ FAMILY_LABEL = {
     "ind_spans": ("random spans", "main (attention + MLP, positions in the stream)"),
     "ind_spans_attnonly_sf": ("random spans", "attention-only + shortformer (like Olsson et al. / ARENA)"),
     "gram_attnonly_sf": ("grammar", "attention-only + shortformer"),
-    "gram_wide": ("grammar", "main with wide heads (d_head 32)"),
+    "gram_wide": ("grammar", "main, wider (d_model 64, d_head 32, d_mlp 128)"),
     "main": ("grammar", "main (attention + MLP, positions in the stream)"),
     "abl_attnonly": ("grammar", "attention-only, positions in the stream"),
     "handcrafted": ("hand-set", "hand-crafted"),
