@@ -22,8 +22,9 @@ A preregistered study ([preregistration.md](preregistration.md), tag `prereg-v1`
 compared it with baselines, controls and an ablation. The metric is the gain fraction
 G = (L_E[bigram] − L_E[model]) / (L_E[bigram] − L_E[Bayes]) on positions where copying pays (0 = grammar only,
 1 = Bayes-optimal). A follow-up control ([addendum 1](preregistration-addendum-1.md), tag `prereg-addendum-1`) trained
-the same architecture on repeated random spans. An independent audit ([reviews/review-3.md](reviews/review-3.md))
-recomputed every decision and ran pre-specified checks ([audit/prespec.md](audit/prespec.md)).
+the same architecture on repeated random spans. Two independent audits recomputed every decision and ran
+pre-specified checks: [reviews/review-3.md](reviews/review-3.md) ([audit/prespec.md](audit/prespec.md)) and
+[reviews/review-4.md](reviews/review-4.md) ([audit/prespec-2.md](audit/prespec-2.md), CPU only).
 
 ## Results
 
@@ -36,16 +37,17 @@ recomputed every decision and ran pre-specified checks ([audit/prespec.md](audit
 | H4: direct K-composition | **{{H4_status}}** | {{H4_summary}} |
 | H5: copying OV circuit | **{{H5_status}}** | {{H5_summary}} |
 | H6a: two layers needed | **{{H6a_status}}** | 1-layer G = {{base_1layer_G}} |
-| H6b: attention needed | **{{H6b_status}}** | MLP-only G = {{base_mlponly_G}} (supported if ≤ 0.05, falsified if > 0.15); a position-only predictor gets {{posbigram_G}} (val) |
+| H6b: attention needed | **{{H6b_status}}** | MLP-only G = {{base_mlponly_G}} (supported if ≤ 0.05, falsified if > 0.15); a (current word, position) lookup table fitted on training sequences gets {{posbigram_G_test}} (test) |
 | A1: our architecture forms the textbook circuit on random spans | **{{A1_status}}** | {{a1_textbook_k}}/5 seeds |
 | A2: attention-only + shortformer forms it on random spans | **{{A2_status}}** | {{a2_textbook_k}}/5 seeds |
 
 **Positive results.**
 - The trained models copy almost optimally (G = {{main_G}}), also where two or more grammatical candidates compete
   (G = {{x1_main_G_amb}} on that subset, vs {{x1_base_1layer_G_amb}} for 1-layer models).
-- The same architecture forms the textbook circuit when trained on repeated random spans (A1).
-- The audit's independent float64 recomputation agrees with every stored decision (largest difference
-  {{au_max_point_diff}}).
+- The same architecture forms the textbook circuit when trained on repeated random spans (A1, {{a1_textbook_k}}/5
+  seeds; vs {{x5_main_textbook_on_grammar}}/5 main seeds on the grammar, Fisher exact p = {{a4_p_tb}}).
+- Both audits' independent float64 recomputations agree with every stored decision (largest point difference
+  {{au_max_point_diff}} in audit 3 and {{a4_max_point}} in audit 4, over {{a4_n_runs}} grammar runs).
 
 **Negative results.**
 - On the grammar, the textbook circuit mostly does not form (main seeds {{x5_main_textbook_on_grammar}}/{{x5_main_n}};
@@ -55,11 +57,14 @@ recomputed every decision and ran pre-specified checks ([audit/prespec.md](audit
   *{{x1_wording}}*.
 - Two layers (H6a) and attention (H6b) were less necessary than preregistered: a rigid grammar lets simple predictors
   recover much of the gain.
-- No model copies ungrammatical continuations, although the Bayes-optimal reader copies shuffled sentences
-  ({{x6_bayes_shuffled}} top-1 vs {{main_ood_shuffled_top1}} for the main models).
+- No grammar-trained model copies ungrammatical continuations reliably (main models: top-1 {{main_ood_shuffled_top1}}
+  on copies of shuffled sentences). These inputs have probability 0 under the training distribution
+  ({{a4_zero_shuf}} of scored positions), so no Bayes-optimal prediction exists there; the closed-form predictor,
+  extended to treat earlier sentences as given, copies them ({{x6_bayes_shuffled}}).
 
 ## Limitations
 
 One toy grammar and one architecture family; composition scores near their random baseline at d_model 32; the pilot's
-learning rate lies at the edge of its grid and the mechanism depends on it; the addendum confounds attention-only with
-shortformer; no user study. The full list is in the paper's discussion.
+learning rate lies at the edge of its grid and G depends on it, while whether the mechanism does is unresolved
+(textbook circuit in {{x5_sens_lrhigh_textbook_on_grammar}}/3 runs at lr × 3 vs 0/5 main seeds, Fisher exact p =
+{{a4_p_lrhigh}}); 3–5 seeds per arm; the addendum confounds attention-only with shortformer; no user study. The full list is in the paper's discussion.

@@ -33,7 +33,7 @@ fresh synthetic data every step (no curriculum), no LayerNorm, and zero frozen b
 | network | layers | heads × d_head | d_model | MLP | training data (p_rep) | G (95% CI over seeds) | L_E | L_A | best layer-0 prev-token | best last-layer IS_gram | seeds |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | main | 2 | 2 × 8 | 32 | 64 ReLU | 0.5 | {{main_G_ci}} | {{main_loss_E}} | {{main_loss_A}} | {{main_prev}} | {{main_isgram}} | {{main_n}} |
-| wide heads (addendum 1) | 2 | 2 × 32 | 64 | 128 ReLU | 0.5 | {{gram_wide_G_ci}} | {{gram_wide_loss_E}} | {{gram_wide_loss_A}} | {{gram_wide_prev}} | {{gram_wide_isgram}} | {{gram_wide_n}} |
+| wider: d_model 64, d_head 32 (addendum 1) | 2 | 2 × 32 | 64 | 128 ReLU | 0.5 | {{gram_wide_G_ci}} | {{gram_wide_loss_E}} | {{gram_wide_loss_A}} | {{gram_wide_prev}} | {{gram_wide_isgram}} | {{gram_wide_n}} |
 | attention-only | 2 | 2 × 8 | 32 | none | 0.5 | {{abl_attnonly_G_ci}} | {{abl_attnonly_loss_E}} | {{abl_attnonly_loss_A}} | {{abl_attnonly_prev}} | {{abl_attnonly_isgram}} | {{abl_attnonly_n}} |
 | attention-only + shortformer (addendum 1) | 2 | 2 × 8 | 32 | none | 0.5 | {{gram_attnonly_sf_G_ci}} | {{gram_attnonly_sf_loss_E}} | {{gram_attnonly_sf_loss_A}} | {{gram_attnonly_sf_prev}} | {{gram_attnonly_sf_isgram}} | {{gram_attnonly_sf_n}} |
 | 1-layer | 1 | 2 × 8 | 32 | 64 ReLU | 0.5 | {{base_1layer_G_ci}} | {{base_1layer_loss_E}} | {{base_1layer_loss_A}} | {{base_1layer_prev}} | {{base_1layer_isgram}} | {{base_1layer_n}} |
@@ -89,7 +89,7 @@ circuit), A2 `ind_spans_attnonly_sf` {{A2_status}} ({{a2_textbook_k}}/5); detail
 | 02 | Main model, 5 seeds | see table | [02-main](02-main/experiment.md) |
 | 03 | Baselines (1-layer, MLP-only), controls (no repeats), ablation (attention-only) | see table | [03-baselines-controls-ablations](03-baselines-controls-ablations/experiment.md) |
 | 04 | Sensitivity (lr, d_model, positions, p_rep) | done: textbook circuit in {{x5_all_sensitivity_textbook_on_grammar}}/{{x5_all_sensitivity_n}} runs | [04-sensitivity](04-sensitivity/experiment.md) |
-| 05 | Addendum 1: random spans and wide heads (preregistered control) | done: A1 {{A1_status}}, A2 {{A2_status}} | [05-addendum1](05-addendum1/experiment.md) |
+| 05 | Addendum 1: random spans and a wider grammar model (preregistered control) | done: A1 {{A1_status}}, A2 {{A2_status}} | [05-addendum1](05-addendum1/experiment.md) |
 | – | Independent audit (CPU; recomputation and checks X1–X6) | done: decisions {{au_hyp_agree}} | [review 3](../reviews/review-3.md) |
 
 ## Why these hyperparameters

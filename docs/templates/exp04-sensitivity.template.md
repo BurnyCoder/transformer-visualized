@@ -42,10 +42,16 @@ Per-run criteria, counted over all {{x5_all_sensitivity_n}} sensitivity runs:
 - G stays high across the grid. Lowering the learning rate or halving the width lowers it in every paired seed;
   raising the learning rate or doubling the width raises it slightly in every paired seed (table above).
 - The textbook circuit appears in {{x5_all_sensitivity_textbook_on_grammar}} of {{x5_all_sensitivity_n}} runs: one at
-  lr × 3 and one with shortformer positions. The main-seed dissociation therefore holds across most of the grid but is
-  not a property of the architecture: it depends on the configuration.
-- The pilot chose the largest learning rate in its grid ([00-pilot](../00-pilot/experiment.md)). The run at lr × 3
-  shows that the grid edge matters for the mechanism.
+  lr × 3 and one with shortformer positions. The main-seed dissociation therefore holds across most of the grid, but
+  not in every run. Whether it depends on the configuration is not resolved with 3 seeds per variant: lr × 3 gives
+  {{x5_sens_lrhigh_textbook_on_grammar}}/3 vs 0/5 main seeds (two-sided Fisher exact p = {{a4_p_lrhigh}}), shortformer
+  positions {{x5_sens_shortformer_textbook_on_grammar}}/3 (p = {{a4_p_sf}}), all sensitivity runs together
+  {{x5_all_sensitivity_textbook_on_grammar}}/{{x5_all_sensitivity_n}} (p = {{a4_p_sens}}) (audit 4, Y1).
+- The pilot chose the largest learning rate in its grid ([00-pilot](../00-pilot/experiment.md)). G depends on the
+  learning rate (the paired same-seed differences have the same sign in every seed); one textbook circuit at lr × 3
+  is consistent with the grid edge mattering for the mechanism as well, but does not show it.
+- Seed ranges of G, which matter with 3 seeds: lr ÷ 3 {{sens_lrlow_G_range}}, lr × 3 {{sens_lrhigh_G_range}}, d_model 16
+  {{sens_d16_G_range}}, d_model 64 {{sens_d64_G_range}}, shortformer {{sens_shortformer_G_range}}, p_rep 0.25 {{sens_prep025_G_range}}, p_rep 0.75 {{sens_prep075_G_range}}.
 
 Figure: [../../paper/figures/sensitivity.png](../../paper/figures/sensitivity.png). Paper: Section "Sensitivity" and
 Appendix G.4.

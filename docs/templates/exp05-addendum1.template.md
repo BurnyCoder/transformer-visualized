@@ -54,12 +54,14 @@ grammar-trained main models put only {{ic_main_induction}} of their attention on
   a 24-token context and 8-dimensional heads, forms the circuit when trained on random spans.
 - A2 falsified is not a failure to copy: the A2 models still find the target ({{a2_induction}} mean induction mass),
   although less accurately than A1 (copy top-1 {{a2_copy_top1}} vs {{a1_copy_top1}}). They do it with no
-  previous-token head, and they read layer-0 output mainly through their queries. In seeds 0 and 4 the
+  previous-token head. Cutting the selected layer-0 head from the induction head's queries lowers its induction mass
+  more than cutting it from its keys, in every seed; with all layer-0 writes removed the picture is mixed across seeds
+  (table above), so "reads layer 0 through its queries" holds only for the single selected head. In seeds 0 and 4 the
   induction mass is high only within a band of distances, which looks like the positional shortcut that
   [Kawata et al. 2025](https://arxiv.org/abs/2512.18634) describe. These readings are post hoc.
 - A1 seed 1 reaches induction attention {{a1_s1_induction}} without a previous-token head (best score
   {{a1_s1_prev_score}}). Removing all layer-0 writes from its queries lowers that attention by
-  {{a1_s1_all_layer0_q_cut_drop}}, from its keys by {{a1_s1_all_layer0_k_cut_drop}}. This fits the Q-composition ("pointer arithmetic") route described by
+  {{a1_s1_all_layer0_q_cut_drop}}, from its keys by {{a1_s1_all_layer0_k_cut_drop}}. This fits the Q-composition ("pointer arithmetic") route that, in GPT-2, is described by
   [Olsson et al. 2022](https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html);
   whether positions are what is copied was not tested.
 - The design changes "attention-only" and "shortformer" together, so it cannot say which of the two prevents the
