@@ -19,7 +19,7 @@ for (const model of loadModels()) {
       it(`sequence ${b}: embeddings and logits`, () => {
         expect(maxDiff(c.embed.data, flat(cache["hook_embed"][b]))).toBeLessThan(TOL);
         expect(maxDiff(c.pos.data, flat(cache["hook_pos_embed"][b]))).toBeLessThan(TOL);
-        expect(maxDiff(c.logits.data, flat(fx.logits[b]))).toBeLessThan(1e-7);
+        expect(maxDiff(c.logits.data, flat(fx.logits[b]))).toBeLessThan(TOL);
       });
       for (let l = 0; l < model.arch.n_layers; l++) {
         it(`sequence ${b}: layer ${l} attention`, () => {

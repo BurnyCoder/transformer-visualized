@@ -32,7 +32,8 @@ TransformerLens model, and it is checked against PyTorch float64 caches by `web/
 - **Metro map (left).**
   - The thick trunk is the residual stream.
   - Head and MLP stations branch off, read, and add their output back at a "+".
-  - The dashed line marks K-composition (layer-0 head 0 → layer-1 head 0 keys).
+  - The dashed line marks the textbook K-composition route (layer-0 head 0 → layer-1 head 0 keys). It holds by
+    construction in the hand-crafted model; the trained models mostly do not use it (H4 falsified).
   - Click a station to jump to its first step.
 - **Player.** Use ⏮ ◀ ▶ ▶▶, or the keys Space, ← and →. N generates a token.
 - **Stage.** It shows the current step for the **focused position**: click any word chip to follow that position.
