@@ -21,7 +21,9 @@ generated [summary.md](summary.md) and [reviews/review-3.md](reviews/review-3.md
 - Paper, README, summary, experiments and learnings corrected; new experiment notes
   [04-sensitivity](experiments/04-sensitivity/experiment.md) and [05-addendum1](experiments/05-addendum1/experiment.md).
 
-**In progress.** Web-app text fixes and regenerated bundle; final verification; pull requests; Hugging Face upload.
+**Published.** Audit merged in [PR #9](https://github.com/BurnyCoder/transformer-visualized/pull/9); web-app text
+fixes, regenerated bundle and Hugging Face card in [PR #10](https://github.com/BurnyCoder/transformer-visualized/pull/10).
+Weights, evaluations and data re-uploaded to the Hugging Face collection. Nothing is in progress.
 
 **What remains after this.** The open problems listed in review 3: a discriminating induction metric on the grammar,
 path patching of the MLP0 route, separating attention-only from shortformer, more seeds in the sensitivity grid, and a
