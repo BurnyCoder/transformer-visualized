@@ -167,7 +167,7 @@ def decide(evals: dict[str, dict], prereg: dict) -> list[dict]:
 
 FAMILY_LABEL = {
     "ind_spans": ("random spans", "main (attention + MLP, positions in the stream)"),
-    "ind_spans_attnonly_sf": ("random spans", "attention-only + shortformer (canonical)"),
+    "ind_spans_attnonly_sf": ("random spans", "attention-only + shortformer (like Olsson et al. / ARENA)"),
     "gram_attnonly_sf": ("grammar", "attention-only + shortformer"),
     "gram_wide": ("grammar", "main with wide heads (d_head 32)"),
     "main": ("grammar", "main (attention + MLP, positions in the stream)"),

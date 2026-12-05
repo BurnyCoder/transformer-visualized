@@ -47,7 +47,7 @@
       <div class="fwd">
         <aside class="map">
           <MetroMap />
-          <p class="mapnote">The thick line is the residual stream: one vector per word, flowing from the embedding (bottom) to the next-word prediction (top). Each branch is a head (H0, H1) or an MLP: it reads from the line and adds its result back at a "+". The dashed line marks K-composition (layer-1 head 0's keys read what layer-0 head 0 wrote). The blue dot is the current step; click a station to jump there.</p>
+          <p class="mapnote">The thick line is the residual stream: one vector per word, flowing from the embedding (bottom) to the next-word prediction (top). Each branch is a head (H0, H1) or an MLP: it reads from the line and adds its result back at a "+". The dashed line marks the textbook K-composition route (layer-1 head 0's keys read what layer-0 head 0 wrote). It holds by construction in the hand-crafted model; the trained models mostly do not use it (see Evidence). The blue dot is the current step; click a station to jump there.</p>
         </aside>
         <div class="main">
           <Player />

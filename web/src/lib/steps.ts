@@ -44,7 +44,7 @@ function attnSteps(l: number): Step[] {
       see: `On the stage: one grid per head. Rows are the word doing the looking (query), columns the word looked at (key); colour is the score. Gray cells are masked future positions. The outlined row is the followed word; its five highest scores are listed below each grid.`,
       intuition: "Each position compares its query with the key of every earlier position. A big dot product means 'this earlier token is what I'm looking for'. Future positions are masked out: the model may only look back.",
       math: String.raw`s_{ij} = \frac{q_i \cdot k_j}{\sqrt{d_{head}}}\ \ (j \le i),\qquad s_{ij} = -\infty\ \ (j > i)`,
-      detail: "Why divide by √8? A dot product of two 8-number vectors grows with their length; dividing by √(d_head) keeps scores in a range where softmax does not become a hard 0/1 switch too early (Vaswani et al. 2017). Because q and k are both linear in the stream, s_ij = x_i W_QK x_jᵀ / √8 with W_QK = W_Q W_Kᵀ: one bilinear form per head (the QK circuit, see the Circuits tab).",
+      detail: "Why divide by √8? A dot product of two 8-number vectors grows with their length; dividing by √(d_head) keeps scores in a range where softmax does not become a hard 0/1 switch too early (Vaswani et al. 2017, §3.2.1, arxiv.org/abs/1706.03762). Because q and k are both linear in the stream, s_ij = x_i W_QK x_jᵀ / √8 with W_QK = W_Q W_Kᵀ: one bilinear form per head (the QK circuit, see the Circuits tab).",
       cite: { label: "Framework: Splitting heads into QK and OV circuits", href: `${FW}#splitting-attention-head-terms-into-circuits` },
     },
     {
@@ -149,8 +149,8 @@ export const STEPS: Step[] = [
     see: "On the stage: the final residual stream at the followed word, and the 10 highest next-word logits it produces (bars grow right for positive, left for negative values).",
     intuition: "At the top, the final residual vector is compared with every word's unembedding direction. The result is one score (logit) per possible next word.",
     math: String.raw`\ell_i = x^{(2)}_i\, W_U,\qquad W_U \in \mathbb{R}^{32\times 26}`,
-    detail: "The path straight from W_E to W_U (the direct path) can only learn bigram statistics: 'after the comes an adjective or an animal'.",
-    cite: { label: "Framework: path expansion of logits", href: `${FW}#path-expansion-of-logits` },
+    detail: "The path straight from the embedding (W_E + W_pos) to W_U (the direct path) can only use the current word and its position, so it learns mostly bigram statistics: 'after the comes an adjective or an animal'.",
+    cite: { label: "Framework: zero-layer transformers", href: `${FW}#zero-layer-transformers` },
   },
   {
     id: "probs", kind: "probs", station: "unembed",
@@ -166,7 +166,7 @@ export const STEPS: Step[] = [
     see: "On the stage: left, every component's write at this position on one colour scale, and their sum, the final stream. Right, how much each component pushes the logit of the predicted word; the bars add up to that logit.",
     intuition: "With no LayerNorm, the final residual stream is exactly the embedding plus every head's write plus every MLP's write. So each component's contribution to the predicted word's logit can be read off directly.",
     math: String.raw`x^{(2)} = \underbrace{W_E[t] + W_{pos}}_{\text{embed}} + \sum_{l,h} \mathrm{head}^{l,h} + \sum_l \mathrm{mlp}^l,\qquad \ell_w = \sum_{\text{comp}} \mathrm{comp}\cdot W_U[:, w]`,
-    detail: "This exact decomposition (direct logit attribution) is why the paper removes LayerNorm: every write is read by the unembedding without rescaling.",
+    detail: "The paper ignores LayerNorm for simplicity (its own trained models used it); leaving LayerNorm out of our model makes this decomposition (direct logit attribution) exact: every write is read by the unembedding without rescaling.",
     cite: { label: "Framework: model simplifications", href: `${FW}#model-simplifications` },
   },
 ];

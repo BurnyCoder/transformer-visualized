@@ -23,7 +23,9 @@
   const curve: any[] = (trained as any)?.train_curve ?? [];
   const pts = (k: string, i?: number) => curve.map((r) => [r.step, i === undefined ? r[k] : r[k]?.[i]] as [number, number]).filter((p) => p[1] !== undefined && p[1] !== null);
   const ev = bundle.evidence;
-  const ci = (s: any) => (s ? `${s.mean.toFixed(3)} [${s.ci95[0].toFixed(3)}, ${s.ci95[1].toFixed(3)}]` : "—");
+  // fx: fixed decimals without a negative zero ("-0.000" would suggest a sign the data do not have)
+  const fx = (v: number, d = 3) => (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d);
+  const ci = (s: any) => (s ? `${fx(s.mean)} [${fx(s.ci95[0])}, ${fx(s.ci95[1])}]` : "—");
 </script>
 
 <div class="tab">
@@ -95,7 +97,7 @@
   {#if ev?.induction_control}
     <section class="panel" data-tour="control">
       <h3>Control: when does the textbook induction circuit form?</h3>
-      <p class="note">Preregistered addendum, written before these runs. The same architecture, and the canonical attention-only + shortformer architecture of the literature, trained on repeated random words with no grammar (the standard setting in which induction heads form), next to the grammar models. All are measured on the same held-out random-word sequences. <b>Textbook circuit</b> = a previous-token head (score ≥ 0.4), an induction head (≥ 0.4 of its attention on "the word after an earlier copy"), and removing that previous-token head from the induction head's keys cuts its induction attention by ≥ 50%. <b>Distributed</b> (exploratory) = the same, but with previous-token attention summed over heads and all of layer 0 cut.</p>
+      <p class="note">Preregistered addendum, written before these runs. The same architecture, and an attention-only + shortformer architecture like the best-known induction-head models, trained on repeated random words with no grammar (a training task built from the standard evaluation probe for induction heads), next to the grammar models. All are measured on the same held-out random-word sequences. <b>Textbook circuit</b> = a previous-token head (score ≥ 0.4), an induction head (≥ 0.4 of its attention on "the word after an earlier copy"), and removing that previous-token head from the induction head's keys cuts its induction attention by ≥ 50%. <b>Distributed</b> (exploratory) = the same, but with previous-token attention summed over heads and all of layer 0 cut.</p>
       <div class="scroll">
         <table>
           <thead><tr><th>training data</th><th>architecture</th><th>textbook circuit (seeds)</th><th>distributed (seeds)</th><th>prev-token score</th><th>induction attention</th><th>single-head key-cut drop</th><th>decision</th></tr></thead>
@@ -116,7 +118,7 @@
   {#if ev}
     <section class="panel">
       <h3>Preregistered hypotheses</h3>
-      <p class="note">Each hypothesis and its threshold were written down before any model was trained (git tag prereg-v1). "Supported" means at least 4 of 5 seeds pass, "falsified" at most 2, "inconclusive" 3. Falsified hypotheses are reported, not hidden.</p>
+      <p class="note">Each hypothesis and its threshold were written down before any model was trained (git tag prereg-v1). For per-seed hypotheses (H1, H3, H4, H5, H7, A1, A2), "supported" means at least 4 of 5 seeds pass, "falsified" at most 2, "inconclusive" 3. H2, H6a and H6b compare seed means with their thresholds. Falsified hypotheses are reported, not hidden. Caveat from the independent audit (reports/reviews/review-3.md): on this grammar IS_gram cannot tell an induction head from a head that attends to earlier words of the class that comes next, so H1's induction criterion is weaker than intended.</p>
       <div class="scroll">
         <table>
           <thead><tr><th>id</th><th>hypothesis</th><th>result</th><th>evidence</th></tr></thead>

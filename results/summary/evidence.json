@@ -1634,7 +1634,7 @@
       "textbook": 4
     },
     {
-      "arch": "attention-only + shortformer (canonical)",
+      "arch": "attention-only + shortformer (like Olsson et al. / ARENA)",
       "data": "random spans",
       "distributed": 0,
       "family": "ind_spans_attnonly_sf",
