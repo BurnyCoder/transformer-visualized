@@ -41,22 +41,31 @@ tags: [mechanistic-interpretability, induction-heads, toy-model, transformer-cir
 # transformer-visualized: tiny 2-layer transformers (trained, hand-crafted, controls)
 
 Weights for **[transformer-visualized]({CODE})**, an interactive, animated visualization of a two-layer
-transformer (live site: {SITE}). Every run of the preregistered study is here under `runs/<run_id>/`:
+transformer (live site: {SITE}; paper: {CODE}/blob/main/reports/paper.pdf). Every run of the study is here under
+`runs/<run_id>/`: the preregistered runs, the preregistration-addendum-1 control runs (`ind_spans*`, `gram_*`), the
+sensitivity runs (`sens_*`) and the pilot runs (`pilot_*`).
 
 - `final.safetensors`: final weights (TransformerLens 3.9.0 `HookedTransformer` names; biases are zero and omitted)
 - `checkpoints/step_*.safetensors`: ~40 log-spaced training checkpoints
 - `config.json`: architecture and training spec
 - `metrics.jsonl`: validation metrics logged during training
-- `eval_val.json` / `eval_test.json`: full evaluation (losses with bootstrap CIs, G, head scores, circuits, ablations)
+- `eval_val.json` / `eval_test.json`: full evaluation on the grammar (losses with bootstrap CIs, G, head scores, circuits,
+  ablations); `eval_meta.json` records the device of evaluations re-run on the CPU
+- `eval_induction.json`: textbook-circuit measurements on held-out repeated random spans (addendum 1)
 
 **Architecture.** 2 layers, 2 heads × 8 dims, ReLU MLP of width 64, d_model = 32, n_ctx = 24, vocabulary of 26
-words; no LayerNorm, zero biases (the simplifications of *A Mathematical Framework for Transformer Circuits*).
+words; no LayerNorm, zero biases (the analytical simplifications of *A Mathematical Framework for Transformer
+Circuits*, built into the model). Other runs differ as recorded in their `config.json`.
 
 **Data.** A toy word grammar (exact bigram chain) in which each later sentence repeats an earlier one with
 probability 0.5. The splits are in the companion dataset repo.
 
 **Key results (test set).** Gain fraction G (share of the achievable in-context gain; 0 = bigram oracle,
-1 = Bayes-optimal): main 2-layer model {g('main_G_ci')} over {g('main_n')} seeds; hand-crafted {g('handcrafted_G')}.
+1 = Bayes-optimal): main 2-layer model {g('main_G_ci')} over {g('main_n')} seeds; 1-word induction oracle
+{g('test_G_ih')}; hand-crafted {g('handcrafted_G')}. The hand-crafted model implements the textbook previous-token →
+induction circuit; the trained models mostly do not on the grammar (H1 {g('H1_status')}, H4 {g('H4_status')}), but
+the same architecture forms it on repeated random spans in {g('a1_textbook_k')}/5 seeds (addendum A1 {g('A1_status')}).
+An independent audit is in `reports/reviews/review-3.md` of the code repository.
 
 **Load.**
 ```python
@@ -109,7 +118,7 @@ def phase_publish_hf(force: bool = False, **_) -> None:
     api.upload_file(path_or_fileobj=model_card(numbers).encode(), path_in_repo="README.md", repo_id=model_repo)
     api.upload_folder(repo_id=model_repo, folder_path=str(RUNS), path_in_repo="runs",
                       allow_patterns=["*/final.safetensors", "*/checkpoints/*.safetensors", "*/config.json", "*/metrics.jsonl",
-                                      "*/eval_val.json", "*/eval_test.json"],
+                                      "*/eval_val.json", "*/eval_test.json", "*/eval_meta.json", "*/eval_induction.json"],
                       commit_message="Upload runs (weights, checkpoints, metrics, evaluations)")
     api.upload_file(path_or_fileobj=data_card().encode(), path_in_repo="README.md", repo_id=data_repo, repo_type="dataset")
     api.upload_folder(repo_id=data_repo, repo_type="dataset", folder_path=str(DATA), allow_patterns=["*.npz", "manifest.json"],
