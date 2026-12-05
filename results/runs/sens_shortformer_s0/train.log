@@ -1,0 +1,21 @@
+2026-12-02 10:49:48.015 | INFO    | tfviz.train | sens_shortformer_s0 step 1000/20000 train=1.0233 val_A=1.0312 val_E=0.4103 G=0.745 | 18s elapsed, ETA 336s
+2026-12-02 10:50:04.232 | INFO    | tfviz.train | sens_shortformer_s0 step 2000/20000 train=0.9831 val_A=0.9969 val_E=0.3135 G=0.827 | 34s elapsed, ETA 305s
+2026-12-02 10:50:19.936 | INFO    | tfviz.train | sens_shortformer_s0 step 3000/20000 train=0.9690 val_A=0.9821 val_E=0.2940 G=0.843 | 50s elapsed, ETA 281s
+2026-12-02 10:50:36.085 | INFO    | tfviz.train | sens_shortformer_s0 step 4000/20000 train=0.9476 val_A=0.9605 val_E=0.2321 G=0.895 | 66s elapsed, ETA 263s
+2026-12-02 10:50:52.044 | INFO    | tfviz.train | sens_shortformer_s0 step 5000/20000 train=0.9398 val_A=0.9543 val_E=0.2054 G=0.918 | 82s elapsed, ETA 245s
+2026-12-02 10:51:08.027 | INFO    | tfviz.train | sens_shortformer_s0 step 6000/20000 train=0.9328 val_A=0.9494 val_E=0.1937 G=0.928 | 98s elapsed, ETA 228s
+2026-12-02 10:51:23.919 | INFO    | tfviz.train | sens_shortformer_s0 step 7000/20000 train=0.9300 val_A=0.9444 val_E=0.1742 G=0.944 | 114s elapsed, ETA 211s
+2026-12-02 10:51:39.913 | INFO    | tfviz.train | sens_shortformer_s0 step 8000/20000 train=0.9259 val_A=0.9419 val_E=0.1750 G=0.943 | 130s elapsed, ETA 194s
+2026-12-02 10:51:55.965 | INFO    | tfviz.train | sens_shortformer_s0 step 9000/20000 train=0.9210 val_A=0.9366 val_E=0.1625 G=0.954 | 146s elapsed, ETA 178s
+2026-12-02 10:52:11.685 | INFO    | tfviz.train | sens_shortformer_s0 step 10000/20000 train=0.9193 val_A=0.9361 val_E=0.1634 G=0.953 | 161s elapsed, ETA 161s
+2026-12-02 10:52:27.820 | INFO    | tfviz.train | sens_shortformer_s0 step 11000/20000 train=0.9191 val_A=0.9343 val_E=0.1563 G=0.959 | 178s elapsed, ETA 145s
+2026-12-02 10:52:43.935 | INFO    | tfviz.train | sens_shortformer_s0 step 12000/20000 train=0.9172 val_A=0.9334 val_E=0.1533 G=0.961 | 194s elapsed, ETA 129s
+2026-12-02 10:52:59.642 | INFO    | tfviz.train | sens_shortformer_s0 step 13000/20000 train=0.9146 val_A=0.9312 val_E=0.1532 G=0.962 | 209s elapsed, ETA 113s
+2026-12-02 10:53:15.595 | INFO    | tfviz.train | sens_shortformer_s0 step 14000/20000 train=0.9160 val_A=0.9314 val_E=0.1494 G=0.965 | 225s elapsed, ETA 97s
+2026-12-02 10:53:31.412 | INFO    | tfviz.train | sens_shortformer_s0 step 15000/20000 train=0.9148 val_A=0.9309 val_E=0.1504 G=0.964 | 241s elapsed, ETA 80s
+2026-12-02 10:53:47.503 | INFO    | tfviz.train | sens_shortformer_s0 step 16000/20000 train=0.9144 val_A=0.9298 val_E=0.1462 G=0.968 | 257s elapsed, ETA 64s
+2026-12-02 10:54:03.577 | INFO    | tfviz.train | sens_shortformer_s0 step 17000/20000 train=0.9144 val_A=0.9297 val_E=0.1483 G=0.966 | 273s elapsed, ETA 48s
+2026-12-02 10:54:19.453 | INFO    | tfviz.train | sens_shortformer_s0 step 18000/20000 train=0.9122 val_A=0.9299 val_E=0.1452 G=0.968 | 289s elapsed, ETA 32s
+2026-12-02 10:54:35.457 | INFO    | tfviz.train | sens_shortformer_s0 step 19000/20000 train=0.9146 val_A=0.9289 val_E=0.1452 G=0.968 | 305s elapsed, ETA 16s
+2026-12-02 10:54:51.315 | INFO    | tfviz.train | sens_shortformer_s0 step 20000/20000 train=0.9117 val_A=0.9293 val_E=0.1452 G=0.968 | 321s elapsed, ETA 0s
+2026-12-02 10:54:51.321 | INFO    | tfviz.train | sens_shortformer_s0 done in 321s: val_A=0.9293 G=0.968

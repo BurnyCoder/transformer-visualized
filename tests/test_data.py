@@ -104,3 +104,15 @@ def test_shuffled_copies_ood():
     # Shuffling makes many transitions ungrammatical (that is the point of this OOD set).
     P = g.bigram_matrix()
     assert (P[b.tokens[:, :-1], b.tokens[:, 1:]] == 0).mean() > 0.2
+
+
+def test_random_spans_control_data():
+    b = d.sample_random_spans(np.random.default_rng(4), n=500, n_ctx=24, p_rep=0.5)
+    assert b.tokens.shape == (500, 24) and np.all(b.tokens[:, 0] == g.BOS)
+    assert not np.isin(b.tokens[:, 1:], [g.BOS, g.END]).any()  # no grammar markers at all
+    bi, ti = np.nonzero(b.is_copy)
+    for x, y in zip(bi[:2000], ti[:2000]):  # copies reproduce their source span
+        src = np.flatnonzero(b.sent_idx[x] == b.copy_src[x, y])
+        assert b.tokens[x, src[b.pos_in_sent[x, y]]] == b.tokens[x, y]
+    starts = (b.pos_in_sent == 0) & (b.sent_idx >= 1)
+    assert abs(b.is_copy[starts].mean() - 0.5) < 0.05

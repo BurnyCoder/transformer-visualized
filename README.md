@@ -1,10 +1,11 @@
-<!-- README.md is generated from docs/README.template.md by `uv run tfviz numbers` (pending -> results/numbers.json). Edit the template, not README.md. -->
+<!-- README.md is generated from docs/README.template.md by `uv run tfviz numbers` (double-brace keys -> results/numbers.json). Edit the template, not README.md. -->
 # transformer-visualized
 
 **An animated, interactive look inside a tiny two-layer transformer, where every number on screen is real.**
 
 **[Open the live visualization](https://burnycoder.github.io/transformer-visualized/)** · paper: [reports/paper.pdf](reports/paper.pdf) ·
-models and data on [Hugging Face](https://huggingface.co/collections/BurnyCoder) · protocol: [preregistration](reports/preregistration.md) (git tag `prereg-v1`)
+summary: [reports/summary.md](reports/summary.md) · models and data on [Hugging Face](https://huggingface.co/collections/BurnyCoder) ·
+protocol: [preregistration](reports/preregistration.md) (git tag `prereg-v1`) and [addendum 1](reports/preregistration-addendum-1.md) (tag `prereg-addendum-1`)
 
 You type a short sentence, and the page shows step by step:
 - how each word becomes a vector;
@@ -22,13 +23,16 @@ The design follows Anthropic's [A Mathematical Framework for Transformer Circuit
 ## In plain words
 
 - **The model.** A language model reads text one word at a time and guesses the next word. Ours is deliberately tiny: it
-  knows 26 words ("the big cat sat on my rug ."), each word is a list of 32 numbers, and it has two layers, so every number
+  knows 26 tokens ("the big cat sat on my rug ."), each token is a list of 32 numbers, and it has two layers, so every number
   inside it fits on screen.
 - **Two ways to guess.** The model can learn two kinds of skill:
   - **Grammar:** after "the", an adjective or an animal comes next.
   - **Copying from context:** if "the big cat sat" appeared earlier and the text now says "the big cat", the next word is
-    probably "sat". Transformers do this with a two-step trick called an **induction head**. A head in layer 0 notes "the
-    word before me was X". A head in layer 1 then finds an earlier X and copies the word that came after it.
+    probably "sat". The textbook account of how transformers do this is a two-step trick called an **induction head**
+    ([Elhage et al. 2021](https://transformer-circuits.pub/2021/framework/index.html#induction-heads);
+    [Olsson et al. 2022](https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html)).
+    A head in layer 0 notes "the word before me was X". A head in layer 1 then finds an earlier X and copies the word that
+    came after it.
 - **Three models to compare.** The page lets you switch between:
   - a model **trained** by gradient descent;
   - a model whose weights we **set by hand**, so that every part has one labelled job;
@@ -39,25 +43,62 @@ The design follows Anthropic's [A Mathematical Framework for Transformer Circuit
 1. **The trained model nearly matches a perfect reader of this data.**
    - Plain words: on positions where copying an earlier sentence pays, the 2-layer model realises 0.981 of the
      achievable gain (mean over 5 seeds; 1 = Bayes-optimal).
-   - Detail: this is above a "grammar + copy the word that followed the last occurrence" oracle (0.871). The
-     no-repeat control gets G = -0.000, so the gain is learned in-context copying, not memorised sentences.
-2. **It mostly does not use the textbook circuit.**
-   - Plain words: the hand-crafted model shows the classic two-step induction circuit (a layer-0 head notes the
-     previous word; a layer-1 head finds an earlier copy through its keys). Most trained seeds get there without it.
-   - Detail: preregistered H1, H4 and H5 are falsified, falsified and falsified, while H2 (gain) and H3
-     (a layer-1 head is causally necessary) are supported and supported.
-3. **The MLPs do much of the work (exploratory).**
-   - Removing layer-0 attention plus MLP0 from the layer-1 keys removes most induction attention.
-   - Removing layer-0 attention alone does not.
-   - This is consistent with K-composition routed through MLP0. Path patching would be the confirming test.
-4. **Simple baselines are stronger than preregistered.**
-   - A 1-layer model reaches G = pending: a rigid grammar lets one-layer "skip-trigram" copying recover much
+   - Detail: this is above a "grammar + copy a word that followed an earlier occurrence of the current word" oracle
+     (0.869 on test; 0.871 on validation, the frozen yardstick). The no-repeat control gets
+     G = 0.000, so the gain is learned in-context copying, not memorised sentences.
+2. **The textbook induction circuit mostly does not form on the grammar, and our induction score could not have shown it
+   if it had.**
+   - Plain words: the classic circuit needs a layer-0 head that notes the previous word and passes it straight to a
+     layer-1 head's keys. Such a head appears in only 1 of 5 seeds. The hand-crafted
+     model shows the textbook version exactly.
+   - In 4 of 5 seeds a layer-1 head puts ≥ 0.4 of its attention on "the word after an
+     earlier copy of the current word". In this grammar that word is always also an earlier word of the class that comes
+     next, so this score cannot tell an induction head from a head that looks up a grammatically fitting earlier word:
+     1-layer models, which cannot build an induction head the textbook way, score 0.592
+     (main 0.615). We therefore call it *attention to class-appropriate earlier words* ([audit check X1](reports/audit/prespec.md)).
+   - Where two or more grammatical candidates compete (30% of copy positions), the 2-layer models keep
+     G = 0.956 while 1-layer models fall to 0.731 and a pure class lookup gets
+     0.222. So the 2-layer network as a whole uses information that tells the candidates apart (which
+     earlier sentence is being copied), but its single selected head does not show this consistently.
+   - Detail: preregistered H1 (previous-token head *and* induction head), H4 (direct K-composition) and H5 (copying
+     OV ≥ 0.7) are falsified, falsified and falsified, while H2 (gain) and H3 (a layer-1 head is causally
+     necessary) are supported and supported.
+3. **The same architecture does form the textbook circuit on random words (preregistered addendum 1).**
+   - Trained on repeated spans of random words, our architecture forms it in 4 of 5 seeds
+     (A1 supported). An attention-only model with shortformer positions forms it in 0 of 5
+     (A2 falsified): it has no previous-token head and finds the copy mainly through its *queries*
+     (a query-side cut of one layer-0 head removes 0.64, 0.77, 0.70, 0.70, 0.68 of its induction attention).
+   - So the grammar result reflects the data, which can be fitted without the textbook circuit, not an inability of the
+     architecture. Repeated random tokens are the standard *evaluation* probe for induction heads
+     ([Olsson et al. 2022](https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html#head-activation-evaluators);
+     [ARENA 1.2](https://learn.arena.education/chapter1_transformer_interp/02_intro_mech_interp/2-finding-induction-heads/));
+     here we train on them.
+4. **The mechanism depends on the training configuration (sensitivity runs).**
+   - The textbook circuit appears in 2 of 21
+     sensitivity runs on the grammar (sens_lrhigh_s2, sens_shortformer_s1). The preregistered pilot picked the largest learning rate in
+     its grid; lr × 3 gives G = 0.993 and lr ÷ 3 gives 0.890.
+5. **The MLPs do much of the work (exploratory).**
+   - Mean-ablating MLP0 or MLP1 hurts copying more than ablating any single head, in every seed.
+   - Removing layer-0 attention alone from the layer-1 keys barely changes their attention (drops
+     0.01, 0.32, 0.13, 0.09, 0.10). Also removing MLP0's output removes more (0.43, 0.74, 0.73, 0.44, 0.81 per seed), but
+     not "most of it in every seed". Whether keys or queries matter more depends on how the cut is done
+     ([paper, Appendix C](reports/paper.pdf)). Path patching would be the confirming test.
+6. **Simple baselines are stronger than preregistered.**
+   - A 1-layer model reaches G = 0.857: a rigid grammar lets one-layer "skip-trigram" copying recover much
      of the gain.
-   - A position-only predictor reaches G = 0.070, which is why the MLP-only baseline is not exactly 0.
-5. **No model copies arbitrary token sequences.**
+   - A position-only predictor reaches G = 0.070 (validation), which is why the MLP-only baseline is not exactly 0.
+7. **No model copies arbitrary token sequences.**
    - Copy accuracy on repeated random words is 0.055 (main) and 0.146
-     (hand-crafted).
-   - Copying stays gated by grammar.
+     (hand-crafted); the Bayes-optimal reader for the training data gets only 0.025 there, so this probe is
+     outside what training rewards.
+   - On copies of shuffled sentences the models reach 0.177, while the Bayes-optimal reader copies
+     them almost perfectly (0.997): the models copy only grammatical continuations, more strictly than
+     optimal.
+8. **An independent audit reproduces every decision** ([review 3](reports/reviews/review-3.md)).
+   - A separate float64 numpy forward pass recomputes G, head scores, cuts and copying scores from the saved weights
+     for 20 decision runs: the largest difference is 8e-05, the same heads are selected in
+     20/20 runs, and the H1–H7 and A1/A2 decisions agree. It ran on the CPU; CPU and GPU
+     evaluations differ by at most 1.1e-07.
 
 ## Results at a glance (test set, preregistered)
 
@@ -66,21 +107,26 @@ copying pays. 0 = what the grammar alone gives; 1 = what a perfect, Bayes-optima
 
 | model | G (95% CI) | loss on copy positions (nats) | loss, all positions | seeds |
 |---|---|---|---|---|
-| Bayes-optimal reader (reference) | 1 | 0.103 (val) | 0.902 (val) | – |
-| grammar + 1-word copying (IH oracle, reference) | 0.871 (val) | 0.258 (val) | 0.976 (val) | – |
+| Bayes-optimal reader (reference) | 1 | 0.105 | 0.896 | – |
+| grammar + 1-word copying (IH oracle, reference) | 0.869 | 0.261 | 0.972 | – |
 | **2-layer transformer (main)** | **0.981 [0.971, 0.990]** | 0.128 | 0.907 | 5 |
-| attention-only 2-layer (ablation) | pending | pending | pending | pending |
-| 1-layer (baseline) | pending | pending | pending | pending |
-| MLP-only, attention switched off (baseline) | pending | pending | pending | pending |
-| trained without repeated sentences (control) | -0.000 [-0.001, 0.000] | 1.299 | 1.233 | 5 |
+| 2-layer with wide heads, d_head 32 (addendum 1) | 0.998 [0.995, 1.002] | 0.107 | 0.898 | 3 |
+| attention-only 2-layer (ablation) | 0.899 [0.875, 0.922] | 0.226 | 0.948 | 5 |
+| attention-only + shortformer positions (addendum 1) | 0.879 [0.834, 0.925] | 0.249 | 0.954 | 3 |
+| 1-layer (baseline) | 0.857 [0.836, 0.878] | 0.276 | 0.970 | 5 |
+| MLP-only, attention switched off (baseline) | 0.070 [0.069, 0.071] | 1.215 | 1.216 | 5 |
+| trained without repeated sentences (control) | 0.000 [-0.001, 0.000] | 1.299 | 1.233 | 5 |
 | hand-crafted weights | 0.853 [0.851, 0.855] | 0.281 | 0.988 | – |
 | untrained (control) | -1.662 [-1.690, -1.634] | 3.282 | 3.286 | 5 |
-| grammar only (bigram oracle, reference) | 0 | 1.297 (val) | 1.234 (val) | – |
+| grammar only (bigram oracle, reference) | 0 | 1.298 | 1.233 | – |
 
-How to read it: CIs over seeds are 95% t-intervals; the hand-crafted row uses a cluster bootstrap over test sequences. All
-numbers are generated from `results/` by `uv run tfviz numbers`.
+How to read it: CIs over seeds are 95% t-intervals; the hand-crafted row uses a cluster bootstrap over test sequences.
+Oracle rows are computed on the test split; the validation values frozen before training (bigram 1.297,
+IH 0.258, Bayes 0.103 on copy positions) are what H2 uses. All numbers are generated from `results/` by
+`uv run tfviz numbers`.
 
-**Preregistered hypotheses** (thresholds frozen before training; decision rule over 5 seeds):
+**Preregistered hypotheses** (thresholds frozen before training). Per-seed hypotheses (H1, H3, H4, H5, H7, A1, A2) are
+supported if ≥ 4/5 seeds pass and falsified if ≤ 2/5; H2, H6a and H6b compare seed means with thresholds.
 
 | | hypothesis | result | evidence |
 |---|---|---|---|
@@ -89,12 +135,17 @@ numbers are generated from `results/` by `uv run tfviz numbers`.
 | H3 | mean-ablating the induction head removes ≥ 50% of the gain | **supported** | gain removed per seed: 0.64, 0.99, 0.81, 0.32, 0.68 |
 | H4 | the induction head reads the previous-token head through its keys (K-composition) | **falsified** | 0/5 seeds pass both (a) and (b) |
 | H5 | the induction head's OV circuit copies | **falsified** | copying scores: 0.56, 0.72, 0.53, 0.51, 0.80 |
-| H6a | two layers are needed | **pending (0/5 one-layer, 5/5 main seeds)** | pending |
-| H6b | attention is needed | **pending (0/5 seeds)** | pending |
+| H6a | two layers are needed | **falsified** | mean G 1-layer = 0.857 vs 2-layer 0.981 |
+| H6b | attention is needed | **inconclusive** | mean G MLP-only = 0.070 |
 | H7 | no induction without repeats in training | **supported** | 5/5 seeds: max L1 IS_gram <= 0.2 and G <= 0.1 |
+| A1 | our architecture forms the textbook circuit on random spans | **supported** | 4/5 seeds (split-half check: 4/5) |
+| A2 | attention-only + shortformer forms it on random spans | **falsified** | 0/5 seeds (split-half check: 0/5) |
 
 ![Gain fraction G by model family](reports/paper/figures/gain_by_group.png)
 ![Training curves: the gain and the head scores rise together](reports/paper/figures/training_curves.png)
+![Audit check X1: on ambiguous copy positions 2-layer models keep their gain, 1-layer models and the class-lookup oracle do not](reports/paper/figures/class_lookup_check.png)
+![Addendum 1: induction attention vs distance on random spans; two attention-only shortformer seeds attend only at intermediate distances](reports/paper/figures/spans_distance_check.png)
+![Sensitivity runs: G for each variant](reports/paper/figures/sensitivity.png)
 ![Attention patterns on a repeated sentence: trained, hand-crafted, untrained](reports/paper/figures/attention_patterns.png)
 
 ## For experts
@@ -102,13 +153,14 @@ numbers are generated from `results/` by `uv run tfviz numbers`.
 | | |
 |---|---|
 | **Architecture** | 2 layers × (2 heads, `d_head = 8` + ReLU MLP, `d_mlp = 64`); `d_model = 32`; `n_ctx = 24`; vocab 26; learned positions |
-| **Simplifications** | No LayerNorm and all biases frozen at zero, as in the Framework paper. So $W_{QK}=W_Q^\top W_K$, $W_{OV}=W_O W_V$, direct logit attribution and path expansion are exact. |
-| **Data** | An exact word-level bigram grammar. Each later sentence is, with $p=0.5$, a copy of an earlier one, after [Bietti et al. 2023](https://arxiv.org/abs/2306.00802). |
-| **References** | Exact bigram oracle, closed-form Bayes-optimal predictor (checked against brute force), 1-token induction oracle |
+| **Simplifications** | No LayerNorm and all biases frozen at zero, following the Framework paper's analytical simplifications (its own trained models used LayerNorm). So $W_{QK}=W_Q^\top W_K$, $W_{OV}=W_O W_V$, direct logit attribution and path expansion are exact. |
+| **Data** | An exact word-level bigram grammar. Each later sentence is, with $p=0.5$, a copy of an earlier one; inspired by the global-bigram + in-context-trigger data of [Bietti et al. 2023](https://arxiv.org/abs/2306.00802). |
+| **References** | Exact bigram oracle, closed-form Bayes-optimal predictor (checked against brute force), 1-token induction oracle (uniform over all earlier occurrences of the current token) |
 | **Metric** | $G = (L_E[\text{bigram}] - L_E[\text{model}]) / (L_E[\text{bigram}] - L_E[\text{Bayes}])$ on mask E, which depends on the prefix only, so it cannot be gamed |
 | **Training** | AdamW, lr 0.003 (preregistered pilot, standard positions), 20k steps of fresh data, seeds 0–4 |
 | **Library** | [TransformerLens](https://github.com/TransformerLensOrg/TransformerLens) 3.9.0 (`HookedTransformer`; 4.0 removed it) |
-| **Analyses** | Full QK/OV circuits, OV-eigenvalue copying score, Q/K/V composition scores against a random baseline, zero/mean ablations, a K-composition wire cut, and a 36-term path expansion with frozen attention patterns and ReLU gates |
+| **Analyses** | Full QK/OV circuits, OV-eigenvalue copying score, Q/K/V composition scores against a random baseline, zero/mean ablations, a K-composition wire cut, query/key input cuts, and a 36-term path expansion with frozen attention patterns and ReLU gates |
+| **Audit** | Pre-specified post-hoc checks X1–X6 ([reports/audit/prespec.md](reports/audit/prespec.md)) and an independent numpy recomputation of every decision (`uv run tfviz audit`, CPU) |
 
 ## What is new
 
@@ -125,6 +177,9 @@ where each full QK/OV circuit is a 26×26 matrix. It pairs a **trained** model w
 identical shape, which we found in no reviewed tool. Every displayed tensor is verified against TransformerLens.
 
 ## Architecture
+
+The dotted edge is the textbook K-composition route. It holds by construction in the hand-crafted model; in the trained
+models it is mostly absent (H4 falsified).
 
 ```mermaid
 flowchart BT
@@ -143,7 +198,7 @@ flowchart BT
     A2 --> M1["MLP 1"] --> A3(("+"))
     A2 --> A3
     A3 --> U["W_U → logits → softmax → next word"]
-    H00 -. "K-composition: writes 'previous word'\nread by L1 keys" .-> H10
+    H00 -. "hand-crafted model: K-composition,\nwrites 'previous word' read by L1 keys" .-> H10
 ```
 
 ## Features of the web app
@@ -172,20 +227,23 @@ resumed:
 2. **data:** seeded val/test/OOD splits; their SHA-256 hashes are verified against the preregistration.
 3. **oracles:** bigram, Bayes-optimal and 1-token-induction references, and the evaluation masks.
 4. **handcraft:** builds the hand-set model and tunes its 10 dials on validation data only.
-5. **train:** the 46-run matrix on fresh synthetic data, 2 runs at a time on one GPU, with live metrics in
-   `uv run tensorboard --logdir logs/tb`.
-6. **evaluate:** for every model on val and test:
+5. **train:** the 46-run preregistered matrix and the 16 addendum-1 runs on fresh
+   synthetic data, 2 runs at a time on one GPU, with live metrics in `uv run tensorboard --logdir logs/tb`.
+6. **evaluate:** for every grammar-trained model on val and test:
    - losses per mask and G with bootstrap CIs;
    - head scores, circuits, ablations, wire cuts and path terms.
-7. **analyze:** group tables, and preregistered hypothesis decisions applied mechanically.
-8. **figures:** every figure from the results files.
-9. **numbers:** writes `results/numbers.json` and renders this README.
-10. **export-web:** the web bundle and the float64 test fixtures.
+7. **induction-check:** the addendum-1 circuit verdicts on held-out random spans.
+8. **analyze:** group tables, and preregistered hypothesis decisions applied mechanically.
+9. **audit:** the independent recomputation and checks X1–X6 (CPU).
+10. **explore:** exploratory analyses (attention offsets, input cuts, emergence order).
+11. **figures:** every figure from the results files.
+12. **numbers:** writes `results/numbers.json` and renders this README and the experiment log.
+13. **export-meta** and **export-web:** the glossary and model metadata, the web bundle and the float64 test fixtures.
+14. **paper:** builds `reports/paper.pdf`.
 
 Phases that run only when named:
-- `uv run tfviz pilot`: once, before training.
+- `uv run tfviz pilot`: once, before training (its result, `results/pilot.json`, is committed).
 - `uv run tfviz publish-hf`: uploads to Hugging Face.
-- `uv run tfviz paper`: builds the PDF.
 
 ## Install and use
 
@@ -205,8 +263,10 @@ Configuration lives in `.env` (copy `.env.example`): `TFVIZ_DEVICE`, `HF_TOKEN`,
 
 ## Planned and executed runs
 
-Preregistered run matrix: 46 trained runs, plus the hand-crafted model and 5 untrained controls. Full table:
-[reports/planned-runs.md](reports/planned-runs.md). Experiment log: [reports/experiments/experiments.md](reports/experiments/experiments.md).
+Preregistered run matrix: 46 trained runs, plus the hand-crafted model and 5 untrained controls.
+Addendum 1 added 16 runs and the pilot 9, so 71 models were trained
+in total. Full table: [reports/planned-runs.md](reports/planned-runs.md). Experiment log:
+[reports/experiments/experiments.md](reports/experiments/experiments.md).
 
 | group | what | seeds |
 |---|---|---|
@@ -215,6 +275,7 @@ Preregistered run matrix: 46 trained runs, plus the hand-crafted model and 5 unt
 | ablation | attention-only 2-layer; per-head zero/mean ablations; K-composition wire cut; path terms | 5 |
 | controls | trained without repeated sentences; untrained random init | 5 each |
 | sensitivity | lr ×1/3 and ×3, d_model 16 and 64, shortformer positions, p_rep 0.25 and 0.75 | 3 each |
+| addendum 1 | random spans × {main, attention-only + shortformer}; grammar × attention-only + shortformer; grammar × wide heads | 5, 5, 3, 3 |
 
 ## Repository layout
 
@@ -223,12 +284,13 @@ Preregistered run matrix: 46 trained runs, plus the hand-crafted model and 5 unt
 | `src/tfviz/` | Python package |
 | `src/tfviz/grammar.py`, `data.py`, `oracles.py`, `metrics.py` | data, reference predictors, statistics |
 | `src/tfviz/model.py`, `handcrafted.py`, `train.py`, `runner.py` | models, training, orchestration |
-| `src/tfviz/circuits.py`, `ablations.py`, `evaluate.py`, `analyze.py` | analyses and hypothesis decisions |
+| `src/tfviz/circuits.py`, `ablations.py`, `evaluate.py`, `analyze.py`, `explore.py`, `induction_check.py` | analyses and hypothesis decisions |
+| `src/tfviz/audit.py`, `audit_forward.py`, `audit_checks.py` | independent audit: numpy forward pass, recomputation, checks X1–X6 |
 | `src/tfviz/figures.py`, `numbers.py`, `export_web.py`, `hf.py`, `cli.py` | outputs, publishing, CLI |
 | `tests/` | pytest suite |
 | `web/` | Svelte 5 web app (`web/src/lib/model/` is the TypeScript transformer) with vitest and Playwright tests |
-| `results/` | raw results: data hashes, oracle values, per-run metrics and evaluations, `numbers.json` |
-| `reports/` | literature and SoTA reviews, preregistration, planned runs, plan, progress, experiments, reviews, paper |
+| `results/` | raw results: data hashes, oracle values, per-run metrics and evaluations, audit outputs, `numbers.json` |
+| `reports/` | literature and SoTA reviews, preregistration and addendum, planned runs, plan, progress, experiments, reviews, audit pre-specification, summary, paper |
 | `docs/` | [model math](docs/model-math.md), [web app guide](docs/ui-guide.md), this README's template |
 
 ## Technologies
@@ -242,11 +304,16 @@ Typst; Svelte 5, Vite 8, TypeScript 6, D3 (scales), KaTeX, Vitest, Playwright; G
 - [x] Data, oracles, models, hand-crafted model, training, analyses (tests)
 - [x] Web app with verified TypeScript forward pass, KV cache, circuits, tour; GitHub Pages
 - [x] Pilot and the main seed-0 run
-- [ ] Remaining runs (seeds 1–4, baselines, controls, ablations, sensitivity), reviews, final paper
-- Ideas after that:
+- [x] Seeds 1–4, baselines, controls, ablations, sensitivity runs, preregistration addendum 1
+- [x] Independent audit (CPU) with pre-specified checks; reviews 1–3
+- Next:
+  - path patching of layer-0 attention → MLP0 → layer-1 keys in the trained models;
+  - separate attention-only from shortformer positions on random spans (the addendum changes both together);
+  - a grammar whose class successors do not reveal the copy target, so that an attention score can separate induction
+    from class lookup;
   - a larger hand-crafted variant without code leakage (d_model 40);
   - a controlled user study of the explainer;
-  - clamping experiments during training (Singh et al. 2024).
+  - clamping experiments during training ([Singh et al. 2024](https://arxiv.org/abs/2404.07129)).
 
 ## License
 

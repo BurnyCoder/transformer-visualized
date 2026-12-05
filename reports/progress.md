@@ -2,6 +2,59 @@
 
 Newest entry first. Each entry covers status, what is done, what is in progress, what comes next, and what remains.
 
+## 2026-12-05 — independent audit (CPU only); every run analysed and reported
+
+**Status.** All training is finished, and every run is now evaluated, analysed and reported. Numbers are in the
+generated [summary.md](summary.md) and [reviews/review-3.md](reviews/review-3.md); this entry gives none by hand.
+
+**Done in this step.**
+- Finished the ten sensitivity evaluations that had stopped, on the CPU, after a pre-set CPU-vs-GPU drift check passed.
+- Addendum 1 decided by its frozen rule: A1 supported (the main architecture forms the textbook circuit on random
+  spans), A2 falsified (attention-only + shortformer does not). Outcome and an erratum:
+  [preregistration-addendum-1-outcome.md](preregistration-addendum-1-outcome.md).
+- Independent float64 recomputation of every decision from the saved weights: all decisions agree.
+- Pre-specified post-hoc checks X1–X6 ([audit/prespec.md](audit/prespec.md)). The most important result: IS_gram, the
+  preregistered induction score on the grammar, cannot separate induction from attention to class-appropriate earlier
+  words, so claims of "induction-style attention" were reworded. Other checks corrected the input-cut summary and the
+  out-of-distribution wording, and showed that the textbook circuit appears in a few sensitivity runs.
+- Citation audit: every source checked against its claim; link check by `scripts/check_links.py`.
+- Paper, README, summary, experiments and learnings corrected; new experiment notes
+  [04-sensitivity](experiments/04-sensitivity/experiment.md) and [05-addendum1](experiments/05-addendum1/experiment.md).
+
+**In progress.** Web-app text fixes and regenerated bundle; final verification; pull requests; Hugging Face upload.
+
+**What remains after this.** The open problems listed in review 3: a discriminating induction metric on the grammar,
+path patching of the MLP0 route, separating attention-only from shortformer, more seeds in the sensitivity grid, and a
+user study. None of them is scheduled. About 95% of the planned work is done; no runs are in progress.
+
+## 2026-12-02 09:55 — all preregistered hypotheses decided; control experiment registered
+
+**Status.**
+- All 8 preregistered hypotheses are decided:
+  - supported: H2, H3, H7;
+  - falsified: H1, H4, H5, H6a;
+  - inconclusive: H6b.
+- In plain words: the trained models copy almost optimally and rely on a layer-1 head. Induction-style attention
+  exists in 4/5 seeds, but the textbook previous-token wiring mostly does not.
+- Grammar shortcuts let a 1-layer model get most of the gain.
+- Following the user's suggestion, a literature check on standard induction-head training setups led to
+  preregistration addendum 1 (tag `prereg-addendum-1`, pushed before any of its runs): a 2×2 control
+  {grammar, random spans} × {main, attention-only + shortformer}, plus a wide-head variant.
+- The web app explains every dimension, control and term (Glossary tab).
+
+**Running now (background chain).**
+1. Ablation group (attention-only on the grammar).
+2. The 16 addendum runs.
+3. Evaluations and the induction circuit check.
+4. The 21 sensitivity runs and their evaluation.
+
+**Next.**
+1. Analyse the control (A1/A2) and sensitivity runs.
+2. Review 2 and review 3.
+3. Final figures, paper, README, site and Hugging Face upload.
+
+**Estimate.** About 2 h of training and evaluation remain. About 75% of the plan is done.
+
 ## 2026-12-02 09:10 — main results in; controls training
 
 **Status.** The preregistration is frozen (`prereg-v1`). Done so far:

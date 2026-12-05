@@ -89,20 +89,26 @@
   {
     "id": "H6a",
     "name": "two layers are needed (1-layer G <= 0.5 x 2-layer G)",
-    "status": "pending (0/5 one-layer, 5/5 main seeds)",
-    "summary": "pending"
+    "status": "falsified",
+    "summary": "mean G 1-layer = 0.857 vs 2-layer 0.981"
   },
   {
     "id": "H6b",
     "name": "attention is needed (|G| of the MLP-only model <= 0.05)",
-    "status": "pending (0/5 seeds)",
-    "summary": "pending"
+    "status": "inconclusive",
+    "summary": "mean G MLP-only = 0.070"
   },
   {
     "id": "H7",
     "name": "no induction without repeated sentences in training",
-    "per_seed": {},
-    "status": "pending (0/5 seeds)",
-    "summary": "0/0 seeds: max L1 IS_gram <= 0.2 and G <= 0.1"
+    "per_seed": {
+      "ctrl_norep_s0": true,
+      "ctrl_norep_s1": true,
+      "ctrl_norep_s2": true,
+      "ctrl_norep_s3": true,
+      "ctrl_norep_s4": true
+    },
+    "status": "supported",
+    "summary": "5/5 seeds: max L1 IS_gram <= 0.2 and G <= 0.1"
   }
 ]

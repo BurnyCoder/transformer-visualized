@@ -162,6 +162,66 @@ def sample_sequences(
     return Batch(tokens, sent_idx, pos_in_sent, is_copy, copy_src)
 
 
+def sample_random_spans(rng: np.random.Generator, n: int, n_ctx: int = N_CTX, p_rep: float = P_REP,
+                        span_range: tuple[int, int] = (4, 10)) -> Batch:
+    """Control data with no grammar: random-word 'spans' that are repeated in context (repeated-random-token task).
+
+    Same structure as `sample_sequences`, but each fresh span is a run of distinct uniformly random words
+    (no '.', no grammar). Each later span is, with probability p_rep, an exact copy of a uniformly chosen
+    earlier span. This is a training task built from the standard *evaluation* probe for induction heads (repeated
+    random tokens; Olsson et al. 2022 and ARENA ch. 1.2 use it only for evaluation). Synthetic copy/recall training
+    tasks over random tokens are common, e.g. the "Induction Head" and "Associative Recall" tasks of Fu et al. 2023
+    (H3, https://arxiv.org/abs/2212.14052); our span-repeat variant is our own. No global statistics or class-based
+    shortcut can predict a copy, so in-context matching is the only way to beat chance.
+    """
+    words = np.array([t for t in range(len(g.VOCAB)) if t not in (g.BOS, g.END)])
+    lo, hi = span_range
+    S = math.ceil((n_ctx - 1) / lo)
+    rows = np.arange(n)
+    slot_len = rng.integers(lo, hi + 1, size=(n, S))
+    order = np.argsort(rng.random((n, S, len(words))), axis=-1)[..., :hi]  # distinct words per span
+    slot_tok = words[order]  # (n, S, hi)
+    is_copy_slot = rng.random((n, S)) < p_rep
+    is_copy_slot[:, 0] = False
+    src_slot = np.full((n, S), -1, dtype=np.int64)
+    for k in range(1, S):
+        src_slot[:, k] = rng.integers(0, k, size=n)
+    src_slot = np.where(is_copy_slot, src_slot, -1)
+    for k in range(1, S):
+        c = is_copy_slot[:, k]
+        slot_tok[c, k] = slot_tok[rows[c], src_slot[c, k]]
+        slot_len[c, k] = slot_len[rows[c], src_slot[c, k]]
+    W = hi
+    valid = np.arange(W)[None, None, :] < slot_len[..., None]
+    flat_valid = valid.reshape(n, S * W)
+    out_pos = np.cumsum(flat_valid, axis=1)
+    keep = flat_valid & (out_pos < n_ctx)
+    tokens = np.full((n, n_ctx), -1, dtype=np.int64)
+    sent_idx = np.full((n, n_ctx), -1, dtype=np.int64)
+    pos_in_sent = np.full((n, n_ctx), -1, dtype=np.int64)
+    is_copy = np.zeros((n, n_ctx), dtype=bool)
+    copy_src = np.full((n, n_ctx), -1, dtype=np.int64)
+    r, c = np.nonzero(keep)
+    tgt = out_pos[r, c]
+    tokens[r, tgt] = slot_tok.reshape(n, S * W)[r, c]
+    sent_idx[r, tgt] = np.broadcast_to(np.arange(S)[None, :, None], (n, S, W)).reshape(n, S * W)[r, c]
+    pos_in_sent[r, tgt] = np.broadcast_to(np.arange(W)[None, None, :], (n, S, W)).reshape(n, S * W)[r, c]
+    is_copy[r, tgt] = np.broadcast_to(is_copy_slot[..., None], (n, S, W)).reshape(n, S * W)[r, c]
+    copy_src[r, tgt] = np.broadcast_to(src_slot[..., None], (n, S, W)).reshape(n, S * W)[r, c]
+    tokens[:, 0] = g.BOS
+    assert (tokens >= 0).all()
+    return Batch(tokens, sent_idx, pos_in_sent, is_copy, copy_src)
+
+
+def sample_training(rng: np.random.Generator, n: int, n_ctx: int, p_rep: float, kind: str = "grammar") -> Batch:
+    """Training-data dispatcher: the main toy grammar, or the random-span control task."""
+    if kind == "grammar":
+        return sample_sequences(rng, n, n_ctx, p_rep)
+    if kind == "random_spans":
+        return sample_random_spans(rng, n, n_ctx, p_rep)
+    raise ValueError(f"unknown data kind {kind!r}")
+
+
 def make_repeated_random(rng: np.random.Generator, n: int, n_ctx: int = N_CTX, span: int = 11) -> Batch:
     """OOD set for the classic induction score: BOS + r + r + (r truncated), r = uniform random words.
 

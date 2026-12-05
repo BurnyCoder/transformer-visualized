@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 
 import numpy as np
 
@@ -17,6 +18,7 @@ from tfviz import data, oracles
 from tfviz import evaluate as ev
 from tfviz import handcrafted as hc
 from tfviz import runner
+from tfviz.analyze import trained_on_grammar
 from tfviz.model import build_model, logprobs, model_from_weights, save_weights
 from tfviz.paths import ORACLES, RUNS
 from tfviz.pipeline import _write_json, load_split, oracle_arrays, summarize_oracles
@@ -130,6 +132,8 @@ def phase_evaluate(force: bool = False, runs: str | None = None, group: str | No
             continue
         if group is not None and not mid.startswith(group):
             continue
+        if not trained_on_grammar(mid):  # random-span runs (addendum 1) are measured by induction_check.py instead
+            continue
         d = RUNS / mid
         if (d / "eval_test.json").exists() and not force:
             continue
@@ -138,6 +142,9 @@ def phase_evaluate(force: bool = False, runs: str | None = None, group: str | No
         for split, b in (("val", val), ("test", test)):
             res = ev.evaluate_model(model, b.tokens, oa[split], heads, ood, means_tokens=val.tokens[:2000])
             _write_json(d / f"eval_{split}.json", res)
+        # Sidecar recording where the evaluation ran (CPU and GPU evals agree to ~1e-7: results/audit/cpu_drift.json).
+        _write_json(d / "eval_meta.json", {"device": str(next(model.parameters()).device),
+                                           "evaluated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
         log.info("evaluated %s: test G=%.3f", mid, res["G"]["mean"])
 
 

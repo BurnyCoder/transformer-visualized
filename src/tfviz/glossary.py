@@ -23,7 +23,8 @@ GLOSSARY = [
     {"term": "positional embedding (W_pos)", "group": "model",
      "plain": "A second lookup that adds 'where am I in the sentence' to each word's numbers.",
      "precise": "W_pos ∈ R^{24×32}; row i is added at position i ('standard' positions). With 'shortformer' positions it is "
-                "added only to the query and key inputs."},
+                "added only to the query and key inputs (Press et al. 2021, Shortformer).",
+     "link": "https://arxiv.org/abs/2012.15832"},
     {"term": "residual stream", "group": "model",
      "plain": "The running notebook of 32 numbers per word. Every layer reads it and adds its result to it, so the parts "
               "communicate only through it.",
@@ -52,7 +53,7 @@ GLOSSARY = [
     {"term": "attention score", "group": "attention",
      "plain": "How well a query matches a key; a bigger score means more attention.",
      "precise": "s_ij = q_i · k_j / √d_head for j ≤ i. Dividing by √8 stops the softmax from saturating too early "
-                "(Vaswani et al. 2017)."},
+                "(Vaswani et al. 2017, §3.2.1).", "link": "https://arxiv.org/abs/1706.03762"},
     {"term": "causal mask", "group": "attention",
      "plain": "A word may only look at itself and earlier words, never at later ones.",
      "precise": "s_ij = −∞ for j > i before the softmax, so A_ij = 0. In the score grids these cells are gray."},
@@ -66,7 +67,8 @@ GLOSSARY = [
     {"term": "attention sink", "group": "attention",
      "plain": "When a head has nothing to look for, it parks its attention on <bos>, which passes on nothing useful.",
      "precise": "Attention weights must sum to 1, so 'attend to nothing' is implemented as attending to a token whose "
-                "value contributes (almost) nothing, typically the first token."},
+                "value contributes (almost) nothing, typically the first token (Xiao et al. 2024).",
+     "link": "https://arxiv.org/abs/2309.17453"},
     {"term": "W_O (output matrix)", "group": "attention",
      "plain": "Turns a head's 8-number result back into 32 numbers it can add to the stream.",
      "precise": "W_O^h ∈ R^{8×32}; head output = z W_O with z = A v."},
@@ -113,7 +115,8 @@ GLOSSARY = [
      "plain": "When a word is added, the earlier words' keys and values do not change, so they are stored and reused; only "
               "the new word is computed.",
      "precise": "Because of the causal mask, k_j and v_j for j < T are independent of later tokens. Decoding computes q, k, "
-                "v for position T only and attends over the cached K, V. The page checks this against full recomputation."},
+                "v for position T only and attends over the cached K, V (see Pope et al. 2022). The page checks this "
+                "against full recomputation.", "link": "https://arxiv.org/abs/2211.05102"},
     # ---- circuits ----
     {"term": "QK circuit", "group": "circuits",
      "plain": "Which words a head wants to look at, read directly from its weights.",
@@ -151,25 +154,29 @@ GLOSSARY = [
               "head, through a head and then another head, and so on.",
      "precise": "With attention patterns (and here also ReLU on/off gates) frozen, logits = W_U(1+M1)(1+A1)(1+M0)(1+A0)x0 "
                 "expands into 36 exactly additive terms. Two-head terms are virtual heads. Freezing the gates is our "
-                "extension of the paper's attention-only expansion.", "link": f"{FW}#path-expansion-of-logits"},
+                "extension of the paper's attention-only expansion; that frozen ReLU gates give the exact local affine "
+                "map is known (Balestriero & Baraniuk 2018, arXiv 1805.06576).", "link": f"{FW}#path-expansion-of-logits"},
     {"term": "direct logit attribution", "group": "circuits",
      "plain": "How much each part's write pushes up the score of a particular next word.",
      "precise": "For component c with write w_c at a position, its contribution to word v's logit is w_c · W_U[:, v]. "
-                "The contributions sum exactly to the logit (no LayerNorm)."},
+                "The contributions sum exactly to the logit (no LayerNorm). Term as used in ARENA ch. 1.2.",
+     "link": "https://learn.arena.education/chapter1_transformer_interp/02_intro_mech_interp/2-finding-induction-heads/"},
     {"term": "logit lens", "group": "circuits",
      "plain": "Peeking at what the model would predict if it stopped after a given layer.",
-     "precise": "softmax(x_ℓ W_U) for the residual stream x_ℓ after each block."},
+     "precise": "softmax(x_ℓ W_U) for the residual stream x_ℓ after each block (nostalgebraist 2020).",
+     "link": "https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens"},
     {"term": "ablation (zero, mean)", "group": "experiments",
      "plain": "Switching a part off to see what breaks. 'Zero' removes its output; 'mean' replaces it with its average "
               "output, keeping typical values but removing input-specific information.",
-     "precise": "Replace a head's z (or an MLP's output) by 0 or by its per-position mean over 2,000 validation sequences."},
+     "precise": "Replace a head's z (or an MLP's output) by 0 or by its per-position mean over 2,000 validation sequences. "
+                "Mean ablation as in Wang et al. 2022 (IOI).", "link": "https://arxiv.org/abs/2211.00593"},
     {"term": "K-composition wire cut", "group": "experiments",
      "plain": "Removing one layer-0 head's write only from what one layer-1 head's keys see, to test whether the "
               "layer-1 head relies on it.",
      "precise": "Key input of L1Hj := resid − write of L0Hi; queries, values and other heads are unchanged."},
     # ---- data and evaluation ----
     {"term": "toy grammar", "group": "evaluation",
-     "plain": "The made-up language the model learns: 'the big cat sat on my rug .' and similar, from 24 words in 8 classes.",
+     "plain": "The made-up language the model learns: 'the big cat sat on my rug .' and similar, from 24 words in 7 word classes, plus '.'.",
      "precise": "An exact first-order Markov chain over words (each class has one role; word uniform within class). It has "
                 "4,960 possible sentences."},
     {"term": "repeated sentences (p_rep)", "group": "evaluation",

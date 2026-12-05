@@ -1,0 +1,21 @@
+2026-12-02 09:34:31.763 | INFO    | tfviz.train | base_1layer_s4 step 1000/20000 train=1.0460 val_A=1.0525 val_E=0.4936 G=0.675 | 11s elapsed, ETA 201s
+2026-12-02 09:34:41.598 | INFO    | tfviz.train | base_1layer_s4 step 2000/20000 train=1.0127 val_A=1.0323 val_E=0.4346 G=0.725 | 20s elapsed, ETA 184s
+2026-12-02 09:34:51.318 | INFO    | tfviz.train | base_1layer_s4 step 3000/20000 train=1.0045 val_A=1.0234 val_E=0.3684 G=0.780 | 30s elapsed, ETA 171s
+2026-12-02 09:35:00.861 | INFO    | tfviz.train | base_1layer_s4 step 4000/20000 train=0.9997 val_A=1.0157 val_E=0.3690 G=0.780 | 40s elapsed, ETA 159s
+2026-12-02 09:35:11.005 | INFO    | tfviz.train | base_1layer_s4 step 5000/20000 train=0.9947 val_A=1.0110 val_E=0.3493 G=0.796 | 50s elapsed, ETA 149s
+2026-12-02 09:35:20.845 | INFO    | tfviz.train | base_1layer_s4 step 6000/20000 train=0.9951 val_A=1.0096 val_E=0.3430 G=0.802 | 60s elapsed, ETA 139s
+2026-12-02 09:35:30.842 | INFO    | tfviz.train | base_1layer_s4 step 7000/20000 train=0.9914 val_A=1.0062 val_E=0.3492 G=0.796 | 70s elapsed, ETA 129s
+2026-12-02 09:35:40.571 | INFO    | tfviz.train | base_1layer_s4 step 8000/20000 train=0.9888 val_A=1.0048 val_E=0.3326 G=0.810 | 79s elapsed, ETA 119s
+2026-12-02 09:35:50.782 | INFO    | tfviz.train | base_1layer_s4 step 9000/20000 train=0.9895 val_A=1.0026 val_E=0.3423 G=0.802 | 90s elapsed, ETA 110s
+2026-12-02 09:36:00.818 | INFO    | tfviz.train | base_1layer_s4 step 10000/20000 train=0.9882 val_A=1.0039 val_E=0.3312 G=0.812 | 100s elapsed, ETA 100s
+2026-12-02 09:36:10.900 | INFO    | tfviz.train | base_1layer_s4 step 11000/20000 train=0.9865 val_A=1.0011 val_E=0.3324 G=0.811 | 110s elapsed, ETA 90s
+2026-12-02 09:36:20.877 | INFO    | tfviz.train | base_1layer_s4 step 12000/20000 train=0.9860 val_A=1.0016 val_E=0.3163 G=0.824 | 120s elapsed, ETA 80s
+2026-12-02 09:36:31.225 | INFO    | tfviz.train | base_1layer_s4 step 13000/20000 train=0.9846 val_A=1.0000 val_E=0.3164 G=0.824 | 130s elapsed, ETA 70s
+2026-12-02 09:36:41.151 | INFO    | tfviz.train | base_1layer_s4 step 14000/20000 train=0.9839 val_A=0.9979 val_E=0.3181 G=0.823 | 140s elapsed, ETA 60s
+2026-12-02 09:36:51.241 | INFO    | tfviz.train | base_1layer_s4 step 15000/20000 train=0.9825 val_A=0.9971 val_E=0.3160 G=0.824 | 150s elapsed, ETA 50s
+2026-12-02 09:37:01.311 | INFO    | tfviz.train | base_1layer_s4 step 16000/20000 train=0.9817 val_A=0.9959 val_E=0.3072 G=0.832 | 160s elapsed, ETA 40s
+2026-12-02 09:37:11.324 | INFO    | tfviz.train | base_1layer_s4 step 17000/20000 train=0.9801 val_A=0.9962 val_E=0.3107 G=0.829 | 170s elapsed, ETA 30s
+2026-12-02 09:37:21.182 | INFO    | tfviz.train | base_1layer_s4 step 18000/20000 train=0.9787 val_A=0.9958 val_E=0.3005 G=0.837 | 180s elapsed, ETA 20s
+2026-12-02 09:37:30.900 | INFO    | tfviz.train | base_1layer_s4 step 19000/20000 train=0.9773 val_A=0.9959 val_E=0.3015 G=0.837 | 190s elapsed, ETA 10s
+2026-12-02 09:37:40.846 | INFO    | tfviz.train | base_1layer_s4 step 20000/20000 train=0.9790 val_A=0.9957 val_E=0.3054 G=0.833 | 200s elapsed, ETA 0s
+2026-12-02 09:37:40.852 | INFO    | tfviz.train | base_1layer_s4 done in 200s: val_A=0.9957 G=0.833

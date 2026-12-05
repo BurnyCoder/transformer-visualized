@@ -24,9 +24,10 @@ PILOT_SEEDS = (100, 101, 102)  # pilot runs only choose lr / positional type (pr
 class ArchCfg:
     """Transformer shape. Defaults are the shared architecture of trained, hand-crafted and random models.
 
-    No LayerNorm and zero (frozen) biases follow the simplifications of Elhage et al. 2021
-    (https://transformer-circuits.pub/2021/framework/index.html#model-simplifications), which make
-    W_QK = W_Q^T W_K, W_OV = W_O W_V, direct logit attribution and path expansion exact.
+    No LayerNorm and zero (frozen) biases follow the analytical simplifications of Elhage et al. 2021
+    (https://transformer-circuits.pub/2021/framework/index.html#model-simplifications; the paper's own trained models
+    used LayerNorm, see #handling-layer-normalization). Building them into the model makes W_QK = W_Q^T W_K,
+    W_OV = W_O W_V, direct logit attribution and path expansion exact.
     """
 
     n_layers: int = 2
@@ -44,9 +45,14 @@ class ArchCfg:
 
 @dataclass(frozen=True)
 class DataCfg:
-    """Training-data distribution (evaluation always uses the main p_rep = 0.5 splits)."""
+    """Training-data distribution (evaluation always uses the main p_rep = 0.5 splits).
+
+    kind: "grammar" (main toy grammar) or "random_spans" (control task: repeated spans of random words, a training
+    task built from the standard *evaluation* probe for induction heads of Olsson et al. 2022 and ARENA ch. 1.2;
+    preregistration addendum 1)."""
 
     p_rep: float = 0.5
+    kind: str = "grammar"
 
 
 @dataclass(frozen=True)
@@ -82,8 +88,15 @@ class RunSpec:
 
 
 def spec_hash(spec: RunSpec) -> str:
-    """Short content hash of a run spec (sorted JSON), used to detect stale cached outputs."""
-    return hashlib.sha256(json.dumps(spec.to_dict(), sort_keys=True).encode()).hexdigest()[:12]
+    """Short content hash of a run spec (sorted JSON), used to detect stale cached outputs.
+
+    Fields added after runs were trained are dropped from the hash when they hold their default value, so adding
+    an option never invalidates (and silently retrains) existing runs.
+    """
+    d = spec.to_dict()
+    if d["data"].get("kind") == "grammar":
+        d["data"].pop("kind")
+    return hashlib.sha256(json.dumps(d, sort_keys=True).encode()).hexdigest()[:12]
 
 
 def build_run_matrix(lr: float = 1e-3, pos: str = "standard") -> dict[str, RunSpec]:
@@ -127,3 +140,25 @@ def pilot_specs(pos: str) -> dict[str, RunSpec]:
             rid = f"pilot_{pos}_lr{lr:g}_s{s}"
             out[rid] = RunSpec(rid, "pilot", s, ArchCfg(positional_embedding_type=pos), DataCfg(), TrainCfg(lr=lr))
     return out
+
+
+def addendum1_specs(lr: float = 1e-3, pos: str = "standard") -> dict[str, RunSpec]:
+    """Preregistration addendum 1: a 2x2 control {grammar, random spans} x {main architecture, attention-only with
+    shortformer positions (the positional scheme of Olsson et al. 2022's small models and ARENA ch. 1.2's model)},
+    plus a wide-head variant on the grammar.
+
+    The (grammar, main) cell is the main runs. random spans = data.sample_random_spans (repeated runs of distinct
+    random words; our training task, built from the standard repeated-random-token evaluation probe).
+    """
+    a, t = ArchCfg(positional_embedding_type=pos), TrainCfg(lr=lr)
+    canon = replace(a, attn_only=True, positional_embedding_type="shortformer")
+    wide = replace(a, d_model=64, d_head=32, d_mlp=128)
+    spans = DataCfg(kind="random_spans")
+    runs = []
+    for s in (0, 1, 2, 3, 4):
+        runs += [RunSpec(f"ind_spans_s{s}", "addendum1", s, a, spans, t),
+                 RunSpec(f"ind_spans_attnonly_sf_s{s}", "addendum1", s, canon, spans, t)]
+    for s in (0, 1, 2):
+        runs += [RunSpec(f"gram_attnonly_sf_s{s}", "addendum1", s, canon, DataCfg(), t),
+                 RunSpec(f"gram_wide_s{s}", "addendum1", s, wide, DataCfg(), t)]
+    return {r.run_id: r for r in runs}

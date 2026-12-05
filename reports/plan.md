@@ -39,7 +39,7 @@ It is inspired by Elhage, Nanda et al. 2021, *A Mathematical Framework for Trans
 3. composition across two layers (previous-token head → induction head);
 4. autoregressive generation with a KV cache.
 
-Transformer Explainer's own user study found the MLP was its weakest-understood part, so the MLP gets a real, interactive job here.
+In Transformer Explainer's 90-participant user study, the MLP, "the only objective without dedicated interactive elements", showed comparatively lower quiz accuracy and self-rated understanding ([Cho et al., CHI 2026, §9.4.3](https://arxiv.org/abs/2408.04619)), so the MLP gets a real, interactive job here.
 
 **Environment:** uv 0.13.6, Node 24, gh (BurnyCoder), hf CLI 1.30, ffmpeg, typst, pandoc, RTX 5070 Laptop (8 GB, Blackwell, so torch needs cu128 or newer).
 
@@ -97,7 +97,7 @@ Transformer Explainer's own user study found the MLP was its weakest-understood 
 
 - **Resting heads.** L0H1 and L1H1 attend to BOS and have zero OV, which shows attention sinks honestly. MLP1 is zero.
 - **Unembedding.** Logits = log P_grammar + α_class·(copy match). This is exactly the Bayes mixture when α_c = log(1 + π/((1−π)P_g(c))).
-- **Tuning.** About 11 scalar "dials" (λ, σ and 8 values of α) are tuned on val only.
+- **Tuning.** 10 scalar "dials" (λ, σ and 8 values of α) are tuned on val only.
 - **Known limitations, documented:**
   - leakage of about 0.03 nats from 6-dimensional codes (an 8-word branch set needs 8 orthogonal codes);
   - the opening word of the first sentence can't be copied after ".".
@@ -202,7 +202,7 @@ logs/            timestamped pipeline logs, TensorBoard (gitignored)
   - per-mask losses against the oracles;
   - ablation and baseline tables with 95% CIs;
   - hypotheses table (supported / falsified / inconclusive), all read from the bundle.
-- **Guided tour:** about 12 cards that target `data-tour-id` elements and drive the player.
+- **Guided tour:** 16 cards that target `data-tour-id` elements and drive the player.
 - **TS model library (`web/src/lib/model/`):**
   - `tensor.ts`, `forward.ts` (cache keyed by TL hook names), `kvcache.ts`, `ablate.ts`, `circuits.ts`, `paths.ts`, `decode.ts`;
   - plus `data/oracle.ts` and `sampler.ts` (seeded PRNG).
@@ -219,13 +219,13 @@ logs/            timestamped pipeline logs, TensorBoard (gitignored)
 - **Hypotheses.** Each is decided per seed: supported if ≥ 4/5 seeds pass, falsified if ≤ 2/5, inconclusive at 3/5.
   - **H1 emergence:** some L0 head has prev-token score ≥ 0.4, and some L1 head has IS_gram ≥ 0.4.
   - **H2 in-context gain:** mean G ≥ 0.7·G_IH and every seed's CI lower bound > 0. Falsified if < 0.3·G_IH. G_IH is computed from data alone and frozen in the preregistration.
-  - **H3 causal necessity:** mean-ablating the val-selected induction head removes ≥ 50% of the E-gain. Falsified if < 20%.
+  - **H3 causal necessity:** mean-ablating the val-selected induction head removes ≥ 50% of the E-gain (per seed; values < 0.2 are reported as strong falsification).
   - **H4 K-composition:** (a) prev→induction is the largest K-composition pair; (b) cutting that wire lowers IS_gram by ≥ 50%.
-  - **H5 copying:** the induction head's OV copying score is ≥ 0.7. Falsified if the median is < 0.4.
-  - **H6 architecture:** G for 1-layer ≤ 0.5·G for 2-layer; |G| for MLP-only ≤ 0.05.
+  - **H5 copying:** the induction head's OV copying score is ≥ 0.7 (per seed; values < 0.4 are reported as strong falsification).
+  - **H6 architecture:** H6a, mean G for 1-layer ≤ 0.5 × mean G for 2-layer with separated t-intervals (falsified if > 0.8×); H6b, |mean G| for MLP-only ≤ 0.05 (falsified if > 0.15). The frozen rules are in `preregistration.md` §5.
   - **H7 data control:** trained with p_rep = 0, max IS_gram ≤ 0.2 and G ≤ 0.1.
   - **Exploratory:** prev-token score emerges before induction; G for attention-only vs the full model; trained vs hand-crafted; shortformer timing; false-positive (F) penalty.
-- **Run matrix** (about 46 trained runs at ~2–4 min each on GPU, ≈2–3 h; written out in `reports/planned-runs.md` and the README):
+- **Run matrix** (46 preregistered trained runs at ~2–4 min each on GPU, ≈2–3 h; later also 16 addendum-1 runs and 9 pilot runs; written out in `reports/planned-runs.md` and the README):
 
   | group | runs | seeds |
   |---|---|---|
@@ -235,7 +235,7 @@ logs/            timestamped pipeline logs, TensorBoard (gitignored)
   | baselines | 1-layer; MLP-only (W_O frozen at 0) | 5 each |
   | ablations | attention-only 2L (trained); per-head zero/mean ablation; K-wire cut; term importance (inference) | 5 |
   | control | p_rep = 0 data | 5 |
-  | sensitivity | lr ×2, d_model {16, 64}, shortformer, p_rep {0.25, 0.75} | 3 each |
+  | sensitivity | lr ×1/3 and ×3, d_model {16, 64}, the other positional type, p_rep {0.25, 0.75} | 3 each |
 
 - **Training:** infinite fresh data, AdamW, warmup, gradient clipping. Every run is under 30 minutes, so a resume step isn't needed, but each run's outputs are cached by spec hash. Live monitoring via `uv run tensorboard --logdir logs/tb`.
 
@@ -265,7 +265,7 @@ logs/            timestamped pipeline logs, TensorBoard (gitignored)
 ## 8. Risks → mitigations
 - **Induction doesn't form at d = 32.** Use the preregistered pilot rule (lr, then shortformer). If it still fails, fall back to d = 64 or attention-only and report the negative result honestly.
 - **Trained mechanism is distributed** (two partial heads). Select heads on val, report combined ablations, treat mechanism claims as exploratory.
-- **Composition score is weak.** The causal wire-cut test is primary; scores are reported as z-scores.
+- **Composition score is weak.** The causal wire-cut test is primary; scores are reported next to the mean and sd of a random baseline.
 - **TL 3.9 + cu128 on Windows.** Pin Python 3.12 and check `torch.cuda.get_arch_list()` includes sm_120. The model has ~15k parameters, so deterministic CPU training is the fallback.
 - **Animation jank with ~10k cells.** Draw on canvas, keep state raw, use a single tween.
 - **Single-file size.** Pre-render KaTeX, use woff2 fonts only, float32 base64 weights, a subset of checkpoints.
@@ -279,7 +279,7 @@ logs/            timestamped pipeline logs, TensorBoard (gitignored)
   - composition scores match TL;
   - export schema.
 - `npm --prefix web run test` must pass:
-  - TS forward == PyTorch fixtures (float64, ≤1e-9 on unmasked entries) for all 3 models;
+  - TS forward == PyTorch fixtures (float64, ≤ 1e-8 on every hook and on the logits) for all 3 models;
   - incremental KV decode == full recompute;
   - circuits == brute force;
   - the TS Bayes oracle == the Python fixture.

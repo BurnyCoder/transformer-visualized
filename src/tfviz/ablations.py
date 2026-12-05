@@ -4,7 +4,9 @@ Global context: weight-based scores (circuits.py) suggest mechanisms; ablations 
 Hypothesis H3 (preregistration) mean-ablates the induction head and measures the lost in-context
 gain; H4b cuts only the path from the layer-0 previous-token head into the layer-1 induction head's
 *keys* and measures the drop in induction attention. Interventions use TransformerLens hooks
-(https://transformerlensorg.github.io/TransformerLens/generated/demos/Main_Demo.html#Hooks).
+(https://transformerlensorg.github.io/TransformerLens/generated/demos/Main_Demo.html#Hooks:-Intervening-on-Activations).
+Mean ablation follows Wang et al. 2022, "Interpretability in the Wild" (https://arxiv.org/abs/2211.00593), which
+replaces an activation by its mean over a reference distribution.
 """
 
 from __future__ import annotations

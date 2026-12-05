@@ -10,7 +10,14 @@
   correlates with those lengths. The preregistered H6b threshold (|G| ≤ 0.05) implicitly assumed a position-blind
   ceiling of 0, which was a calibration mistake in the preregistration. We keep the frozen decision rule and report this
   explanation next to it.
-- **A 1-layer model gets most of the gain** (validation G well above the H6a threshold in the first seeds). The
-  formal one-layer lower bound for induction (Sanford et al. 2024) is asymptotic. In a rigid grammar with at most ~3
-  sentences per context, "copy the earlier word of the class that comes next" (a skip-trigram, which one layer can
-  implement) recovers much of the copying. See the exploratory head profiles of the 1-layer model.
+- **A 1-layer model gets most of the gain** (test G far above the H6a threshold). The one-layer lower bound for
+  induction of [Sanford et al. 2024](https://arxiv.org/abs/2408.14332) is a worst-case statement about solving the task
+  exactly, h·m·p = Ω(n) with an unspecified constant; our 1-layer models have h·m·p = 2·32·32 bits at n = 24, so the
+  bound does not restrict them, and it says nothing about average loss. In a rigid grammar with a few completed
+  sentences per context (paper, Section 2), "attend to an earlier word of the class that comes next and copy it"
+  (a skip-trigram, which one layer can implement; [Elhage et al. 2021](https://transformer-circuits.pub/2021/framework/index.html#interpretation-as-skip-trigrams))
+  recovers much of the copying. Where two or more such words compete, 1-layer models fall well behind 2-layer models
+  (audit check X1, [review 3](../../reviews/review-3.md)).
+- **An attention-only 2-layer model reaches most of the full model's gain** and meets the exploratory prediction
+  "G ≥ 0.8 × full model" ([experiments.md](../experiments.md)). Its layer-1 heads do not show the textbook circuit
+  either.

@@ -5,9 +5,13 @@ Experiment-specific learnings live in each experiment's subfolder; this file col
 
 ## From the literature review and design stress-test (before any code)
 
-- **TransformerLens 4.0 removed `HookedTransformer`.** The 4.0 release (Sep 2026) removed it, and the replacement
-  `TransformerBridge` native model has no way to turn off biases or use shortformer positions
-  ([migration guide](https://TransformerLensOrg.github.io/TransformerLens/content/migrating_to_v4.html)).
+- **TransformerLens 4.0 removed `HookedTransformer`.** The 4.0 release (Sep 2026) removed it
+  ([migration guide](https://TransformerLensOrg.github.io/TransformerLens/content/migrating_to_v4.html)). The
+  replacement `TransformerBridge` native model supports only standard and rotary positions and creates its
+  attention and MLP layers with biases
+  ([`model_bridge/sources/native/model.py` at v4.0.0](https://github.com/TransformerLensOrg/TransformerLens/blob/v4.0.0/transformer_lens/model_bridge/sources/native/model.py)),
+  so it cannot express shortformer positions. (`HookedTransformer` cannot switch biases off by config either; this
+  repo freezes them at zero.)
   - **Fix:** pin `transformer-lens==3.9.0`, the last 3.x release. It runs on torch 2.14.1+cu130 with Python 3.12.
 - **The first grammar draft wasn't a bigram chain.** Reusing "the" and nouns in both subject and object phrases makes
   the true state hidden, so the "bigram oracle" would not be exact.
@@ -39,7 +43,9 @@ Experiment-specific learnings live in each experiment's subfolder; this file col
     single-diagonal metric (ARENA ch. 1.2), yet it put 0.995 of its attention on valid induction targets.
   - *Cause:* with 24 words and 11-word spans, 93% of spans contain a repeated word, so each second-half token has
     several valid targets and the attention splits between them. The classic score counts only one target.
-    ARENA's vocabulary has ~50k tokens, where this almost never happens.
+    ARENA's model has a vocabulary of 50,278 tokens (`d_vocab=50278` in its
+    [config](https://learn.arena.education/chapter1_transformer_interp/02_intro_mech_interp/2-finding-induction-heads/)),
+    where this almost never happens.
   - *Fix:* the OOD random-repeat probe draws words *without replacement* within a span. This was done before the
     preregistration, so the registered hash is the fixed one.
 - **Hand-crafted dials.**
@@ -63,3 +69,55 @@ Experiment-specific learnings live in each experiment's subfolder; this file col
   - *Speed:* steady-state cost is about 9 ms/step for a single process. With 4 processes sharing the GPU it was
     about 34 ms/step per process, i.e. about 8.5 ms/step overall, so the extra workers mainly add memory
     pressure rather than throughput.
+
+## After the main results
+
+- **"Falsified" needs precise wording.** The preregistered H1 was a conjunction: a previous-token head *and* an
+  induction head. The induction half holds in most seeds; the previous-token half fails. Reporting "induction heads
+  falsified" would overstate the result. The README, paper and page then said "induction-style attention emerges, but
+  mostly not through the textbook wiring". (The independent audit later showed that the induction half's score,
+  IS_gram, does not identify induction on this grammar either; see below.)
+- **The literature check explains plausible causes of the alternative wiring.**
+  - The best-known induction-head models keep positions out of the residual stream (a positional mechanism similar
+    to the Shortformer; Olsson et al. 2022, ARENA). Absolute positions in the stream open a pointer-arithmetic route
+    (Olsson et al. 2022, observed in GPT-2).
+  - They use long contexts; contexts of ≤ 16 tokens gave no induction heads in 2-layer GPT-2 pretraining at batch
+    size 16 ([Aoyama et al. 2026](https://arxiv.org/abs/2511.16893)).
+  - They train on natural text, which lacks our grammar's class shortcuts; in synthetic settings simpler solutions
+    delay or replace induction ([Edelman et al. 2024](https://arxiv.org/abs/2402.11004);
+    [Kawata et al. 2025](https://arxiv.org/abs/2512.18634)). They use d_head = 64 (whether width matters was our
+    inference).
+  - Previous-token information can be split across redundant heads, so single-head ablations can miss it
+    ([Singh et al. 2024](https://arxiv.org/abs/2404.07129)).
+  - We registered a 2×2 control *before* running it (preregistration addendum 1, tag `prereg-addendum-1`) instead of
+    explaining the result after the fact.
+- **Preregistered thresholds can be miscalibrated even when the protocol is sound.**
+  - H6b assumed a position-blind context-free ceiling of 0. A position-aware count reaches G ≈ 0.07, which is exactly
+    the MLP-only model's score.
+  - H6a assumed one layer cannot copy; with a rigid grammar, one layer gets most of the gain.
+  - Both stay as decided (inconclusive and falsified), with the explanation reported next to them.
+
+## Independent audit (2026-12-05, CPU only)
+
+- **Check that a metric separates the hypothesis from the simplest alternative the data allow.** IS_gram (attention to
+  the word after an earlier copy of the current word) was preregistered as the induction criterion. In this grammar
+  that word is always also an earlier word of the class that comes next, so 1-layer models score almost as high as
+  2-layer models. A class-successor oracle and an "ambiguous positions" subset (check X1) separate the two; the
+  2-layer models do tell candidates apart as a whole network, but their selected head does not show it consistently.
+  *How found:* comparing IS_gram across families, including layer-0 heads, which cannot be induction heads.
+- **Write wording rules before computing post-hoc checks.** The audit fixed, in `reports/audit/prespec.md`, which
+  result would allow which sentence ("induction-style", "most of it in every seed", "the query side matters less",
+  "gated by grammar"), and only then computed the checks. Three of these sentences had to change.
+- **Ablation baselines change conclusions.** With zero-style cuts the key side mattered more in most seeds; with mean
+  replacement, never (check X3). Report both, per seed, and prefer path patching for mechanistic claims
+  ([Wang et al. 2022](https://arxiv.org/abs/2211.00593)).
+- **Report every run, including sensitivity runs.** The sensitivity runs had been trained but not reported; they show
+  the textbook circuit in a few runs, which bounds the main-seed dissociation (check X5).
+- **A reference predictor is needed before calling behaviour "gated".** The Bayes-optimal reader copies shuffled
+  sentences; the models do not. Without that reference the out-of-distribution result looked like optimal behaviour
+  (check X6).
+- **Recompute decisions with independent code.** A float64 numpy forward pass, tested against TransformerLens for every
+  architecture variant, reproduced every stored number to within rounding and every decision. It took little time
+  and removes a whole class of doubt (pipeline bugs).
+- **Mixed hardware needs a drift check.** Ten evaluations ran on the CPU after the GPU chain stopped; one re-evaluated
+  run bounds the difference ([review 3](../reviews/review-3.md)).
